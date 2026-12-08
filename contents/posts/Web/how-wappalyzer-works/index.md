@@ -18,7 +18,7 @@ series: "웹 보안 기초"
 > - [3편] [OWASP LLM Top 10:2025](/owasp-llm-top10-2025/)
 > - [4편] [JWT, OAuth, 세션 보안 완전 가이드](/jwt-oauth-session-security/)
 > - [5편] [HTTP 보안 헤더 점검](/http-security-headers/)
-> - [6편] [WebSocket 게임 서버의 손패 노출](/websocket-game-hidden-hand-leak/)
+> - [6편] [상대 손패가 WebSocket으로 전송되고 있었다](/websocket-game-hidden-hand-leak/)
 
 ---
 
