@@ -3,6 +3,7 @@ const path = require("path")
 const { createFilePath } = require(`gatsby-source-filesystem`)
 const _ = require("lodash")
 const { LEGACY_REDIRECTS } = require("./legacy-redirects")
+const { groupTags, onlyCaseDiffers, MIN_POSTS_TO_INDEX } = require("./tag-path")
 
 exports.createPages = async ({ graphql, actions, reporter }) => {
   const { createPage, createRedirect } = actions
@@ -11,13 +12,11 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
   const redirectTemplate = require.resolve(`./src/templates/Redirect.jsx`)
 
   const seriesTemplate = require.resolve(`./src/templates/Series.jsx`)
+  const tagTemplate = require.resolve(`./src/templates/Tag.jsx`)
 
   const result = await graphql(`
     {
-      postsRemark: allMarkdownRemark(
-        sort: { frontmatter: { date: ASC } }
-        limit: 1000
-      ) {
+      postsRemark: allMarkdownRemark(sort: { frontmatter: { date: ASC } }) {
         nodes {
           id
           fields {
@@ -26,12 +25,8 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
           frontmatter {
             title
             series
+            tags
           }
-        }
-      }
-      tagsGroup: allMarkdownRemark(limit: 2000) {
-        group(field: { frontmatter: { tags: SELECT } }) {
-          fieldValue
         }
       }
     }
@@ -113,6 +108,53 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
       })
     })
   }
+
+  // 태그 페이지 /tags/{태그}/ 를 서버에서 그린다.
+  //
+  // 2026-12-23 전까지 태그 링크는 전부 /tags/?q=태그 였고, 걸러내기는 브라우저에서 했다.
+  // robots.txt 가 /*?q= 를 막고 있어서(gatsby-config.js) 크롤러가 태그를 통해 글에
+  // 닿을 길이 없었다. /tags/React/ 같은 주소는 404였다.
+  //
+  // 주소 규칙은 tag-path.js 한 곳에 있다. 대소문자만 다른 태그(npm, NPM)는 한
+  // 페이지로 모으고, 템플릿은 원래 표기 전부(tagNames)로 글을 찾는다.
+  const tagGroups = groupTags(posts)
+  const collided = tagGroups.filter(g => !onlyCaseDiffers(g.names))
+  if (collided.length > 0) {
+    // 대소문자 말고 기호 때문에 같은 주소가 된 태그다(CI/CD 와 CI CD 등).
+    // 같은 태그인지 다른 태그인지 코드가 판단할 수 없으니 글의 태그를 하나로 고친다.
+    reporter.panicOnBuild(
+      collided
+        .map(g => `태그 ${g.names.join(", ")} 가 같은 주소 ${g.path} 가 됩니다`)
+        .join("\n") + "\n글의 태그 표기를 하나로 맞추십시오"
+    )
+    return
+  }
+
+  let indexed = 0
+  tagGroups.forEach(({ path: tagPagePath, name, names, postCount }) => {
+    if (names.length > 1) {
+      reporter.warn(
+        `태그 ${names.join(", ")} 를 한 페이지(${tagPagePath})로 모았습니다`
+      )
+    }
+    const noindex = postCount < MIN_POSTS_TO_INDEX
+    if (!noindex) indexed += 1
+    createPage({
+      path: tagPagePath,
+      component: tagTemplate,
+      context: {
+        // 표기가 여럿이면 가장 많이 쓴 표기를 제목으로 쓴다.
+        tag: name,
+        tagNames: names,
+        // 시리즈와 같은 이유로 경로를 만든 값 그대로 넘긴다.
+        tagPagePath,
+        noindex,
+      },
+    })
+  })
+  reporter.info(
+    `태그 페이지 ${tagGroups.length}개 생성 (색인 대상 ${indexed}개, 글 ${MIN_POSTS_TO_INDEX}편 미만은 noindex)`
+  )
 }
 
 exports.onCreateNode = ({ node, actions, getNode, loadNodeContent }) => {

@@ -3,6 +3,8 @@ import _ from "lodash"
 import styled from "styled-components"
 import { Link } from "gatsby"
 
+import { tagPath } from "../../../tag-path"
+
 const RelativeWrapper = styled.div`
   position: relative;
 `
@@ -51,8 +53,8 @@ const SideTagList = ({ tags, postCount }) => {
             <Link to="/tags">all ({postCount})</Link>
           </Tag>
           {_.map(tags.slice(0, 12), tag => (
-            <Tag>
-              <Link to={`/tags?q=${tag.fieldValue}`}>
+            <Tag key={tag.fieldValue}>
+              <Link to={tagPath(tag.fieldValue)}>
                 {tag.fieldValue} ({tag.totalCount})
               </Link>
             </Tag>

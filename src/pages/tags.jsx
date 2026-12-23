@@ -14,7 +14,8 @@ import TagList from "components/TagList"
 import PostList from "components/PostList"
 import VerticleSpace from "components/VerticalSpace"
 
-import { title, description, siteUrl } from "../../blog-config"
+import { title, siteUrl } from "../../blog-config"
+import { tagSlug, tagPath, groupTags } from "../../tag-path"
 
 const TagListWrapper = styled.div`
   margin-top: 20px;
@@ -25,8 +26,16 @@ const TagListWrapper = styled.div`
 `
 
 const TagsPage = ({ data }) => {
-  const tags = _.sortBy(data.allMarkdownRemark.group, ["totalCount"]).reverse()
   const posts = data.allMarkdownRemark.nodes
+  // 태그 페이지와 같은 묶음(tag-path.js groupTags)으로 센다. GraphQL group 은 표기별로
+  // 세서 npm, NPM 이 따로 나오고 둘 다 같은 페이지로 가는데 글 수가 서로 달랐다.
+  const tags = _.sortBy(
+    groupTags(posts).map(g => ({
+      fieldValue: g.name,
+      totalCount: g.postCount,
+    })),
+    ["totalCount"]
+  ).reverse()
 
   const [selected, setSelected] = useState()
   const [filteredPosts, setFilteredPosts] = useState([])
@@ -49,6 +58,13 @@ const TagsPage = ({ data }) => {
 
   useEffect(() => {
     const q = queryString.parse(query)["q"]
+    // 예전 주소 /tags/?q=태그 로 들어오면 그 태그 페이지로 옮긴다. 밖에 이미 퍼진
+    // 링크가 있어서 걸러내기도 남겨 두지만, 같은 내용을 두 주소로 보여 줄 이유는 없다.
+    // 있는 태그일 때만 옮긴다. 없는 태그를 옮기면 404 가 된다.
+    if (q && tags.some(t => tagSlug(t.fieldValue) === tagSlug(q))) {
+      navigate(tagPath(q), { replace: true })
+      return
+    }
     setSelected(q)
   }, [query])
 
@@ -72,19 +88,7 @@ const TagsPage = ({ data }) => {
           </Title>
         )}
 
-        <TagList
-          count
-          tagList={tags}
-          selected={selected}
-          onClick={tag => {
-            if (tag === selected) {
-              navigate("/tags")
-              setSelected(null)
-            } else {
-              setSelected(tag)
-            }
-          }}
-        />
+        <TagList count tagList={tags} selected={selected} />
       </TagListWrapper>
 
       <VerticleSpace size={32} />
@@ -104,10 +108,6 @@ export const pageQuery = graphql`
       }
     }
     allMarkdownRemark(sort: { frontmatter: { date: DESC } }) {
-      group(field: { frontmatter: { tags: SELECT } }) {
-        fieldValue
-        totalCount
-      }
       nodes {
         excerpt(pruneLength: 200, truncate: true)
         fields {
@@ -116,6 +116,10 @@ export const pageQuery = graphql`
         frontmatter {
           date(formatString: "MMMM DD, YYYY")
           update(formatString: "MMM DD, YYYY")
+          # scripts/verify-build-seo.js 가 이 page-data 로 태그 페이지의 sitemap lastmod 를
+          # 맞춰 본다. 화면에는 안 쓴다.
+          isoDate: date(formatString: "YYYY-MM-DD")
+          isoUpdate: update(formatString: "YYYY-MM-DD")
           title
           tags
         }
