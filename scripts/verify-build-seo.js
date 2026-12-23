@@ -116,6 +116,51 @@ function checkSitemap() {
       problems.push(`sitemap에 있으나 파일이 없습니다: ${loc}`)
     }
   }
+
+  // robots.txt 가 가리키는 sitemap 이 전부 public/ 에 있어야 한다. 2026-12-23 에
+  // sitemap.xml 을 onPostBuild 에서 복사해 만들기 시작했다. 그 단계가 빠지면
+  // robots.txt 는 404 파일을 가리키고 GSC 에는 또 "가져올 수 없음"만 남는다.
+  // 설정이 옛 상태로 돌아가 robots.txt 에서 줄이 빠져도 잡히도록 꼭 있어야 할 것을 적어 둔다.
+  const REQUIRED_SITEMAPS = ["/sitemap.xml", "/rss.xml", "/sitemap-index.xml"]
+  const siteOrigin = new URL(siteUrl).origin
+  const robots = path.join(PUBLIC_DIR, "robots.txt")
+  const listedPaths = new Set()
+  if (!fs.existsSync(robots)) {
+    problems.push("robots.txt 가 없습니다")
+  } else {
+    const listed = [
+      ...fs.readFileSync(robots, "utf8").matchAll(/^Sitemap:\s*(\S+)/gim),
+    ].map(m => m[1])
+    for (const url of listed) {
+      let u
+      try {
+        u = new URL(url)
+      } catch (e) {
+        problems.push(`robots.txt 의 sitemap 주소를 해석할 수 없습니다: ${url}`)
+        continue
+      }
+      // startsWith 로 보면 https://leekh8.github.io.example.com 같은 주소가 통과한다.
+      if (u.origin !== siteOrigin) {
+        problems.push(`robots.txt 의 sitemap 이 다른 호스트입니다: ${url}`)
+        continue
+      }
+      listedPaths.add(u.pathname)
+      // 디렉터리가 있으면 existsSync 는 참이라 "/" 같은 주소가 통과한다. 파일인지 본다.
+      const file = path.join(PUBLIC_DIR, decodeURIComponent(u.pathname))
+      if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {
+        problems.push(`robots.txt 에 있으나 파일이 없습니다: ${url}`)
+      }
+    }
+  }
+  for (const p of REQUIRED_SITEMAPS) {
+    if (!listedPaths.has(p)) problems.push(`robots.txt 에 ${p} 가 없습니다`)
+  }
+  const copy = path.join(PUBLIC_DIR, "sitemap.xml")
+  if (!fs.existsSync(copy)) {
+    problems.push("sitemap.xml 이 없습니다(gatsby-node.js onPostBuild 복사 단계)")
+  } else if (fs.readFileSync(copy, "utf8") !== xml) {
+    problems.push("sitemap.xml 이 sitemap-0.xml 과 다릅니다")
+  }
   return { checked: locs.length, problems }
 }
 
