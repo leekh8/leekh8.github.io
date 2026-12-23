@@ -44,7 +44,7 @@
 | 배포      | `push to main` → CD 자동 (빌드 약 2분 30초 + 배포 10초)                                             |
 | 발행 주기 | 주 1회                                                                                              |
 
-워크플로 4개 — `cd`(배포), `ci`(lint, format, 빌드 산출물 색인 검사 `scripts/verify-build-seo.js`), `clear-actions-cache`, `auto-post`(수동 실행, 대기 중).
+워크플로 4개: `cd`(배포), `ci`(lint, format, 빌드 산출물 색인 검사 `scripts/verify-build-seo.js`), `clear-actions-cache`, `auto-post`(수동 실행, 대기 중).
 
 ## 글 규약
 
