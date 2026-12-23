@@ -16,7 +16,16 @@ module.exports = {
       resolve: `gatsby-plugin-robots-txt`,
       options: {
         host: siteUrl,
-        sitemap: `${siteUrl}/sitemap-index.xml`,
+        // 2026-12-23 GSC: sitemap-index.xml 은 마지막으로 읽은 날짜가 2024-05-08,
+        // sitemap-0.xml 은 09-14 제출과 11-24 재제출 뒤에도 "가져올 수 없음"이다.
+        // 파일은 200 으로 정상이다. 같은 URL 을 다시 내도 풀리지 않아, 같은 내용을
+        // 처음 쓰는 이름(sitemap.xml, gatsby-node.js onPostBuild 에서 복사)으로 싣고
+        // Google 이 sitemap 으로 받는 RSS 도 같이 싣는다.
+        sitemap: [
+          `${siteUrl}/sitemap.xml`,
+          `${siteUrl}/rss.xml`,
+          `${siteUrl}/sitemap-index.xml`,
+        ],
         policy: [
           {
             userAgent: "*",

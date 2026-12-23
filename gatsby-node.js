@@ -197,4 +197,18 @@ function stripNulBytes(dir) {
 exports.onPostBuild = ({ reporter }) => {
   const { files, bytes } = stripNulBytes(path.join(__dirname, "public"))
   reporter.info(`NUL 바이트 제거: html ${files}개에서 ${bytes}바이트`)
+
+  // sitemap-0.xml 을 sitemap.xml 로 복사한다(이유는 gatsby-config.js 의 robots 설정).
+  // 사이트 gatsby-node 의 onPostBuild 는 플러그인 것보다 뒤에 돌아서 이때는
+  // gatsby-plugin-sitemap 이 sitemap-0.xml 을 이미 써 둔 상태다. 없으면 빌드를 멈춘다.
+  // 조용히 넘어가면 robots.txt 가 404 파일을 가리킨다.
+  const src = path.join(__dirname, "public", "sitemap-0.xml")
+  if (!fs.existsSync(src)) {
+    reporter.panicOnBuild(
+      "sitemap-0.xml 이 없어 sitemap.xml 을 만들 수 없습니다"
+    )
+    return
+  }
+  fs.copyFileSync(src, path.join(__dirname, "public", "sitemap.xml"))
+  reporter.info("sitemap.xml 생성 (sitemap-0.xml 복사)")
 }
