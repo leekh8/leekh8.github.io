@@ -157,7 +157,9 @@ function checkSitemap() {
   }
   const copy = path.join(PUBLIC_DIR, "sitemap.xml")
   if (!fs.existsSync(copy)) {
-    problems.push("sitemap.xml 이 없습니다(gatsby-node.js onPostBuild 복사 단계)")
+    problems.push(
+      "sitemap.xml 이 없습니다(gatsby-node.js onPostBuild 복사 단계)"
+    )
   } else if (fs.readFileSync(copy, "utf8") !== xml) {
     problems.push("sitemap.xml 이 sitemap-0.xml 과 다릅니다")
   }

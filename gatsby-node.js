@@ -204,7 +204,9 @@ exports.onPostBuild = ({ reporter }) => {
   // 조용히 넘어가면 robots.txt 가 404 파일을 가리킨다.
   const src = path.join(__dirname, "public", "sitemap-0.xml")
   if (!fs.existsSync(src)) {
-    reporter.panicOnBuild("sitemap-0.xml 이 없어 sitemap.xml 을 만들 수 없습니다")
+    reporter.panicOnBuild(
+      "sitemap-0.xml 이 없어 sitemap.xml 을 만들 수 없습니다"
+    )
     return
   }
   fs.copyFileSync(src, path.join(__dirname, "public", "sitemap.xml"))
