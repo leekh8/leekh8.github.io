@@ -46,7 +46,9 @@ const checkIsScrollAtBottom = () => {
   )
 }
 
-const PostList = ({ postList }) => {
+// showAll 이면 처음부터 전부 그린다. 태그 페이지처럼 글 목록 자체가 크롤러의
+// 길이 되는 페이지는 스크롤로 붙이는 방식이면 11번째 글부터 HTML 에 링크가 없다.
+const PostList = ({ postList, showAll }) => {
   const [postCount, setPostCount] = useState(10)
 
   const handleMoreLoad = _.throttle(() => {
@@ -67,15 +69,17 @@ const PostList = ({ postList }) => {
     setPostCount(10)
   }, [postList])
 
+  const visible = showAll ? postList : postList.slice(0, postCount)
+
   return (
     <PostListWrapper>
-      {postList.slice(0, postCount).map((post, i) => {
+      {visible.map((post, i) => {
         const { title, description, date, tags } = post.frontmatter
         const { excerpt } = post
         const { slug, timeToRead } = post.fields
 
         return (
-          <>
+          <React.Fragment key={slug}>
             <PostWrapper>
               <Title size="bg">
                 <Link to={slug}>{title}</Link>
@@ -92,10 +96,8 @@ const PostList = ({ postList }) => {
               <TagList tagList={tags} />
             </PostWrapper>
 
-            {postCount - 1 !== i && postList.length - 1 !== i && (
-              <Divider mt="20px" mb="16px" />
-            )}
-          </>
+            {visible.length - 1 !== i && <Divider mt="20px" mb="16px" />}
+          </React.Fragment>
         )
       })}
     </PostListWrapper>

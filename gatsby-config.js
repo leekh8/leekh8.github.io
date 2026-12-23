@@ -1,5 +1,6 @@
 const blogConfig = require("./blog-config")
 const { legacyPaths } = require("./legacy-redirects")
+const { groupTags, MIN_POSTS_TO_INDEX } = require("./tag-path")
 const { title, description, author, siteUrl } = blogConfig
 
 module.exports = {
@@ -211,6 +212,7 @@ module.exports = {
                   date(formatString: "YYYY-MM-DD")
                   update(formatString: "YYYY-MM-DD")
                   series
+                  tags
                 }
               }
             }
@@ -242,6 +244,21 @@ module.exports = {
             }
           })
 
+          // 태그 페이지도 시리즈와 같다. 그 태그가 붙은 글 중 가장 늦게 바뀐 날짜를 쓴다.
+          // 글 수도 센다. 글이 MIN_POSTS_TO_INDEX 미만인 태그 페이지는 noindex 라
+          // sitemap 에서 뺀다(tag-path.js 참고). noindex 페이지를 sitemap 에 실으면
+          // "색인하라"와 "하지 말라"를 같이 내는 셈이다.
+          // gatsby-node.js 와 같은 함수(groupTags)로 묶어야 두 곳의 글 수가 맞는다.
+          const byTag = {}
+          const tagPostCount = {}
+          groupTags(
+            allMarkdownRemark.nodes,
+            ({ frontmatter }) => frontmatter.update || frontmatter.date
+          ).forEach(({ path, postCount, lastmod }) => {
+            byTag[path] = lastmod
+            tagPostCount[path] = postCount
+          })
+
           const newest = Object.values(lastmodBySlug).sort().pop() || null
 
           // 목록 페이지를 두 갈래로 나눈다.
@@ -261,17 +278,24 @@ module.exports = {
             "/terms/": "2026-11-24",
           }
 
-          return allSitePage.nodes.map(({ path }) => ({
-            path,
-            lastmod:
-              lastmodBySlug[path] ||
-              STATIC_PAGES[path] ||
-              bySeries[path] ||
-              // /series/ 목록은 시리즈에 든 글이 바뀔 때 바뀐다.
-              (path === "/series/" && newestInAnySeries) ||
-              // 홈, /tags/, /search/ 는 모든 글을 보여 주므로 최신 글 날짜가 맞다.
-              newest,
-          }))
+          return allSitePage.nodes
+            .filter(
+              ({ path }) =>
+                !(path in tagPostCount) ||
+                tagPostCount[path] >= MIN_POSTS_TO_INDEX
+            )
+            .map(({ path }) => ({
+              path,
+              lastmod:
+                lastmodBySlug[path] ||
+                STATIC_PAGES[path] ||
+                bySeries[path] ||
+                byTag[path] ||
+                // /series/ 목록은 시리즈에 든 글이 바뀔 때 바뀐다.
+                (path === "/series/" && newestInAnySeries) ||
+                // 홈, /tags/, /search/ 는 모든 글을 보여 주므로 최신 글 날짜가 맞다.
+                newest,
+            }))
         },
         serialize: ({ path, lastmod }) => ({ url: path, lastmod }),
       },

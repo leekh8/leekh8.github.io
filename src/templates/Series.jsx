@@ -63,6 +63,7 @@ const Series = ({ pageContext, data }) => {
         title={`SERIES: ${seriesName}`}
         description={`${seriesName} 시리즈의 글 ${posts.length}편입니다.`}
         url={`${siteUrl}${pageContext.seriesPath}/`}
+        type="CollectionPage"
       />
 
       <Header>

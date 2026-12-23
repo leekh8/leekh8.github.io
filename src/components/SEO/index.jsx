@@ -14,6 +14,7 @@ const SEO = ({
   update,
   image,
   noindex,
+  type,
 }) => {
   const ogImage = image || `${siteUrl}/og-image.png`
   const isArticle = Boolean(date)
@@ -41,7 +42,9 @@ const SEO = ({
       }
     : {
         "@context": "https://schema.org",
-        "@type": "WebSite",
+        // 태그, 시리즈처럼 글을 모아 보여 주는 페이지는 CollectionPage 를 넘긴다.
+        // 넘기지 않으면 예전처럼 WebSite 로 둔다.
+        "@type": type || "WebSite",
         name: title,
         url: url,
         description: description,
@@ -76,8 +79,10 @@ const SEO = ({
       <meta name="twitter:image" content={ogImage} />
 
       {/* JSON-LD structured data */}
+      {/* 제목이나 설명에 </script> 가 들어가면 JSON 이 거기서 끊기고 뒤가 HTML 로 읽힌다.
+          JSON.stringify 는 < 를 그대로 두므로 \u003c 로 바꾼다. JSON 으로 읽으면 같은 글자다. */}
       <script type="application/ld+json">
-        {JSON.stringify(structuredData)}
+        {JSON.stringify(structuredData).replace(/</g, "\\u003c")}
       </script>
     </Helmet>
   )

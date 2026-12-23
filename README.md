@@ -44,12 +44,13 @@
 | 배포      | `push to main` → CD 자동 (빌드 약 2분 30초 + 배포 10초)                                             |
 | 발행 주기 | 주 1회                                                                                              |
 
-워크플로 4개 — `cd`(배포), `ci`(lint, format), `clear-actions-cache`, `auto-post`(수동 실행, 대기 중).
+워크플로 4개: `cd`(배포), `ci`(lint, format, 빌드 산출물 색인 검사 `scripts/verify-build-seo.js`), `clear-actions-cache`, `auto-post`(수동 실행, 대기 중).
 
 ## 글 규약
 
 - **frontmatter 순서 고정** — `title` → `description` → `date` → `update` → `tags` → `series` → `category`
 - `date`(최초 발행)와 `update`(최종 수정) 분리 운영
+- 태그마다 `/tags/{태그}/` 페이지가 생긴다. 주소 규칙은 `tag-path.js` 한 곳(소문자, 기호는 `-`). 글이 2편 미만인 태그 페이지는 `noindex`로 두고 sitemap에서 뺀다
 - **본문은 H2부터** — 테마가 `title`을 H1으로 렌더
 - **이미지 0** — 도식은 Mermaid, 포스트 디렉토리는 `index.md` 단일 파일
 - **글 끝 3종** — 실무 체크리스트 → 다음 글 예고 → 관련 글

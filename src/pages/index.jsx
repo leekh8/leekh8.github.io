@@ -13,6 +13,7 @@ import Divider from "components/Divider"
 import VerticalSpace from "components/VerticalSpace"
 
 import { title, description, siteUrl } from "../../blog-config"
+import { groupTags } from "../../tag-path"
 
 const FeaturedWrapper = styled.div`
   margin-bottom: 24px;
@@ -97,9 +98,14 @@ const BlogIndex = ({ data }) => {
 
   const posts = data.allMarkdownRemark.nodes || []
   const featuredPost = data.featuredPost?.nodes?.[0] || null
-  const tags = _.sortBy(data.allMarkdownRemark.group || [], [
-    "totalCount",
-  ]).reverse()
+  // 태그 페이지와 같은 묶음으로 센다(src/pages/tags.jsx 와 같은 이유).
+  const tags = _.sortBy(
+    groupTags(posts).map(g => ({
+      fieldValue: g.name,
+      totalCount: g.postCount,
+    })),
+    ["totalCount"]
+  ).reverse()
   const series = _.sortBy(data.seriesGroup.group || [], [
     "totalCount",
   ]).reverse()
@@ -165,10 +171,6 @@ export const pageQuery = graphql`
       }
     }
     allMarkdownRemark(sort: { frontmatter: { date: DESC } }) {
-      group(field: { frontmatter: { tags: SELECT } }) {
-        fieldValue
-        totalCount
-      }
       nodes {
         excerpt(pruneLength: 200, truncate: true)
         fields {
