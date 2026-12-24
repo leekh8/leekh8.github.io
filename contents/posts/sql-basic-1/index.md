@@ -1,6 +1,6 @@
 ---
-title: "SQL 기초 완전 정리 1편: SELECT, WHERE, JOIN, GROUP BY 핵심 문법"
-description: "SQL을 처음 배우는 분을 위한 기초 완전 가이드. 관계형 데이터베이스 구조, SELECT 문법부터 WHERE 조건, 집계 함수(COUNT, SUM, AVG), JOIN까지 실제 쿼리 예시로 배웁니다."
+title: "SQL 기초 1편: SELECT, WHERE, JOIN, GROUP BY 기본 문법"
+description: "SQL을 처음 배우는 분을 위한 기초 가이드. 관계형 데이터베이스 구조, SELECT 문법부터 WHERE 조건, 집계 함수(COUNT, SUM, AVG), JOIN까지 실제 쿼리 예시로 배웁니다."
 date: 2023-03-16
 update: 2023-03-16
 tags:
@@ -13,37 +13,37 @@ series: "SQL Basic"
 
 ## 들어가며
 
-데이터베이스를 처음 공부할 때 가장 먼저 마주치는 것이 SQL이다. "SQL을 안다"는 것은 단순히 쿼리 몇 줄을 외운다는 뜻이 아니다. 데이터가 어떻게 저장되고, 어떻게 꺼내오고, 어떻게 수정·삭제되는지 그 흐름 전체를 이해하는 것이다.
+데이터베이스를 처음 공부할 때 먼저 만나는 것이 SQL이다. "SQL을 안다"는 말은 쿼리 몇 줄을 외웠다는 뜻이 아니다. 데이터가 어떻게 저장되고, 어떻게 꺼내오고, 어떻게 수정, 삭제되는지 그 흐름 전체를 이해한다는 뜻이다.
 
-이 글에서는 SQL의 역사와 개념부터 시작해, 실무에서 가장 많이 쓰는 DDL·DML 구문을 실전 예제와 함께 정리한다. 예제는 처음에 만들어 두는 샘플 테이블(`employees`, `departments`)을 전체에 걸쳐 일관되게 사용하므로, 예제를 직접 실행해 보면서 따라오면 이해가 훨씬 빠를 것이다.
+이 글에서는 SQL의 역사와 개념부터 시작해, 실무에서 가장 많이 쓰는 DDL, DML 구문을 실전 예제와 함께 정리한다. 예제는 처음에 만들어 두는 샘플 테이블(`employees`, `departments`)을 글 전체에서 같은 테이블로 사용하므로, 예제를 직접 실행해 보면서 따라오면 이해하기 쉽다.
 
 ---
 
-## 1. SQL이란? — 역사와 배경
+## 1. SQL이란? 역사와 배경
 
 ### 1-1. SQL의 탄생
 
-SQL(Structured Query Language)은 1970년대 IBM 연구소에서 탄생했다. Edgar F. Codd가 1970년에 관계형 데이터 모델 이론을 논문으로 발표하고, IBM이 이를 구현한 시스템을 SEQUEL(Structured English Query Language)이라고 불렀다. 이후 법적 문제로 이름이 SQL로 바뀌었고, 1979년 Oracle이 최초로 상용 RDBMS를 출시하면서 SQL은 산업 표준으로 자리 잡게 됐다.
+SQL(Structured Query Language)은 1970년대 IBM 연구소에서 탄생했다. Edgar F. Codd가 1970년에 관계형 데이터 모델 이론을 논문으로 발표하고, IBM이 이를 구현한 시스템을 SEQUEL(Structured English Query Language)이라고 불렀다. 이후 법적 문제로 이름이 SQL로 바뀌었고, 1979년 Oracle이 최초로 상용 RDBMS를 출시하면서 SQL은 산업 표준으로 자리 잡았다.
 
-1986년 ANSI(미국 국가표준원), 1987년 ISO(국제표준화기구)가 SQL을 공식 표준으로 채택하면서 각 DBMS 제품(MySQL, PostgreSQL, SQL Server, Oracle, SQLite)들이 표준 SQL을 기반으로 발전해 왔다. 물론 제품마다 방언(dialect)이 있어 완전히 동일하지는 않지만, 기본 문법은 거의 공통이다.
+1986년 ANSI(미국 국가표준원), 1987년 ISO(국제표준화기구)가 SQL을 공식 표준으로 채택하면서 각 DBMS 제품(MySQL, PostgreSQL, SQL Server, Oracle, SQLite)들이 표준 SQL을 기반으로 발전해 왔다. 제품마다 방언(dialect)이 있어 똑같지는 않지만, 기본 문법은 거의 공통이다.
 
 ### 1-2. SQL이 왜 중요한가?
 
-현대 소프트웨어 시스템에서 데이터는 가장 핵심적인 자산이다. 웹 서비스, 모바일 앱, ERP, 데이터 분석, 머신러닝 파이프라인 모두 어떤 형태로든 데이터베이스와 연결돼 있다. SQL은 이 데이터베이스와 대화하는 언어다.
+현대 소프트웨어 시스템에서 데이터는 주요 자산이다. 웹 서비스, 모바일 앱, ERP, 데이터 분석, 머신러닝 파이프라인 모두 어떤 형태로든 데이터베이스와 연결돼 있다. SQL은 이 데이터베이스와 대화하는 언어다.
 
 - 백엔드 개발자라면 애플리케이션이 DB에 저장하고 꺼내오는 로직을 SQL로 작성한다.
 - 데이터 분석가라면 수천만 행 데이터에서 인사이트를 뽑을 때 SQL을 사용한다.
-- DevOps·운영자라면 DB 상태를 점검하거나 데이터 마이그레이션을 SQL로 처리한다.
+- DevOps 담당자나 운영자라면 DB 상태를 점검하거나 데이터 마이그레이션을 SQL로 처리한다.
 
-즉, IT 직군을 막론하고 SQL은 기본 소양에 가깝다.
+IT 직군과 관계없이 SQL은 기본 소양에 가깝다.
 
 ### 1-3. SQL vs. NoSQL
 
-SQL은 관계형 데이터베이스(RDBMS)를 위한 언어고, NoSQL(MongoDB, Redis, Cassandra 등)은 관계형 구조를 벗어난 다양한 저장 방식을 통칭한다.
+SQL은 관계형 데이터베이스(RDBMS)를 위한 언어고, NoSQL(MongoDB, Redis, Cassandra 등)은 관계형 구조를 벗어난 여러 저장 방식을 통칭한다.
 
 | 구분 | RDBMS (SQL) | NoSQL |
 |---|---|---|
-| 데이터 모델 | 테이블(행·열) | 문서, 키-값, 그래프 등 |
+| 데이터 모델 | 테이블(행, 열) | 문서, 키-값, 그래프 등 |
 | 스키마 | 고정 스키마 | 유연한 스키마 |
 | 트랜잭션 | ACID 보장 | 제품마다 다름 |
 | 확장성 | 수직 확장 중심 | 수평 확장에 유리 |
@@ -55,11 +55,11 @@ SQL은 관계형 데이터베이스(RDBMS)를 위한 언어고, NoSQL(MongoDB, R
 
 ## 2. RDBMS 핵심 개념
 
-SQL을 제대로 쓰려면 관계형 데이터베이스(RDBMS)가 데이터를 어떻게 구조화하는지 먼저 이해해야 한다.
+SQL을 쓰려면 관계형 데이터베이스(RDBMS)가 데이터를 어떻게 구조화하는지 먼저 이해해야 한다.
 
 ### 2-1. 테이블, 행, 열
 
-RDBMS는 데이터를 **테이블(table)** 로 저장한다. 테이블은 엑셀 시트처럼 생겼지만, 훨씬 엄격한 규칙을 가진다.
+RDBMS는 데이터를 **테이블(table)** 로 저장한다. 테이블은 엑셀 시트처럼 생겼지만, 더 엄격한 규칙을 가진다.
 
 - **테이블(Table)**: 같은 주제에 관한 데이터의 집합. 예) `employees` 테이블은 직원 정보를 담는다.
 - **행(Row / Record / Tuple)**: 테이블의 한 레코드. 예) 직원 한 명의 정보.
@@ -90,7 +90,7 @@ employees 테이블
 
 ### 2-3. 외래키(Foreign Key)
 
-외래키는 다른 테이블의 기본키를 참조하는 열이다. 이를 통해 테이블 간의 관계(Relation)를 표현한다.
+외래키는 다른 테이블의 기본키를 참조하는 열이다. 외래키로 테이블 간의 관계(Relation)를 표현한다.
 
 ```
 departments 테이블
@@ -102,7 +102,7 @@ departments 테이블
 |       3 | 경영지원팀  | 서울     |
 ```
 
-`employees.dept_id`는 `departments.dept_id`를 참조하는 외래키다. 이 관계 덕분에 "개발팀 직원 목록"처럼 두 테이블을 연결하는 질의가 가능해진다.
+`employees.dept_id`는 `departments.dept_id`를 참조하는 외래키다. 이 관계 덕분에 "개발팀 직원 목록"처럼 두 테이블을 연결하는 질의를 할 수 있다.
 
 **외래키의 역할:**
 - **참조 무결성(Referential Integrity)** 보장: 존재하지 않는 부서에 직원을 배치할 수 없다.
@@ -114,7 +114,7 @@ departments 테이블
 
 ### 2-5. 인덱스(Index)
 
-인덱스는 책의 색인처럼 특정 열의 값을 빠르게 찾기 위한 자료구조다. 기본키에는 자동으로 인덱스가 생성된다. 자주 검색하는 열에 인덱스를 추가하면 조회 속도가 크게 향상된다. 단, 인덱스는 저장 공간을 사용하고 INSERT/UPDATE/DELETE 시 오버헤드가 있으므로 무작정 추가하면 안 된다.
+인덱스는 책의 색인처럼 특정 열의 값을 빠르게 찾기 위한 자료구조다. 기본키에는 자동으로 인덱스가 생성된다. 자주 검색하는 열에 인덱스를 추가하면 조회가 빨라진다. 단, 인덱스는 저장 공간을 사용하고 INSERT/UPDATE/DELETE 시 오버헤드가 있으므로 필요한 열에만 추가한다.
 
 ---
 
@@ -122,7 +122,7 @@ departments 테이블
 
 SQL 명령어는 목적에 따라 네 가지로 분류된다.
 
-### 3-1. DDL (Data Definition Language) — 데이터 정의
+### 3-1. DDL (Data Definition Language): 데이터 정의
 
 데이터베이스의 구조(스키마)를 정의하거나 변경하는 명령어다.
 
@@ -134,9 +134,9 @@ SQL 명령어는 목적에 따라 네 가지로 분류된다.
 | `TRUNCATE` | 테이블 구조는 유지하면서 모든 데이터 삭제 |
 | `RENAME` | 이름 변경 |
 
-DDL은 자동으로 커밋(COMMIT)된다. 즉, 실행하면 즉시 반영되고 롤백(ROLLBACK)이 불가능하다.
+DDL은 자동으로 커밋(COMMIT)된다. 실행하면 즉시 반영되고 롤백(ROLLBACK)할 수 없다.
 
-### 3-2. DML (Data Manipulation Language) — 데이터 조작
+### 3-2. DML (Data Manipulation Language): 데이터 조작
 
 테이블의 데이터를 조회하거나 변경하는 명령어다.
 
@@ -149,7 +149,7 @@ DDL은 자동으로 커밋(COMMIT)된다. 즉, 실행하면 즉시 반영되고 
 
 DML은 트랜잭션 내에서 실행되므로 COMMIT 전에 ROLLBACK으로 취소할 수 있다.
 
-### 3-3. DCL (Data Control Language) — 데이터 제어
+### 3-3. DCL (Data Control Language): 데이터 제어
 
 데이터베이스 접근 권한을 관리하는 명령어다.
 
@@ -158,7 +158,7 @@ DML은 트랜잭션 내에서 실행되므로 COMMIT 전에 ROLLBACK으로 취�
 | `GRANT` | 권한 부여 |
 | `REVOKE` | 권한 회수 |
 
-### 3-4. TCL (Transaction Control Language) — 트랜잭션 제어
+### 3-4. TCL (Transaction Control Language): 트랜잭션 제어
 
 DML로 변경한 내용을 확정하거나 취소하는 명령어다.
 
@@ -250,7 +250,7 @@ CREATE TABLE employees_v2 (
 - `RESTRICT`: 부모 삭제/변경을 막음 (기본값)
 - `NO ACTION`: RESTRICT와 유사
 
-### 4-3. ALTER TABLE — 테이블 구조 변경
+### 4-3. ALTER TABLE: 테이블 구조 변경
 
 이미 운영 중인 테이블에 열을 추가하거나 변경해야 할 때 `ALTER TABLE`을 사용한다.
 
@@ -330,13 +330,13 @@ INSERT INTO employees (name, dept_id, salary, hire_date, email) VALUES
     ('오승현', NULL, 5000000, '2023-08-15', 'seunghyun.oh@company.com');
 ```
 
-`오승현`은 아직 부서 배정이 되지 않은 상태다. `dept_id`가 NULL인 이 레코드가 나중에 유용한 예제로 활용된다.
+`오승현`은 아직 부서 배정이 되지 않은 상태다. `dept_id`가 NULL인 이 레코드가 나중에 예제로 쓰인다.
 
 ---
 
-## 6. DML: SELECT — 데이터 조회
+## 6. DML: SELECT (데이터 조회)
 
-SELECT는 SQL에서 가장 많이 사용하는 명령어다. 복잡한 조건을 조합해 원하는 데이터만 정확하게 꺼내오는 것이 SQL 실력의 핵심이다.
+SELECT는 SQL에서 가장 많이 사용하는 명령어다. 조건을 조합해 원하는 데이터만 정확하게 꺼내는 능력이 SQL 실력을 가른다.
 
 ### 6-1. 기본 SELECT
 
@@ -365,7 +365,7 @@ SELECT
 FROM employees;
 ```
 
-### 6-2. WHERE 절 — 조건 필터링
+### 6-2. WHERE 절: 조건 필터링
 
 #### 비교 연산자
 
@@ -398,7 +398,7 @@ FROM employees
 WHERE NOT dept_id = 1;
 ```
 
-#### BETWEEN — 범위 조건
+#### BETWEEN: 범위 조건
 
 ```sql
 -- 급여가 5,000,000 이상 6,500,000 이하
@@ -414,7 +414,7 @@ WHERE hire_date BETWEEN '2020-01-01' AND '2021-12-31';
 
 `BETWEEN A AND B`는 A와 B를 포함한다 (경계값 포함).
 
-#### IN — 목록 조건
+#### IN: 목록 조건
 
 ```sql
 -- 개발팀(1) 또는 마케팅팀(2) 또는 데이터팀(4)
@@ -428,7 +428,7 @@ FROM employees
 WHERE dept_id NOT IN (1, 2);
 ```
 
-#### LIKE — 패턴 매칭
+#### LIKE: 패턴 매칭
 
 ```sql
 -- 이름이 '김'으로 시작하는 직원
@@ -465,7 +465,7 @@ WHERE dept_id IS NOT NULL;
 
 > **흔한 실수:** `WHERE dept_id = NULL` 또는 `WHERE dept_id != NULL`은 동작하지 않는다. NULL 비교는 반드시 `IS NULL` / `IS NOT NULL`을 사용해야 한다.
 
-### 6-3. ORDER BY — 정렬
+### 6-3. ORDER BY: 정렬
 
 ```sql
 -- 급여 오름차순 정렬 (기본값: ASC)
@@ -484,7 +484,7 @@ ORDER BY dept_id ASC, salary DESC;
 SELECT name, salary FROM employees ORDER BY 2 DESC;
 ```
 
-### 6-4. LIMIT / OFFSET — 행 수 제한
+### 6-4. LIMIT / OFFSET: 행 수 제한
 
 ```sql
 -- 상위 5명만 조회
@@ -502,7 +502,7 @@ LIMIT 3;
 
 ---
 
-## 7. DML: INSERT — 데이터 삽입
+## 7. DML: INSERT (데이터 삽입)
 
 ### 7-1. 기본 INSERT
 
@@ -540,7 +540,7 @@ WHERE hire_date < '2019-01-01';
 
 ---
 
-## 8. DML: UPDATE — 데이터 수정
+## 8. DML: UPDATE (데이터 수정)
 
 ### 8-1. 기본 UPDATE
 
@@ -576,9 +576,9 @@ SET dept_id = 3
 WHERE dept_id IS NULL;
 ```
 
-> **매우 중요한 주의사항:** `UPDATE`와 `DELETE`를 실행할 때는 반드시 WHERE 절을 확인하라. WHERE 절이 없으면 테이블의 모든 행이 수정/삭제된다.
+> **주의:** `UPDATE`와 `DELETE`를 실행할 때는 WHERE 절을 확인하라. WHERE 절이 없으면 테이블의 모든 행이 수정/삭제된다.
 >
-> 안전한 습관: UPDATE/DELETE를 실행하기 전에 동일한 WHERE 조건으로 SELECT를 먼저 실행해 영향받는 행을 확인하라.
+> 안전한 습관: UPDATE/DELETE를 실행하기 전에 같은 WHERE 조건으로 SELECT를 먼저 실행해 영향받는 행을 확인하라.
 
 ```sql
 -- 먼저 대상 확인
@@ -590,7 +590,7 @@ UPDATE employees SET dept_id = 3 WHERE dept_id IS NULL;
 
 ---
 
-## 9. DML: DELETE — 데이터 삭제
+## 9. DML: DELETE (데이터 삭제)
 
 ### 9-1. 기본 DELETE
 
@@ -650,7 +650,7 @@ SELECT MAX(hire_date) AS 최근입사일 FROM employees;
 SELECT MIN(hire_date) AS 최초입사일 FROM employees;
 ```
 
-### 10-2. GROUP BY — 그룹별 집계
+### 10-2. GROUP BY: 그룹별 집계
 
 ```sql
 -- 부서별 직원 수
@@ -687,7 +687,7 @@ SELECT dept_id, name, COUNT(*) FROM employees GROUP BY dept_id; -- 오류!
 SELECT dept_id, COUNT(*) FROM employees GROUP BY dept_id;
 ```
 
-### 10-3. HAVING — 그룹 결과 필터링
+### 10-3. HAVING: 그룹 결과 필터링
 
 WHERE는 그룹화하기 전 개별 행을 필터링하고, HAVING은 그룹화 후 집계 결과를 필터링한다.
 
@@ -871,18 +871,18 @@ LIMIT    n OFFSET m;              -- 행 수 제한
 
 ## 14. 마무리 및 다음 편 예고
 
-이번 편에서는 SQL의 역사부터 시작해 RDBMS의 핵심 개념(테이블, 기본키, 외래키), SQL 분류(DDL/DML/DCL/TCL), DDL(CREATE/ALTER/DROP), DML(SELECT/INSERT/UPDATE/DELETE), WHERE 절과 다양한 연산자, ORDER BY/LIMIT, 집계 함수, GROUP BY/HAVING까지 SQL 기초의 거의 전부를 다뤘다.
+이번 편에서는 SQL의 역사부터 시작해 RDBMS의 핵심 개념(테이블, 기본키, 외래키), SQL 분류(DDL/DML/DCL/TCL), DDL(CREATE/ALTER/DROP), DML(SELECT/INSERT/UPDATE/DELETE), WHERE 절과 여러 연산자, ORDER BY/LIMIT, 집계 함수, GROUP BY/HAVING까지 SQL 기초를 다뤘다.
 
-여기서 배운 내용만으로도 단일 테이블에서 원하는 데이터를 자유롭게 다룰 수 있다.
+여기서 배운 내용만으로도 단일 테이블에서 원하는 데이터를 다룰 수 있다.
 
-**다음 편 — SQL Basic 2: JOIN**에서는 여러 테이블을 연결하는 JOIN을 다룬다.
+**다음 편(SQL Basic 2: JOIN)**에서는 여러 테이블을 연결하는 JOIN을 다룬다.
 
 - INNER JOIN: 두 테이블에 모두 존재하는 데이터만
 - LEFT JOIN / RIGHT JOIN: 한쪽 테이블을 기준으로 전체 포함
 - CROSS JOIN: 모든 조합
 - SELF JOIN: 같은 테이블끼리
 
-`employees`와 `departments`를 JOIN해서 "개발팀 직원 목록"처럼 두 테이블의 데이터를 합쳐 조회하는 법을 배울 것이다. 실무에서 쿼리를 작성할 때 JOIN이 차지하는 비중은 매우 높다. 꼭 이어서 읽어 보길 권한다.
+`employees`와 `departments`를 JOIN해서 "개발팀 직원 목록"처럼 두 테이블의 데이터를 합쳐 조회하는 법을 배울 것이다. 실무에서 쿼리를 작성할 때 JOIN을 자주 쓴다. 이어서 읽어 보길 권한다.
 
 ---
 

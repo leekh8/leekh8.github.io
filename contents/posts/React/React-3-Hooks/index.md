@@ -1,6 +1,6 @@
 ---
-title: "React Hooks 완전 정복: useState, useEffect, useRef, useMemo, useCallback 실전 가이드"
-description: "React Hooks를 실전 예제로 완전히 정리합니다. useState, useEffect, useRef, useMemo, useCallback, useContext 각각의 동작 원리와 올바른 사용법, 흔한 실수까지 코드와 함께 설명합니다."
+title: "React Hooks 정리: useState, useEffect, useRef, useMemo, useCallback 가이드"
+description: "React Hooks를 예제 코드로 정리합니다. useState, useEffect, useRef, useMemo, useCallback, useContext 각각의 동작 원리와 올바른 사용법, 흔한 실수까지 코드와 함께 설명합니다."
 date: 2023-05-05
 update: 2024-04-15
 tags:
@@ -13,20 +13,20 @@ tags:
 series: "React Basic"
 ---
 
-## React Hooks 완전 정복
+## React Hooks 정리
 
-React 16.8에서 도입된 **Hooks**는 함수형 컴포넌트에서도 State와 생명주기 기능을 사용할 수 있게 해준 혁신적인 변화다. 이 글에서는 주요 Hooks 전부를 실전 예제와 함께 깊게 살펴본다.
+React 16.8에서 도입된 **Hooks**는 함수형 컴포넌트에서도 State와 생명주기 기능을 쓸 수 있게 했다. 이 글에서는 주요 Hook 여섯 가지를 예제와 함께 살펴본다.
 
 ---
 
 ## 1. Hooks란? 왜 등장했나?
 
-Hooks가 등장하기 전, React는 클래스형 컴포넌트와 함수형 컴포넌트 두 가지가 있었다. 함수형 컴포넌트는 단순하고 가볍지만, State 관리나 생명주기 메서드를 사용할 수 없었다. 복잡한 기능을 구현하려면 반드시 클래스 컴포넌트를 써야 했다.
+Hooks가 등장하기 전, React에는 클래스형 컴포넌트와 함수형 컴포넌트 두 가지가 있었다. 함수형 컴포넌트는 단순하고 가볍지만, State 관리나 생명주기 메서드를 사용할 수 없었다. 복잡한 기능을 구현하려면 클래스 컴포넌트를 써야 했다.
 
 ### 클래스형 컴포넌트의 문제점
 
 ```jsx
-// 클래스형 컴포넌트 — 복잡하고 장황하다
+// 클래스형 컴포넌트: 복잡하고 장황하다
 class UserProfile extends React.Component {
   constructor(props) {
     super(props)
@@ -81,7 +81,7 @@ class UserProfile extends React.Component {
 ### Hooks로 변환하면
 
 ```jsx
-// 함수형 컴포넌트 + Hooks — 훨씬 간결하다
+// 함수형 컴포넌트 + Hooks: 훨씬 간결하다
 function UserProfile({ userId }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -101,13 +101,13 @@ function UserProfile({ userId }) {
 }
 ```
 
-훨씬 짧고 직관적이다. 이게 Hooks의 힘이다.
+코드가 짧아지고 읽기 쉬워진다.
 
 ---
 
 ## 2. useState 심화
 
-`useState`는 가장 기본적인 Hook이지만 알아야 할 세부 사항이 있다.
+`useState`는 기본 Hook이지만 알아야 할 세부 사항이 있다.
 
 ### 지연 초기화(Lazy Initialization)
 
@@ -164,7 +164,7 @@ function Counter() {
 
 ---
 
-## 3. useEffect 완전 정복
+## 3. useEffect 정리
 
 `useEffect`는 컴포넌트가 렌더링된 후에 실행되는 사이드 이펙트를 처리한다. API 호출, 이벤트 리스너 등록, DOM 직접 조작 등에 사용한다.
 
@@ -404,7 +404,7 @@ function PriceTracker({ price }) {
 import { useState, useMemo } from 'react'
 
 function ProductList({ products, searchQuery, category }) {
-  // 필터링 + 정렬 — 비용이 큰 연산
+  // 필터링 + 정렬: 비용이 큰 연산
   const filteredProducts = useMemo(() => {
     console.log('필터링 연산 실행')
     return products
@@ -435,7 +435,7 @@ function ProductList({ products, searchQuery, category }) {
 
 ### useMemo 사용 기준
 
-`useMemo`를 항상 쓰는 것이 좋을 것 같지만, 과용하면 오히려 성능이 나빠진다.
+`useMemo`를 항상 쓰면 좋을 것 같지만, 과용하면 오히려 성능이 나빠진다.
 
 **사용해야 할 때:**
 - 리스트 필터링/정렬처럼 배열 연산이 무거울 때
@@ -466,15 +466,15 @@ function Parent() {
   const [count, setCount] = useState(0)
   const [text, setText] = useState('')
 
-  // useCallback 없이 — 매 렌더링마다 새 함수 생성
+  // useCallback 없이: 매 렌더링마다 새 함수 생성
   // → Button이 props 변경으로 인식해서 매번 리렌더링
   const badIncrement = () => setCount(c => c + 1)
 
-  // useCallback 사용 — 함수 참조 유지
+  // useCallback 사용: 함수 참조 유지
   // → 의존성이 바뀌지 않으면 Button이 리렌더링되지 않음
   const increment = useCallback(() => {
     setCount(c => c + 1)
-  }, [])  // 의존성 없음 — 항상 같은 함수
+  }, [])  // 의존성 없음: 항상 같은 함수
 
   const decrement = useCallback(() => {
     setCount(c => c - 1)
@@ -494,7 +494,7 @@ function Parent() {
 ### React.memo + useCallback 조합의 실제 효과
 
 ```jsx
-// 리스트 항목 컴포넌트 — memo로 최적화
+// 리스트 항목 컴포넌트: memo로 최적화
 const TodoItem = memo(({ todo, onToggle, onDelete }) => {
   console.log(`TodoItem ${todo.id} 렌더링`)
   return (
@@ -510,7 +510,7 @@ function TodoList() {
   const [todos, setTodos] = useState([...])
   const [filter, setFilter] = useState('all')
 
-  // useCallback으로 메모이제이션 — todos가 바뀌어도 함수 참조 유지
+  // useCallback으로 메모이제이션: todos가 바뀌어도 함수 참조 유지
   const handleToggle = useCallback((id) => {
     setTodos(prev => prev.map(t => t.id === id ? { ...t, done: !t.done } : t))
   }, [])  // setTodos는 안정적이므로 의존성 불필요
@@ -658,7 +658,7 @@ function Header() {
 
 ## 8. 커스텀 훅 만들기
 
-커스텀 훅은 여러 Hook을 조합해서 로직을 재사용 가능한 단위로 추출한 것이다. 이름은 반드시 `use`로 시작해야 한다.
+커스텀 훅은 여러 Hook을 조합해서 로직을 재사용할 수 있는 단위로 분리한 함수다. 이름은 반드시 `use`로 시작해야 한다.
 
 ### useFetch: 데이터 페칭 훅
 
@@ -808,7 +808,7 @@ function useDebounce(value, delay = 300) {
   return debouncedValue
 }
 
-// 사용 예시: 검색창 — 입력을 멈추고 300ms 후에 검색 실행
+// 사용 예시: 검색창, 입력을 멈추고 300ms 후에 검색 실행
 function SearchBox() {
   const [query, setQuery] = useState('')
   const debouncedQuery = useDebounce(query, 300)
@@ -834,7 +834,7 @@ function SearchBox() {
 
 ## 9. Hooks 규칙
 
-Hooks는 두 가지 중요한 규칙을 따라야 한다. 이 규칙을 어기면 예측할 수 없는 버그가 발생한다.
+Hooks는 규칙 두 가지를 따라야 한다. 이 규칙을 어기면 예측할 수 없는 버그가 발생한다.
 
 ### 규칙 1: 최상위에서만 호출
 
@@ -844,11 +844,11 @@ Hook은 반복문, 조건문, 중첩 함수 안에서 호출할 수 없다.
 // 잘못된 코드
 function BadComponent({ isLoggedIn }) {
   if (isLoggedIn) {
-    const [user, setUser] = useState(null)  // 조건문 안에서 Hook 호출 — 금지!
+    const [user, setUser] = useState(null)  // 조건문 안에서 Hook 호출: 금지!
   }
 
   for (let i = 0; i < 3; i++) {
-    useEffect(() => {})  // 반복문 안에서 Hook 호출 — 금지!
+    useEffect(() => {})  // 반복문 안에서 Hook 호출: 금지!
   }
 }
 
@@ -864,7 +864,7 @@ function GoodComponent({ isLoggedIn }) {
 }
 ```
 
-React는 Hook이 호출되는 순서를 통해 각 Hook의 State를 추적한다. 조건에 따라 Hook이 호출되면 순서가 달라져서 State가 뒤섞인다.
+React는 Hook이 호출되는 순서로 각 Hook의 State를 추적한다. 조건에 따라 Hook이 호출되면 순서가 달라져서 State가 뒤섞인다.
 
 ### 규칙 2: React 함수에서만 호출
 
@@ -873,16 +873,16 @@ Hook은 React 함수형 컴포넌트나 커스텀 훅 안에서만 호출할 수
 ```jsx
 // 잘못된 코드
 function regularFunction() {
-  const [state, setState] = useState(0)  // 일반 함수에서 Hook 호출 — 금지!
+  const [state, setState] = useState(0)  // 일반 함수에서 Hook 호출: 금지!
 }
 
 // 올바른 코드
 function MyComponent() {
-  const [state, setState] = useState(0)  // 함수형 컴포넌트 — OK
+  const [state, setState] = useState(0)  // 함수형 컴포넌트: OK
 }
 
 function useCustomHook() {
-  const [state, setState] = useState(0)  // 커스텀 훅 — OK
+  const [state, setState] = useState(0)  // 커스텀 훅: OK
 }
 ```
 
@@ -961,7 +961,7 @@ function Component({ userId }) {
 // 잘못된 코드
 function BadComponent() {
   const [data, setData] = useState(null)
-  // 렌더링 중에 직접 fetch 호출 — 매 렌더링마다 실행됨!
+  // 렌더링 중에 직접 fetch 호출: 매 렌더링마다 실행됨!
   fetch('/api/data').then(r => r.json()).then(setData)
   return <div>{data?.name}</div>
 }
@@ -978,7 +978,7 @@ function GoodComponent() {
 
 ---
 
-## 11. Hook 한눈에 비교
+## 11. Hook 비교
 
 | Hook | 용도 | 리렌더링 트리거 | 주요 사용 사례 |
 |---|---|---|---|
@@ -993,7 +993,7 @@ function GoodComponent() {
 
 ## 마치며
 
-React Hooks는 함수형 컴포넌트를 강력하게 만들어주는 핵심 기능이다. 핵심 원칙을 정리하자면:
+React Hooks로 함수형 컴포넌트에서도 State와 생명주기 기능을 쓸 수 있다. 원칙을 정리하면:
 
 1. **useState**: 값이 변할 때마다 화면을 다시 그려야 한다면 State로 관리
 2. **useEffect**: 렌더링 이후에 실행해야 하는 작업(API 호출, 구독 등)에 사용
@@ -1001,7 +1001,7 @@ React Hooks는 함수형 컴포넌트를 강력하게 만들어주는 핵심 기
 4. **useMemo/useCallback**: 성능 문제가 실제로 확인되었을 때만 사용
 5. **useContext**: Props Drilling이 깊어질 때 전역 상태 공유
 
-커스텀 훅을 잘 만들면 로직을 깔끔하게 재사용할 수 있다. 중복되는 로직이 보인다면 커스텀 훅으로 추출하는 습관을 들이자.
+커스텀 훅을 만들면 로직을 재사용할 수 있다. 중복되는 로직이 보이면 커스텀 훅으로 분리한다.
 
 ---
 
@@ -1017,6 +1017,6 @@ React Hooks는 함수형 컴포넌트를 강력하게 만들어주는 핵심 기
 
 ## 이어서 읽기
 
-- [📘 React 입문: SPA, 컴포넌트, JSX 핵심 개념](/react-1-spa-component/) — React 기초 1편
-- [📘 React Props와 State 완전 정복](/react-2-props-state/) — React 기초 2편
-- [⚡ JavaScript 비동기 처리 완전 가이드](/javascript-async/) — useEffect와 비동기 처리의 기초
+- [React 입문: SPA, 컴포넌트, JSX 기본 개념](/react-1-spa-component/): React 기초 1편
+- [React Props와 State 정리: 컴포넌트 데이터 흐름 가이드](/react-2-props-state/): React 기초 2편
+- [JavaScript 비동기 처리 가이드: Event Loop부터 async/await까지](/javascript-async/): useEffect와 비동기 처리의 기초

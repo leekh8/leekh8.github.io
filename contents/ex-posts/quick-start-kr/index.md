@@ -1,5 +1,5 @@
 ---
-title: "🚀 2. 빠르게 시작하기"
+title: "2. 빠르게 시작하기"
 description:
 date: 2021-04-02
 update: 2021-04-02
@@ -9,7 +9,7 @@ tags:
 series: "gatsby-starter-hoodie 로 블로그 시작하기"
 ---
 
-아래 단계를 따라서 여러분의 블로그를 시작하세요. 굉장히 쉬워요 😉.
+아래 단계를 따라 블로그를 시작하세요.
 
 ## 1. Gatsby 사이트 생성
 
@@ -26,11 +26,11 @@ $ cd my-hoodie-blog
 $ npm run start
 ```
 
-이제 localhost:8000 으로 여러분의 블로그를 접속할 수 있습니다.
+이제 localhost:8000 으로 블로그에 접속할 수 있습니다.
 
 ## 3. Github 레포지토리 생성
 
-Utterance 댓글 위젯은 **Github 이슈 시스템** 기반입니다. 따라서 각 블로그 별 Github 레포지토리가 필요합니다. 또한 여러분이 Github Pages 혹은 Netlify 로 블로그를 배포하길 원한다면, Github 레포지토리는 필수입니다.
+Utterance 댓글 위젯은 **Github 이슈 시스템** 기반입니다. 따라서 각 블로그 별 Github 레포지토리가 필요합니다. Github Pages 나 Netlify 로 블로그를 배포하려면 Github 레포지토리가 있어야 합니다.
 
 만약 Github 레포지토리를 생성하는 법을 모른다면, [Github 공식 문서](https://docs.github.com/en/github/getting-started-with-github/create-a-repo) 를 참조하세요.
 
@@ -61,7 +61,7 @@ module.exports = {
 }
 ```
 
-gatsby-starter-hoodie 는 `blog-config.js` 라는 설정 파일을 제공합니다. 이 파일에서 블로그 정보, 작성자 프로필, Utterance 설정 등을 작성할 수 있습니다. 여러분 블로그 설정에 맞게 `blog-config.js` 를 설정하세요. 하지만, `utterances.type` 속성은 수정하지 않는 것을 권장합니다.
+gatsby-starter-hoodie 는 `blog-config.js` 라는 설정 파일을 제공합니다. 이 파일에서 블로그 정보, 작성자 프로필, Utterance 설정 등을 작성할 수 있습니다. 블로그에 맞게 `blog-config.js` 를 설정하세요. 단, `utterances.type` 속성은 수정하지 않는 것을 권장합니다.
 
 ### 프로필 이미지 변경
 
@@ -73,13 +73,13 @@ gatsby-starter-hoodie 는 `blog-config.js` 라는 설정 파일을 제공합니�
 
 ## 6. 블로그 배포하기
 
-### 6-1 Netlify 를 통해
+### 6-1 Netlify 로 배포
 
-[A Step-by-Step Guide: Gatsby on Netlify](https://www.netlify.com/blog/2016/02/24/a-step-by-step-guide-gatsby-on-netlify/) 문서를 참조하여, Netlify 를 Github 레포지토리와 연결할 수 있습니다. 이 과정은 어렵지 않습니다.
+[A Step-by-Step Guide: Gatsby on Netlify](https://www.netlify.com/blog/2016/02/24/a-step-by-step-guide-gatsby-on-netlify/) 문서를 참조하여, Netlify 를 Github 레포지토리와 연결할 수 있습니다.
 
-Github 레포지토리와 연결이 되었다면, Github 레포지토리에 변경사항이 발생할 때 마다 자동으로 여러분의 블로그에 배포됩니다.
+Github 레포지토리와 연결하면 레포지토리에 변경사항이 생길 때마다 블로그에 자동으로 배포됩니다.
 
-### 6-2. Github Pages 를 통해
+### 6-2. Github Pages 로 배포
 
 #### 상황 1
 
@@ -97,7 +97,7 @@ $ npm run deploy-gh
 $ npm run deploy-gh-prefix-paths
 ```
 
-만약 위와 같은 경우 `gatsby-config.js` 에서 `pathPrefix` 를 여러분의 레포지토리 이름으로 바꿔야합니다.
+이때는 `gatsby-config.js` 에서 `pathPrefix` 를 레포지토리 이름으로 바꿔야합니다.
 
 ### 6-3. 다른 플랫폼
 
@@ -105,13 +105,13 @@ $ npm run deploy-gh-prefix-paths
 $ npm run build
 ```
 
-위 명령어로 Gastby 웹사이트를 빌드할 수 있습니다. 빌드 결과물은 `/public` 에 저장됩니다. `/public` 디렉토리를 여러분이 사용하는 플랫폼의 배포 명령을 통해 배포해주세요.
+위 명령어로 Gastby 웹사이트를 빌드할 수 있습니다. 빌드 결과물은 `/public` 에 저장됩니다. 사용 중인 플랫폼의 배포 명령으로 `/public` 디렉토리를 배포하세요.
 
 ## 7. 커스터마이징
 
 ### 프로젝트 구조
 
-아래 프로젝트 구조를 참고하여 커스터마이징 할 수 있습니다 🙊.
+아래 프로젝트 구조를 참고하여 커스터마이징 할 수 있습니다.
 
 ```
 ├── node_modules

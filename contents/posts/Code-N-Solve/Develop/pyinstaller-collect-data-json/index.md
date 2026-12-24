@@ -1,6 +1,6 @@
 ---
 title: "PyInstaller --collect-data를 빠뜨리면 JSON 파일이 런타임에 사라진다"
-description: "개발 환경에서는 멀쩡히 동작하던 JSON 데이터 로더가 PyInstaller 바이너리에서 빈 dict를 반환했습니다. --collect-submodules와 --collect-data의 차이, sys._MEIPASS 폴백 패턴을 정리합니다."
+description: "개발 환경에서는 동작하던 JSON 데이터 로더가 PyInstaller 바이너리에서 빈 dict를 반환했습니다. --collect-submodules와 --collect-data의 차이, sys._MEIPASS 폴백 패턴을 정리합니다."
 date: 2026-06-01
 update: 2026-06-01
 tags:
@@ -14,7 +14,7 @@ category: "Code N Solve"
 
 Linux 보안 점검 CLI 도구를 만들고 있었다. OS 별 End-of-Support 날짜를 관리하는 JSON 파일을 패키지 내부에 두고, 런타임에 읽어서 판정에 쓰는 구조였다.
 
-개발 환경에서는 잘 됐다. `python run.py`로 돌리면 EoS 테이블을 정상적으로 읽고, CentOS 6 같은 지원 종료 OS를 정확히 잡아냈다.
+개발 환경에서는 잘 됐다. `python run.py`로 돌리면 EoS 테이블을 읽고, CentOS 6 같은 지원 종료 OS를 잡아냈다.
 
 PyInstaller로 `--onefile` 바이너리를 빌드하고 실서버에서 돌렸다. EoS 체크 항목 전부가 틀린 결과를 냈다.
 
@@ -28,7 +28,7 @@ PyInstaller로 `--onefile` 바이너리를 빌드하고 실서버에서 돌렸�
 [EoS 체크] EoS 테이블 0개, 기준일 unknown
 ```
 
-개발 환경에서는 7개 배포판, 수십 개 버전이 잡히던 테이블이 0개다. `기준일 unknown`은 JSON 파일을 아예 못 읽었다는 뜻이다. 결과적으로 EoS 체크 항목이 모두 잘못된 판정을 냈다.
+개발 환경에서는 7개 배포판, 수십 개 버전이 잡히던 테이블이 0개다. `기준일 unknown`은 JSON 파일을 못 읽었다는 뜻이다. 결과적으로 EoS 체크 항목이 모두 잘못된 판정을 냈다.
 
 ---
 
@@ -109,11 +109,11 @@ pyinstaller run.py --onefile \
 
 ## 해결 2: `sys._MEIPASS` 폴백
 
-`--collect-data`로 파일을 번들에 포함시켜도, 런타임에 경로를 올바르게 찾아야 한다.
+`--collect-data`로 파일을 번들에 포함해도, 런타임에 경로를 올바르게 찾아야 한다.
 
 PyInstaller `--onefile` 바이너리가 실행되면 임시 디렉토리에 번들 내용을 압축 해제한다. 이 임시 디렉토리 경로가 `sys._MEIPASS`에 들어간다. 일반 Python 환경에서는 `sys._MEIPASS`가 존재하지 않는다.
 
-`Path(__file__).parent`는 PyInstaller 런타임에서 엉뚱한 경로를 반환할 수 있다. 올바른 패턴은 `sys._MEIPASS`를 우선 확인하는 것이다.
+`Path(__file__).parent`는 PyInstaller 런타임에서 의도와 다른 경로를 반환할 수 있다. `sys._MEIPASS`를 먼저 확인하도록 짠다.
 
 ```python
 import sys

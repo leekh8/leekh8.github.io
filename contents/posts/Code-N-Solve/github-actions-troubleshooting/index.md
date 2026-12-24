@@ -15,20 +15,20 @@ tags:
 series: "Code N Solve"
 ---
 
-## Code N Solve 📘
+## Code N Solve
 
-## GitHub Actions[^1]를 이용한 문제 해결과 배포 자동화 🚀
+## GitHub Actions[^1]를 이용한 문제 해결과 배포 자동화
 
-GitHub Actions는 개발 프로세스를 자동화하여 빌드, 테스트, 배포 등을 수행할 수 있는 강력한 도구이다.
-하지만 올바른 설정 없이는 원하는 대로 작동하지 않을 수 있다.
-Deployment 자동화를 위해 GitHub Actions의 Workflow를 설정할 때 겪은 몇 가지 문제와 이를 해결하는 방법에 대해 이야기해보자.
+GitHub Actions는 개발 프로세스를 자동화하여 빌드, 테스트, 배포 등을 수행할 수 있는 도구다.
+하지만 설정이 맞지 않으면 원하는 대로 작동하지 않을 수 있다.
+Deployment 자동화를 위해 GitHub Actions의 Workflow를 설정할 때 겪은 문제와 해결 방법을 정리한다.
 
 ## Blog Deployment 자동화
 
-현재 블로그 테마는 [gatsby-starter-hoodie](https://github.com/devHudi/gatsby-starter-hoodie?tab=readme-ov-file)를 활용하고 있다.
+현재 블로그 테마는 [gatsby-starter-hoodie](https://github.com/devHudi/gatsby-starter-hoodie?tab=readme-ov-file)를 쓰고 있다.
 
-여기에 CI (Continuous Integration)[^2] 코드는 이미 작성되어 있고, Netlify를 통한 배포 방식이 설명되어 있지만 Github Pages를 이용해 배포를 하고 있었다.
-매번 `$ npm run deploy-gh` 명령을 하기 귀찮아져 자동화 Workflow를 만들기로 결심한다.
+여기에 CI (Continuous Integration)[^2] 코드는 이미 작성되어 있고, Netlify로 배포하는 방식이 설명되어 있지만 Github Pages로 배포하고 있었다.
+매번 `$ npm run deploy-gh` 명령을 하기 귀찮아져 자동화 Workflow를 만들기로 했다.
 
 ## GitHub Actions Workflow 설정
 
@@ -183,7 +183,7 @@ Deployment 자동화를 위해 GitHub Actions의 Workflow를 설정할 때 겪�
 
 - 시도:
 
-  - 패키지 의존성 충돌 문제를 --legacy-peer-deps 명령으로 해결하고 GitHub 토큰을 시크릿에 등록을 하기로 했다.
+  - 패키지 의존성 충돌 문제를 --legacy-peer-deps 명령으로 해결하고 GitHub 토큰을 시크릿에 등록하기로 했다.
     <details>
     <summary>접기/펼치기</summary>
       ```yaml
@@ -280,7 +280,7 @@ Deployment 자동화를 위해 GitHub Actions의 Workflow를 설정할 때 겪�
 ### 4. User authenticate using git config
 
 - 시도:
-  - token을 secret에 등록하였지만 token 인증에 실패하여 git config 명령을 통해 사용자를 등록하였다.
+  - token을 secret에 등록하였지만 token 인증에 실패하여 git config 명령으로 사용자를 등록하였다.
 - 문제:
 
   - SSH 인증은 Windows 환경에서는 적용되지 않는 것 같다.
@@ -324,7 +324,7 @@ Deployment 자동화를 위해 GitHub Actions의 Workflow를 설정할 때 겪�
 
         </details>
         - 문제
-          - git config 명령을 통해 사용자를 등록했지만 오류가 발생했다.
+          - git config 명령으로 사용자를 등록했지만 오류가 발생했다.
           <details>
           <summary>접기/펼치기</summary>
         ```bash
@@ -405,7 +405,7 @@ Deployment 자동화를 위해 GitHub Actions의 Workflow를 설정할 때 겪�
 
 - 시도:
 
-  - 토큰을 이용해 사용자 인증을 시도할때 옵션을 -u에서 -t로 변경해 토큰을 인식하도록 해주었다.
+  - 토큰을 이용해 사용자 인증을 시도할때 옵션을 -u에서 -t로 변경해 토큰을 인식하게 했다.
     <details>
     <summary>접기/펼치기</summary>
       ```yaml
@@ -477,7 +477,7 @@ Deployment 자동화를 위해 GitHub Actions의 Workflow를 설정할 때 겪�
 
 - 시도:
 
-  - git config 명령을 사용해 사용자 정보를 인식할 수 있도록 해주었다.
+  - git config 명령으로 사용자 정보를 설정했다.
     <details>
     <summary>접기/펼치기</summary>
       ```yaml
@@ -520,7 +520,7 @@ Deployment 자동화를 위해 GitHub Actions의 Workflow를 설정할 때 겪�
 
 - 문제:
 
-  - Author identity unknown 오류는 배포 시 Git 사용자 정보를 설정해두지 않아 발생하는 오류로 Git이 커밋을 생성할 때 사용자의 정보를 필요로 하기 때문에 발생하는데 문제가 반복되었다.
+  - Author identity unknown 오류는 Git이 커밋을 만들 때 사용자 정보가 필요한데 배포 환경에 이 정보를 설정해 두지 않아 생긴다. 사용자 정보를 설정했지만 문제가 반복되었다.
       <details>
       <summary>접기/펼치기</summary>
         ```bash
@@ -543,7 +543,7 @@ Deployment 자동화를 위해 GitHub Actions의 Workflow를 설정할 때 겪�
 
 - 시도:
 
-  - HTTPS URL에 토큰을 추가하여 사용자를 인식할 수 있게 시도하였다.[^5]
+  - 사용자를 인식할 수 있도록 HTTPS URL에 토큰을 넣어 보았다.[^5]
 
     <details>
     <summary>접기/펼치기</summary>
@@ -663,7 +663,7 @@ Deployment 자동화를 위해 GitHub Actions의 Workflow를 설정할 때 겪�
         </details>
 
         - 문제:
-          - 이전에 나타났던 문제가 계속 나타나 눈물이 날 뻔 했다.
+          - 이전에 나타났던 문제가 그대로 나타났다.
 
           <details>
           <summary>접기/펼치기</summary>
@@ -684,7 +684,7 @@ Deployment 자동화를 위해 GitHub Actions의 Workflow를 설정할 때 겪�
 
 - 시도:
 
-  - 혹시 토큰이 인식이 안되고 있나 의심스러워서 순서를 변경하여 다시 시도하였다.
+  - 토큰이 인식되지 않는 것인지 확인하려고 순서를 바꿔 다시 시도하였다.
     <details>
     <summary>접기/펼치기</summary>
       ```yaml
@@ -726,7 +726,7 @@ Deployment 자동화를 위해 GitHub Actions의 Workflow를 설정할 때 겪�
 
 - 문제:
 
-  - 달라지지 않은 오류 메시지가 나와 눈물이 났다.
+  - 오류 메시지가 달라지지 않았다.
       <details>
       <summary>접기/펼치기</summary>
         ```bash
@@ -827,7 +827,7 @@ Deployment 자동화를 위해 GitHub Actions의 Workflow를 설정할 때 겪�
 
 - 시도:
 
-  - git config 명령을 통한 사용자 정보 설정 단계를 별도로 만들어 주었다.
+  - git config 명령으로 사용자 정보를 설정하는 단계를 따로 만들었다.
     <details>
     <summary>접기/펼치기</summary>
       ```yaml
@@ -871,7 +871,7 @@ Deployment 자동화를 위해 GitHub Actions의 Workflow를 설정할 때 겪�
 
 - 문제:
 
-  - 다시 눈물이 났다.
+  - 같은 오류가 다시 났다.
       <details>
       <summary>접기/펼치기</summary>
         ```bash
@@ -904,7 +904,7 @@ Deployment 자동화를 위해 GitHub Actions의 Workflow를 설정할 때 겪�
 
 - 시도:
 
-  - 사용자 정보 단계에서 가진 모든 정보를 알려주었다.
+  - 사용자 정보 단계에 이메일과 이름을 모두 넣었다.
     <details>
     <summary>접기/펼치기</summary>
       ```yaml
@@ -949,7 +949,7 @@ Deployment 자동화를 위해 GitHub Actions의 Workflow를 설정할 때 겪�
 
 </details>
 
-- 성공!
+- 성공했다.
 
 ```bash
   Published

@@ -16,9 +16,9 @@ series: "React 버그 해부"
 
 > **React 버그 해부 시리즈**
 > - [1편] [React 타이머 앱에서 stale closure에 세 번 당한 이야기](/react-stale-closure-timer/)
-> - [2편] **useCallback 없는 함수가 useEffect를 매 렌더마다 실행시킨 이야기** ← 현재 글
+> - [2편] **useCallback 없는 함수가 useEffect를 매 렌더마다 실행시킨 이야기** (현재 글)
 > - [3편] [백그라운드 탭에서 setInterval 타이머가 느려지는 이유와 벽시계 해법](/react-background-timer-drift/)
-> - [4편] [드래그 앤 드롭이 조용히 죽었다 — react-beautiful-dnd와 React 18 StrictMode](/react-beautiful-dnd-strictmode/)
+> - [4편] [드래그 앤 드롭이 오류 없이 멈췄다: react-beautiful-dnd와 React 18 StrictMode](/react-beautiful-dnd-strictmode/)
 
 ---
 
@@ -64,7 +64,7 @@ useEffect(() => {
 }, [isActive, isPaused, isBreak, soundMode]); // stopNoise 빠짐
 ```
 
-이 코드의 문제가 뭔지 한눈에 보이는가? 처음엔 나도 못 봤다.
+이 코드의 문제가 보이는가? 처음엔 나도 못 봤다.
 
 ---
 
@@ -76,11 +76,11 @@ React에서 컴포넌트 함수 안에 선언된 일반 함수는 **렌더링마
 
 ESLint의 `react-hooks/exhaustive-deps` 규칙은 `useEffect` 안에서 사용하는 모든 값을 deps에 넣으라고 경고한다. `stopNoise`도 `useEffect` 안에서 호출하므로 deps에 넣어야 한다. 그런데 위 코드에서는 `stopNoise`가 deps에 빠져 있다.
 
-"deps에 안 넣으면 그냥 경고만 나는 거 아닌가?"라고 생각하기 쉽다. 하지만 `stopNoise`를 deps에 넣으면 어떻게 될지 생각해보면 문제가 명확해진다.
+"deps에 안 넣으면 그냥 경고만 나는 거 아닌가?"라고 생각하기 쉽다. 하지만 `stopNoise`를 deps에 넣으면 어떻게 될지 생각해보면 문제가 드러난다.
 
 `stopNoise`가 매 렌더마다 새 함수가 생성되고, 이것을 deps에 넣으면 → `stopNoise`가 바뀔 때마다 effect 재실행 → 매 렌더마다 effect 재실행 → 오디오 컨텍스트를 close하고 다시 open.
 
-그래서 `stopNoise`를 deps에서 뺀 것이다. 경고를 무시한 채로. 결과적으로 cleanup 함수 안의 `stopNoise`가 stale한 참조를 물고 있게 돼 오작동했다.
+그래서 `stopNoise`를 deps에서 뺐다. 경고를 무시한 채로. 그 결과 cleanup 함수 안의 `stopNoise`가 stale한 참조를 물고 있게 돼 오작동했다.
 
 ---
 
@@ -88,7 +88,7 @@ ESLint의 `react-hooks/exhaustive-deps` 규칙은 `useEffect` 안에서 사용�
 
 정확한 흐름은 이렇다.
 
-1. 집중 중 — `isActive=true`, `isBreak=false`, `soundMode="white"` → 오디오 재생 중
+1. 집중 중: `isActive=true`, `isBreak=false`, `soundMode="white"` → 오디오 재생 중
 2. 사용자가 할 일 체크 등 다른 상호작용을 함 → 리렌더링 발생
 3. 리렌더링마다 `stopNoise` 함수 객체가 새로 생성됨
 4. `useEffect`의 cleanup은 이전 렌더의 `stopNoise`를 들고 있음
@@ -142,7 +142,7 @@ const stopNoise = useCallback(() => {
 }, []);
 ```
 
-`ref`는 변경돼도 참조(identity)가 바뀌지 않으므로 deps에 넣지 않아도 된다. 함수 내부에서 `ref`만 쓴다면 deps를 비울 수 있고, 함수 참조가 완전히 고정된다.
+`ref`는 변경돼도 참조(identity)가 바뀌지 않으므로 deps에 넣지 않아도 된다. 함수 내부에서 `ref`만 쓴다면 deps를 비울 수 있고, 함수 참조가 고정된다.
 
 ### deps가 있는 경우: state를 읽는 함수
 
@@ -176,7 +176,7 @@ const startTimer = useCallback(() => {
 
 ## useCallback이 필요 없는 경우
 
-`useCallback`이 만능은 아니다. 오히려 불필요하게 붙이면 코드만 복잡해진다.
+모든 함수에 `useCallback`이 필요하지는 않다. 필요 없는 곳에 붙이면 코드만 복잡해진다.
 
 ```js
 // 이건 useCallback 필요 없다
@@ -188,10 +188,10 @@ const openModal = () => setIsModalOpen(true);
 
 `useCallback`이 의미 있는 경우는 두 가지다.
 
-1. **`useEffect`의 deps에 함수를 넣어야 할 때** — 함수 참조가 안정돼야 effect가 불필요하게 재실행되지 않는다.
-2. **자식 컴포넌트에 함수를 props로 내릴 때** — 자식이 `React.memo`로 감싸져 있고 함수 prop이 바뀔 때마다 리렌더링하는 게 문제가 될 때.
+1. **`useEffect`의 deps에 함수를 넣어야 할 때**: 함수 참조가 안정돼야 effect가 불필요하게 재실행되지 않는다.
+2. **자식 컴포넌트에 함수를 props로 내릴 때**: 자식이 `React.memo`로 감싸져 있고 함수 prop이 바뀔 때마다 리렌더링하는 게 문제가 될 때.
 
-단순히 "최적화하려고" 모든 함수에 `useCallback`을 붙이는 건 효과가 없다. 오히려 deps 배열 관리 실수가 새 버그를 만들 수 있다.
+단순히 "최적화하려고" 모든 함수에 `useCallback`을 붙이는 건 효과가 없다. deps 배열을 잘못 관리하면 새 버그가 생길 수 있다.
 
 ---
 
@@ -200,10 +200,10 @@ const openModal = () => setIsModalOpen(true);
 | 상황 | 해결 |
 |---|---|
 | 함수를 `useEffect` deps에 넣어야 하는데 매 렌더마다 재생성된다 | `useCallback`으로 함수 참조 고정 |
-| 함수 내부에서 state를 참조하지 않는다 | `useCallback(fn, [])` — deps 빈 배열 |
+| 함수 내부에서 state를 참조하지 않는다 | `useCallback(fn, [])` (deps 빈 배열) |
 | 함수 내부에서 state를 참조해야 하는데 deps를 비우고 싶다 | `stateRef` 패턴 + `useCallback(fn, [])` |
 | 단순 이벤트 핸들러, JSX 인라인 함수 | `useCallback` 불필요 |
 
-이번 버그의 핵심은 **"deps에서 함수를 빼는 것"이 해결이 아니라는 점**이다. deps 경고가 나면 함수를 `useCallback`으로 안정화해서 deps에 넣는 것이 올바른 방향이다.
+이번 버그에서 정리한 결론: **deps에서 함수를 빼는 것은 해결이 아니다**. deps 경고가 나면 함수를 `useCallback`으로 안정화해서 deps에 넣는다.
 
 TimeTrack 전체 코드는 [GitHub](https://github.com/leekh8/TimeTrack)에서 볼 수 있다.

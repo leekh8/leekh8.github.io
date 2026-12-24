@@ -1,6 +1,6 @@
 ---
-title: "🔐 Linux 파일 권한 완전 정복 — chmod, chown, SUID/SGID/Sticky bit까지"
-description: "chmod, chown, SUID, SGID, Sticky bit까지 Linux 파일 권한을 완전히 정리합니다. ls -l 출력 해석, 숫자/기호 표기법, 특수 권한 비트 설정까지 실제 명령어 예시로 설명합니다."
+title: "Linux 파일 권한 정리: chmod, chown, SUID/SGID/Sticky bit까지"
+description: "chmod, chown, SUID, SGID, Sticky bit까지 Linux 파일 권한을 정리합니다. ls -l 출력 해석, 숫자/기호 표기법, 특수 권한 비트 설정까지 실제 명령어 예시로 설명합니다."
 date: 2026-04-03
 update: 2026-04-03
 tags:
@@ -18,13 +18,13 @@ drwxr-s--- 2 root  devteam 4096 Apr  3 10:00 secrets/
 -rwsr-xr-x 1 root  root    8192 Apr  3 10:00 /usr/bin/passwd
 ```
 
-`rwx`는 대충 알겠는데, `s`는 뭐고 `-r--`이 왜 나오는지, 숫자로 `755`라고 쓰면 뭔지 — 이게 한 번에 정리가 안 되는 분들이 많다. 이 글에서 처음부터 끝까지 다 정리한다.
+`rwx`는 대충 알겠는데, `s`는 뭐고 `-r--`이 왜 나오는지, 숫자로 `755`라고 쓰면 무슨 뜻인지 한 번에 정리하기 어렵다. 이 글에서 처음부터 끝까지 정리한다.
 
 ---
 
 ## Linux 권한이 왜 중요한가
 
-Linux는 **다중 사용자(multi-user) 시스템**이다. 서버 한 대에 여러 사람이 접속하고, 여러 프로세스가 동시에 돌아간다. 파일 권한이 없으면 누군가 실수로 — 혹은 악의적으로 — `/etc/passwd`를 덮어쓰거나 다른 사용자의 개인정보를 읽을 수 있다.
+Linux는 **다중 사용자(multi-user) 시스템**이다. 서버 한 대에 여러 사람이 접속하고, 여러 프로세스가 동시에 돌아간다. 파일 권한이 없으면 누군가 실수로, 혹은 악의적으로 `/etc/passwd`를 덮어쓰거나 다른 사용자의 개인정보를 읽을 수 있다.
 
 보안 관점에서도 마찬가지다. **최소 권한 원칙(Principle of Least Privilege)**은 "꼭 필요한 권한만 줘야 한다"는 개념인데, 이걸 실제로 구현하는 수단이 파일 권한이다.
 
@@ -63,7 +63,7 @@ Linux는 **다중 사용자(multi-user) 시스템**이다. 서버 한 대에 여
 | `x`  | 실행 | 접근 (`cd`) |
 | `-`  | 권한 없음 | 권한 없음 |
 
-> **디렉토리에서 `x`(execute) 권한**이 없으면 `cd`도 못 하고 그 안에 있는 파일 경로도 접근 불가다. `r`만 있어도 목록은 보이지만 파일은 못 읽는다. 이 차이가 헷갈리는 포인트다.
+> **디렉토리에서 `x`(execute) 권한**이 없으면 `cd`도 못 하고 그 안에 있는 파일 경로도 접근 불가다. `r`만 있어도 목록은 보이지만 파일은 못 읽는다. 이 차이를 자주 헷갈린다.
 
 ---
 
@@ -96,7 +96,7 @@ x = 1 (001)
 
 ---
 
-## chmod — 권한 변경
+## chmod: 권한 변경
 
 ### 숫자 방식
 
@@ -122,7 +122,7 @@ chmod u=rwx,go=r-x app    # owner는 rwx, group/other는 r-x
 
 ---
 
-## chown / chgrp — 소유자 변경
+## chown / chgrp: 소유자 변경
 
 ```bash
 chown alice deploy.sh           # owner를 alice로
@@ -137,7 +137,7 @@ chown -R www-data:www-data /var/www/html  # 재귀 적용
 
 ---
 
-## umask — 기본 권한의 비밀
+## umask: 기본 권한에서 뺄 권한
 
 파일을 새로 만들면 권한이 자동으로 결정된다. 그 기준이 **umask**다.
 
@@ -168,9 +168,9 @@ umask 027    # 새 파일은 640, 디렉토리는 750
 
 ## 특수 권한 비트: SUID, SGID, Sticky bit
 
-일반 `rwx` 외에 3가지 특수 비트가 있다. 처음 보면 당황스러운데, 각각 목적이 명확하다.
+일반 `rwx` 외에 3가지 특수 비트가 있다. 비트마다 목적이 다르다.
 
-### SUID (Set User ID) — 실행 시 소유자 권한
+### SUID (Set User ID): 실행 시 소유자 권한
 
 ```
 -rwsr-xr-x 1 root root /usr/bin/passwd
@@ -180,16 +180,16 @@ umask 027    # 새 파일은 640, 디렉토리는 750
 
 `passwd` 명령어는 `/etc/shadow`를 수정해야 한다. 이 파일은 root만 쓸 수 있다. 그런데 일반 사용자도 `passwd`로 자기 비밀번호를 바꿀 수 있다.
 
-비결은 SUID다. **SUID가 설정된 실행 파일은 실행하는 동안 파일 소유자(root)의 권한으로 동작한다.** 실행자가 누구든 상관없이.
+`passwd`에 SUID가 설정되어 있기 때문이다. **SUID가 설정된 실행 파일은 실행하는 동안 파일 소유자(root)의 권한으로 동작한다.** 실행자가 누구든 상관없이.
 
 ```bash
 chmod u+s /path/to/file   # SUID 설정
 chmod 4755 /path/to/file  # 숫자 방식 (앞에 4)
 ```
 
-> **보안 주의**: SUID root 파일이 취약하면 권한 상승(privilege escalation) 공격의 대상이 된다. CTF 문제에서 SUID 파일 찾기(`find / -perm -4000`)는 단골 문제다.
+> **보안 주의**: SUID root 파일이 취약하면 권한 상승(privilege escalation) 공격의 대상이 된다. CTF에는 SUID 파일을 찾는 문제(`find / -perm -4000`)가 자주 나온다.
 
-### SGID (Set Group ID) — 그룹 권한 상속
+### SGID (Set Group ID): 그룹 권한 상속
 
 파일에 설정 시 SUID와 유사하게 동작하지만, **그룹 기준**이다.
 
@@ -208,7 +208,7 @@ chmod g+s /shared/project   # SGID 설정
 chmod 2755 /shared/project  # 숫자 방식 (앞에 2)
 ```
 
-### Sticky bit — 삭제 보호
+### Sticky bit: 삭제 보호
 
 ```
 drwxrwxrwt 1 root root /tmp
@@ -225,7 +225,7 @@ chmod +t /shared/uploads    # sticky bit 설정
 chmod 1777 /shared/uploads  # 숫자 방식 (앞에 1)
 ```
 
-### 특수 비트 한눈에 보기
+### 특수 비트 비교
 
 | 비트 | 기호 | 숫자 | 파일에서 | 디렉토리에서 |
 |------|------|------|---------|------------|
@@ -311,7 +311,7 @@ chmod +t /shared/project    # 삭제 보호 추가 → rwxrws--t (3775)
 
 **실수 1: `chmod 777` 남발**
 
-개발 중 권한 오류가 나면 `chmod 777`로 해결하려는 경우가 많다. 일단 돌아가지만 누구나 읽고 쓰고 실행할 수 있는 파일이 된다. 서버에서는 절대 금물이다.
+개발 중 권한 오류가 나면 `chmod 777`로 해결하려는 경우가 많다. 일단 돌아가지만 누구나 읽고 쓰고 실행할 수 있는 파일이 된다. 서버에서는 쓰면 안 된다.
 
 **실수 2: 재귀 chmod에서 파일/디렉토리 구분 안 함**
 
@@ -334,14 +334,14 @@ chmod -x /some/dir  # 이러면 cd도 못 하고 안에 있는 파일도 못 읽
 
 ## 정리
 
-Linux 파일 권한은 처음엔 복잡해 보이지만 구조가 명확하다.
+Linux 파일 권한은 처음엔 복잡해 보이지만 아래 4가지로 정리된다.
 
 1. **기본 구조**: 파일 타입 1자 + owner/group/other 각 3자 (`rwx`)
 2. **숫자 표기**: r=4, w=2, x=1 합산 (755, 644, 600)
 3. **umask**: 새 파일 기본 권한을 정하는 마스크 (보통 022)
-4. **특수 비트**: SUID(4000) / SGID(2000) / Sticky(1000) — 목적이 각각 다름
+4. **특수 비트**: SUID(4000) / SGID(2000) / Sticky(1000), 목적이 각각 다름
 
-보안 관점에서는 **최소 권한 원칙**을 항상 기억하자. 필요한 것만 열고, SUID 파일 목록은 주기적으로 감사하고, `chmod 777`은 임시도 지양하는 것이 습관이 되어야 한다.
+보안 관점에서는 **최소 권한 원칙**을 따른다. 필요한 권한만 주고, SUID 파일 목록은 주기적으로 점검하고, `chmod 777`은 임시로도 쓰지 않는다.
 
 ---
 

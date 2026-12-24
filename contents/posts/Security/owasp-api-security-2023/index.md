@@ -1,6 +1,6 @@
 ---
 date: "2026-04-27"
-title: "🔌 OWASP API Security Top 10:2023 완전 가이드: REST API 보안 취약점과 방어 전략"
+title: "OWASP API Security Top 10:2023 가이드: REST API 보안 취약점과 방어 전략"
 category: "Security"
 series: "웹 보안 기초"
 tags:
@@ -12,29 +12,29 @@ tags:
   - 인증 보안
   - 취약점
 thumbnail: ""
-description: "OWASP API Security Top 10:2023 기준으로 REST API의 10대 보안 취약점을 코드 예시와 실전 방어 전략으로 정리합니다. BOLA, 인증 실패, 리소스 소비 등 현대 API 환경의 핵심 위협을 다룹니다."
+description: "OWASP API Security Top 10:2023 기준으로 REST API의 10대 보안 취약점을 코드 예시와 실전 방어 전략으로 정리합니다. BOLA, 인증 실패, 리소스 소비 등 API 환경의 주요 위협을 다룹니다."
 ---
 
 > **웹 보안 기초 시리즈**
 > - [입문] [웹사이트 기술 스택 탐지와 핑거프린팅 보안](/how-wappalyzer-works/)
-> - [1편] [OWASP Top 10:2025 완전 가이드](/owasp-top10-2025/)
-> - [2편] **OWASP API Security Top 10:2023** ← 현재 글
+> - [1편] [OWASP Top 10:2025 가이드](/owasp-top10-2025/)
+> - [2편] **OWASP API Security Top 10:2023** (현재 글)
 > - [3편] [OWASP LLM Top 10:2025](/owasp-llm-top10-2025/)
-> - [4편] [JWT, OAuth, 세션 보안 완전 가이드](/jwt-oauth-session-security/)
+> - [4편] [JWT, OAuth, 세션 보안 가이드](/jwt-oauth-session-security/)
 > - [5편] [HTTP 보안 헤더 점검](/http-security-headers/)
 > - [6편] [상대가 가진 카드 목록이 WebSocket으로 전송되고 있었다](/websocket-game-hidden-hand-leak/)
 
 ---
 
-웹 애플리케이션의 핵심이 API로 이동하면서, 보안 위협도 함께 이동했다.
+웹 애플리케이션의 중심이 API로 옮겨 가면서, 보안 위협도 함께 옮겨 갔다.
 
-모바일 앱, SPA, 마이크로서비스 — 모두 API를 통해 통신한다.  
+모바일 앱, SPA, 마이크로서비스는 모두 API로 통신한다.  
 그런데 많은 개발팀이 **웹 보안은 신경 쓰면서 API 보안은 별도로 생각하지 않는다**.
 
 OWASP는 이 문제를 인식하고 2019년 최초로, **2023년 갱신판으로** API Security Top 10을 발표했다.  
 웹 애플리케이션 Top 10과는 별도의 목록이며, API 특유의 위협을 다룬다.
 
-> **이전 글**: [🔐 OWASP Top 10:2025 완전 가이드](/owasp-top10-2025/) — 웹 애플리케이션 보안
+> **이전 글**: [OWASP Top 10:2025 가이드](/owasp-top10-2025/): 웹 애플리케이션 보안
 
 ---
 
@@ -50,7 +50,7 @@ OWASP는 이 문제를 인식하고 2019년 최초로, **2023년 갱신판으로
 | 노출 수준 | 화면에 보이는 것만 | 응답 객체 전체 |
 | 공격 표면 | 제한적 | 모든 엔드포인트 |
 
-API는 UI가 없기 때문에 **브라우저가 제공하는 기본 보호막도 없다**.  
+API는 UI가 없기 때문에 **브라우저가 제공하는 기본 보호 기능도 없다**.  
 공격자는 Burp Suite나 curl 한 줄로 직접 API를 호출할 수 있다.
 
 ---
@@ -75,14 +75,14 @@ graph LR
     subgraph 2023
         N1["API1 BOLA"]
         N2["API2 Broken Auth"]
-        N3["API3 Broken Object Property Level Auth 🆕"]
+        N3["API3 Broken Object Property Level Auth (신규)"]
         N4["API4 Unrestricted Resource Consumption"]
         N5["API5 Broken Function Level Auth"]
-        N6["API6 Unrestricted Access to Sensitive Flows 🆕"]
-        N7["API7 Server Side Request Forgery 🆕"]
+        N6["API6 Unrestricted Access to Sensitive Flows (신규)"]
+        N7["API7 Server Side Request Forgery (신규)"]
         N8["API8 Security Misconfiguration"]
         N9["API9 Improper Inventory Management"]
-        N10["API10 Unsafe Consumption of APIs 🆕"]
+        N10["API10 Unsafe Consumption of APIs (신규)"]
     end
 
     O3 & O6 --> N3
@@ -90,14 +90,14 @@ graph LR
     O10 -.->|"제거"| N10
 ```
 
-**핵심 변화:**
+**주요 변화:**
 - "Excessive Data Exposure" + "Mass Assignment" → **BOPLA**(API3)로 통합
 - SSRF(API7), 민감한 비즈니스 플로우(API6), 외부 API 신뢰 문제(API10) 신설
 - Injection, Logging은 웹 Top 10으로 통합
 
 ---
 
-## API1:2023 — Broken Object Level Authorization (BOLA)
+## API1:2023 Broken Object Level Authorization (BOLA)
 
 ### 개요
 
@@ -105,7 +105,7 @@ graph LR
 흔히 **IDOR(Insecure Direct Object Reference)** 라고도 부른다.
 
 API는 리소스에 직접 ID를 사용해 접근하는 경우가 많다.  
-이때 **"이 사용자가 이 ID의 리소스에 접근할 권한이 있는가"** 를 검증하지 않으면 끝장이다.
+이때 **"이 사용자가 이 ID의 리소스에 접근할 권한이 있는가"** 를 검증하지 않으면 다른 사용자의 리소스가 그대로 노출된다.
 
 ### 취약한 패턴
 
@@ -150,7 +150,7 @@ router.get('/api/orders/:orderId', authenticate, async (req, res) => {
 
 ---
 
-## API2:2023 — Broken Authentication
+## API2:2023 Broken Authentication
 
 ### 개요
 
@@ -158,7 +158,7 @@ router.get('/api/orders/:orderId', authenticate, async (req, res) => {
 
 ### 취약한 패턴들
 
-**① API Key 하드코딩**
+**1. API Key 하드코딩**
 
 ```python
 # 취약한 코드: API 키가 코드에 박혀있음
@@ -178,7 +178,7 @@ headers = {
 }
 ```
 
-**② JWT 검증 누락**
+**2. JWT 검증 누락**
 
 ```javascript
 // 취약한 코드: JWT 서명 검증 없이 디코딩만
@@ -210,7 +210,7 @@ function authenticate(req, res, next) {
 }
 ```
 
-**③ 토큰 만료 미처리**
+**3. 토큰 만료 미처리**
 
 ```javascript
 // 취약한 코드: 만료된 토큰 허용
@@ -234,14 +234,14 @@ const refreshToken = jwt.sign(
 
 ### 방어 전략
 
-- API Key, 토큰은 절대 코드에 하드코딩 금지 (환경변수, Secrets Manager)
+- API Key, 토큰은 코드에 하드코딩하지 않는다 (환경변수, Secrets Manager)
 - JWT: 서명 검증 + 만료 검증 + 알고리즘 명시
 - 민감 API에는 **MFA 추가 검증**
 - 토큰 무효화 메커니즘 구현 (블랙리스트 또는 short-lived token)
 
 ---
 
-## API3:2023 — Broken Object Property Level Authorization (BOPLA)
+## API3:2023 Broken Object Property Level Authorization (BOPLA)
 
 ### 개요
 
@@ -297,12 +297,12 @@ router.put('/api/users/:id', authenticate, async (req, res) => {
 
 - **응답 DTO(Data Transfer Object)** 패턴 사용: 반환 스키마 명시
 - 입력 검증: allowlist 방식으로 허용 필드만 처리
-- ORM의 `select()`, `omit()` 적극 활용
+- ORM의 `select()`, `omit()` 활용
 - API 명세(OpenAPI/Swagger)에 응답 스키마 정의
 
 ---
 
-## API4:2023 — Unrestricted Resource Consumption
+## API4:2023 Unrestricted Resource Consumption
 
 ### 개요
 
@@ -381,7 +381,7 @@ const upload = multer({
 
 ---
 
-## API5:2023 — Broken Function Level Authorization
+## API5:2023 Broken Function Level Authorization
 
 ### 개요
 
@@ -433,7 +433,7 @@ DELETE /api/admin/delete-all
 
 ---
 
-## API6:2023 — Unrestricted Access to Sensitive Business Flows
+## API6:2023 Unrestricted Access to Sensitive Business Flows
 
 ### 개요
 
@@ -506,7 +506,7 @@ router.post('/api/checkout', authenticate, checkoutLimiter, async (req, res) => 
 
 ---
 
-## API7:2023 — Server Side Request Forgery (SSRF)
+## API7:2023 Server Side Request Forgery (SSRF)
 
 ### 개요
 
@@ -594,7 +594,7 @@ def fetch_preview():
 
 ---
 
-## API8:2023 — Security Misconfiguration
+## API8:2023 Security Misconfiguration
 
 ### 개요
 
@@ -602,7 +602,7 @@ API 환경 설정 오류. 웹 Top 10:2025의 A02와 동일한 범주지만 API �
 
 ### API에서 자주 발생하는 설정 오류
 
-**① CORS 과도한 허용**
+**1. CORS 과도한 허용**
 
 ```javascript
 // 취약한 설정: 모든 Origin 허용
@@ -632,7 +632,7 @@ app.use(cors({
 }))
 ```
 
-**② 디버그 모드 프로덕션 노출**
+**2. 디버그 모드 프로덕션 노출**
 
 ```python
 # 취약한 설정
@@ -646,7 +646,7 @@ debug_mode = os.environ.get('FLASK_DEBUG', 'false').lower() == 'true'
 app.run(debug=debug_mode)
 ```
 
-**③ HTTP 보안 헤더 누락**
+**3. HTTP 보안 헤더 누락**
 
 ```javascript
 // helmet.js로 간편하게 보안 헤더 적용
@@ -676,7 +676,7 @@ app.use((req, res, next) => {
 
 ---
 
-## API9:2023 — Improper Inventory Management
+## API9:2023 Improper Inventory Management
 
 ### 개요
 
@@ -744,13 +744,13 @@ paths:
 
 ---
 
-## API10:2023 — Unsafe Consumption of APIs
+## API10:2023 Unsafe Consumption of APIs
 
 ### 개요
 
 2023 신설. "외부 API를 신뢰하는 것 자체가 위험"이라는 개념이다.
 
-자신이 만든 API를 보호하는 것에만 집중하고, **자신이 호출하는 외부 API는 암묵적으로 신뢰**하는 경우가 많다.
+자신이 만든 API를 보호하는 데만 집중하고, **자신이 호출하는 외부 API는 암묵적으로 신뢰**하는 경우가 많다.
 
 ### 취약한 패턴
 
@@ -879,6 +879,6 @@ API 보안은 "한 번 설정하면 끝"이 아니다.
 
 ## 이어서 읽기
 
-- [🔐 OWASP Top 10:2025 완전 가이드](/owasp-top10-2025/) — 웹 애플리케이션 보안의 기초
-- [🔑 Spring Boot 인증 구현 가이드](/java-spring-authentication/) — JWT, OAuth2 실전 구현
-- [🌐 OSI 7계층, 외우지 말고 이해하자](/osi-7-layers/) — 네트워크 계층에서 API 통신 이해
+- [OWASP Top 10:2025 가이드](/owasp-top10-2025/): 웹 애플리케이션 보안의 기초
+- [Spring Boot 인증 구현 가이드](/java-spring-authentication/): JWT, OAuth2 실전 구현
+- [OSI 7계층, 외우지 말고 이해하자](/osi-7-layers/): 네트워크 계층에서 API 통신 이해

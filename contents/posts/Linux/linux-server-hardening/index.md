@@ -1,6 +1,6 @@
 ---
-title: "Linux 서버 보안 강화 가이드: 실무 하드닝 체크리스트 완전 정리"
-description: "SSH 키 인증, sudo 최소 권한, PAM 패스워드 정책, fail2ban, 방화벽 설정까지 Linux 서버를 운영할 때 반드시 적용해야 할 보안 강화(하드닝) 방법을 실무 명령어 중심으로 정리합니다."
+title: "Linux 서버 보안 강화 가이드: 실무 하드닝 체크리스트"
+description: "SSH 키 인증, sudo 최소 권한, PAM 패스워드 정책, fail2ban, 방화벽 설정까지 Linux 서버를 운영할 때 적용해야 할 보안 강화(하드닝) 방법을 실무 명령어 중심으로 정리합니다."
 date: 2026-05-06
 update: 2026-05-06
 tags:
@@ -13,14 +13,14 @@ category: Security
 series: "Linux 시스템 기초"
 ---
 
-> 이 글은 [Linux 파일 권한 완전 정복](/linux-file-permissions/) 편에서 이어지는 시리즈 2편입니다.
+> 이 글은 [Linux 파일 권한 정리](/linux-file-permissions/) 편에서 이어지는 시리즈 2편입니다.
 > 파일 권한(chmod, chown, SUID/SGID)은 1편을 먼저 읽어보세요.
 
 ---
 
 ## 왜 Linux 하드닝인가
 
-서버를 구성하고 나면 대부분 애플리케이션 배포에 집중합니다. 그런데 기본 설치 상태(Default Configuration)의 Linux는 편의성을 위해 보안을 일부 타협한 상태입니다.
+서버를 구성하고 나면 대부분 애플리케이션 배포에 집중합니다. 그런데 기본 설치 상태(Default Configuration)의 Linux는 보안보다 편의성을 일부 우선한 상태입니다.
 
 ```bash
 # 방치된 서버에 흔히 존재하는 위험 요소들
@@ -30,11 +30,11 @@ $ find / -perm -4000 2>/dev/null     # SUID 바이너리 목록 — 권한 상�
 $ last | head -20          # 이상한 로그인 기록이 있을 수 있음
 ```
 
-하드닝(Hardening)은 **공격 표면(Attack Surface)을 줄이는 과정**입니다. 완벽한 방어는 없지만, 공격자가 포기하게 만드는 것이 목표입니다.
+하드닝(Hardening)은 **공격 표면(Attack Surface)을 줄이는 과정**입니다. 모든 공격을 막을 수는 없습니다. 하드닝의 목표는 공격자가 공격을 포기하게 만드는 데 있습니다.
 
 ---
 
-## 1. 사용자·계정 관리 보안
+## 1. 사용자와 계정 관리 보안
 
 ### 불필요한 계정 비활성화
 
@@ -124,7 +124,7 @@ faillock --user <계정명> --reset
 
 ## 2. SSH 보안 강화
 
-SSH는 서버의 관문입니다. 기본 설정은 편의성 중심이므로 반드시 강화해야 합니다.
+SSH는 외부에서 서버에 접속할 때 쓰는 수단입니다. 기본 설정은 편의성 중심이므로 강화해야 합니다.
 
 ### 키 기반 인증으로 전환
 
@@ -200,7 +200,7 @@ sudo systemctl restart sshd
 ssh -i ~/.ssh/my_server_key -p 2222 user@server_ip
 ```
 
-> ⚠️ **주의**: 설정 변경 후 반드시 **기존 세션을 열어둔 채로** 새 창에서 접속 테스트하세요. 실수로 모든 접속이 차단될 수 있습니다.
+> **주의**: 설정 변경 후 반드시 **기존 세션을 열어둔 채로** 새 창에서 접속 테스트하세요. 실수로 모든 접속이 차단될 수 있습니다.
 
 ### SSH 접속 로그 모니터링
 
@@ -311,7 +311,7 @@ find / -perm -0002 -type d 2>/dev/null | grep -v "^/proc\|^/sys\|^/tmp\|^/run"
 
 ---
 
-## 5. 네트워크 보안 — 방화벽 설정
+## 5. 네트워크 보안: 방화벽 설정
 
 ### UFW (Ubuntu)
 
@@ -379,7 +379,7 @@ sudo ss -ulnp          # UDP
 
 ---
 
-## 6. fail2ban — 자동 침입 차단
+## 6. fail2ban: 자동 침입 차단
 
 fail2ban은 로그 파일을 모니터링하다가 비정상적인 접속 시도를 자동으로 차단합니다.
 
@@ -474,7 +474,7 @@ sudo journalctl -u nginx -f
 sudo journalctl --since today -p err
 ```
 
-### auditd — 시스템 감사
+### auditd: 시스템 감사
 
 auditd는 파일 접근, 시스템 콜, 사용자 행위를 기록하는 Linux 감사 서비스입니다.
 
@@ -572,7 +572,7 @@ sudo sysctl -a | grep rp_filter
 
 ---
 
-## 9. 보안 점검 자동화 — Lynis
+## 9. 보안 점검 자동화: Lynis
 
 Lynis는 Linux 시스템 보안 수준을 자동으로 점검하고 개선 항목을 알려주는 오픈소스 도구입니다.
 
@@ -642,7 +642,7 @@ Suggestions:
 - [ ] 불필요한 서비스 비활성화
 - [ ] fail2ban 설치 및 설정
 
-### 감사·모니터링
+### 감사와 모니터링
 - [ ] auditd 설치 및 핵심 감사 규칙 설정
 - [ ] sysctl 보안 설정 적용
 - [ ] 로그 정기 검토 프로세스 수립
@@ -656,17 +656,17 @@ Linux 하드닝은 한 번 하고 끝나는 작업이 아닙니다. 시스템이
 
 현실적인 우선순위는 이렇습니다:
 
-1. **SSH 강화** — 즉시 적용, 가장 많이 노출되는 공격 벡터
-2. **방화벽 + fail2ban** — 브루트포스 공격 자동 차단
-3. **sudo 권한 검토** — 권한 상승 경로 차단
-4. **Lynis 감사** — 현재 수준 파악 후 우선순위 결정
+1. **SSH 강화**: 즉시 적용, 가장 많이 노출되는 공격 벡터
+2. **방화벽 + fail2ban**: 브루트포스 공격 자동 차단
+3. **sudo 권한 검토**: 권한 상승 경로 차단
+4. **Lynis 감사**: 현재 수준 파악 후 우선순위 결정
 
-완벽한 보안보다 **지속적인 개선**이 더 중요합니다.
+보안은 **꾸준히 개선**하는 일이 중요합니다.
 
 ---
 
 ## 이어서 읽기
 
-- [Linux 파일 권한 완전 정복 — chmod, chown, SUID/SGID/Sticky bit까지](/linux-file-permissions/)
-- [OWASP Top 10:2025 완전 가이드](/owasp-top10-2025/)
+- [Linux 파일 권한 정리: chmod, chown, SUID/SGID/Sticky bit까지](/linux-file-permissions/)
+- [OWASP Top 10:2025 가이드](/owasp-top10-2025/)
 - [SOAR란 무엇인가? 보안 자동화가 필요한 이유](/what-is-soar/)

@@ -1,5 +1,5 @@
 ---
-title: "🚀 2. Quick Start"
+title: "2. Quick Start"
 description:
 date: 2021-05-02
 update: 2021-05-02
@@ -9,7 +9,7 @@ tags:
 series: "Getting started your blog with gatsby-starter-hoodie"
 ---
 
-Getting started your blog with gatsby-starter-hoodie by following steps below. It's very easy 😉.
+Getting started your blog with gatsby-starter-hoodie by following steps below. It's very easy.
 
 ## 1. Create a Gatsby site
 
@@ -114,7 +114,7 @@ You can build the gatsby website with the command above. The build output is cre
 
 ### Project Structure
 
-You can customize your own gatsby-starter-hoodie by referring to the following file structure 🙊.
+You can customize your own gatsby-starter-hoodie by referring to the following file structure.
 
 ```
 ├── node_modules

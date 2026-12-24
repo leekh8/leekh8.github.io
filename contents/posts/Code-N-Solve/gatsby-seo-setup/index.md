@@ -1,6 +1,6 @@
 ---
-title: "🚀 Gatsby 블로그 SEO 설정 가이드: Google Search Console, sitemap, robots.txt"
-description: "Gatsby 블로그를 구글 검색에 노출시키기 위한 SEO 설정 완전 가이드. Google Search Console 등록, sitemap 자동 생성, robots.txt 설정, GitHub Actions 배포까지 단계별로 정리합니다."
+title: "Gatsby 블로그 SEO 설정 가이드: Google Search Console, sitemap, robots.txt"
+description: "Gatsby 블로그를 구글 검색에 노출하기 위한 SEO 설정 가이드. Google Search Console 등록, sitemap 자동 생성, robots.txt 설정, GitHub Actions 배포까지 단계별로 정리합니다."
 date: 2024-04-25
 update: 2024-04-25
 tags:
@@ -12,19 +12,19 @@ tags:
 series: "Code N Solve"
 ---
 
-## Code N Solve 📘: Gatsby 블로그 배포
+## Code N Solve: Gatsby 블로그 배포
 
-Netlify를 이용해 배포하는 것은 편하지만 직접 해보는 것이 더 재미있겠다고 느껴졌다.[^1]
+Netlify로 배포하면 편하지만 직접 해보는 편이 더 재미있을 것 같았다.[^1]
 
-Gatsby를 이용한 웹사이트의 배포 과정과 검색 엔진 최적화(SEO) 설정에 대해 정리해보자. 이 글은 이미 Gatsby 블로그를 GitHub Pages나 Netlify에 배포한 상태를 전제로 한다. 배포까지는 완료됐는데 구글에 내 블로그가 보이지 않는 상황이라면, 이 글이 도움이 될 것이다.
+Gatsby 웹사이트의 배포 과정과 검색 엔진 최적화(SEO) 설정을 정리한다. 이 글은 이미 Gatsby 블로그를 GitHub Pages나 Netlify에 배포한 상태를 전제로 한다. 배포까지는 끝났는데 구글에 내 블로그가 보이지 않는 상황을 다룬다.
 
 ---
 
-## 1. SEO란? — 검색 엔진의 동작 원리부터
+## 1. SEO란: 검색 엔진의 동작 원리
 
 ### 1-1. SEO의 정의
 
-SEO(Search Engine Optimization)는 웹사이트가 구글, 네이버 같은 검색 엔진에서 더 잘 노출되도록 최적화하는 작업이다. 단순히 키워드를 많이 넣는 기술이 아니라, 검색 엔진이 사이트를 올바르게 이해하고 신뢰할 수 있도록 돕는 전반적인 작업을 말한다.
+SEO(Search Engine Optimization)는 웹사이트가 구글, 네이버 같은 검색 엔진에서 더 잘 노출되도록 최적화하는 작업이다. 키워드를 많이 넣는 기술만이 아니라, 검색 엔진이 사이트를 이해하고 신뢰할 수 있게 돕는 작업 전반이다.
 
 ### 1-2. 검색 엔진의 세 가지 단계
 
@@ -32,12 +32,12 @@ SEO(Search Engine Optimization)는 웹사이트가 구글, 네이버 같은 검�
 
 **1단계: 크롤링(Crawling)**
 
-검색 엔진은 "크롤러(Crawler)" 혹은 "봇(Bot)"이라 불리는 프로그램을 통해 인터넷을 탐색한다. 구글의 크롤러는 "Googlebot"이라고 불린다. 크롤러는 링크를 따라 페이지를 방문하고 페이지 내용을 수집한다.
+검색 엔진은 "크롤러(Crawler)" 혹은 "봇(Bot)"이라 불리는 프로그램으로 인터넷을 탐색한다. 구글의 크롤러는 "Googlebot"이라고 불린다. 크롤러는 링크를 따라 페이지를 방문하고 페이지 내용을 수집한다.
 
 크롤링이 잘 되려면:
 - 사이트 구조가 명확해야 한다 (링크가 잘 연결돼 있어야 함)
 - `robots.txt`로 크롤러 접근을 허용해야 한다
-- `sitemap.xml`을 제공해 크롤러가 페이지 목록을 한눈에 파악할 수 있어야 한다
+- `sitemap.xml`을 제공해 크롤러가 페이지 목록을 파악할 수 있어야 한다
 
 **2단계: 인덱싱(Indexing)**
 
@@ -45,7 +45,7 @@ SEO(Search Engine Optimization)는 웹사이트가 구글, 네이버 같은 검�
 
 인덱싱이 잘 되려면:
 - 메타 태그(`title`, `description`)가 명확해야 한다
-- 페이지 내용이 충분히 풍부해야 한다
+- 페이지 내용이 충분해야 한다
 - 중복 콘텐츠가 없어야 한다
 
 **3단계: 랭킹(Ranking)**
@@ -77,7 +77,7 @@ HTML이 이미 만들어져 있으므로 구글봇이 JavaScript 실행 없이�
 
 ## 2. Gatsby SEO 플러그인 설정
 
-Gatsby는 플러그인 생태계가 풍부하다. SEO에 필요한 플러그인을 설치하고 설정하자.
+Gatsby는 플러그인이 많다. SEO에 필요한 플러그인을 설치하고 설정한다.
 
 ### 2-1. 필요한 플러그인 목록
 
@@ -261,7 +261,7 @@ Allow: /
 Sitemap: https://leekh8.github.io/sitemap.xml
 ```
 
-개인 블로그는 대부분 모든 페이지를 노출시키고 싶으므로 전체 허용이 기본이다. 관리자 페이지나 비공개 페이지가 있다면 `Disallow`를 추가한다.
+개인 블로그는 대부분 모든 페이지를 노출하려고 하므로 전체 허용이 기본이다. 관리자 페이지나 비공개 페이지가 있다면 `Disallow`를 추가한다.
 
 ### 3-4. GitHub Pages에서 static 폴더 활용
 
@@ -272,7 +272,7 @@ Sitemap: https://leekh8.github.io/sitemap.xml
 /static/robots.txt  →  빌드 시 /public/robots.txt로 복사됨
 ```
 
-`/static` 폴더에 있는 파일은 변환 없이 그대로 `public`으로 복사된다. HTML 파일을 이용한 소유권 인증 파일도 이 방법으로 처리한다.
+`/static` 폴더에 있는 파일은 변환 없이 그대로 `public`으로 복사된다. HTML 소유권 인증 파일도 이 방법으로 처리한다.
 
 ---
 
@@ -280,7 +280,7 @@ Sitemap: https://leekh8.github.io/sitemap.xml
 
 ### 4-1. sitemap.xml이란?
 
-`sitemap.xml`은 사이트 내의 모든 페이지 URL 목록을 XML 형식으로 제공하는 파일이다. 크롤러가 이 파일을 보고 어떤 페이지가 있는지 빠르게 파악한다.
+`sitemap.xml`은 사이트의 모든 페이지 URL 목록을 XML 형식으로 제공하는 파일이다. 크롤러가 이 파일을 보고 어떤 페이지가 있는지 빠르게 파악한다.
 
 ```xml
 <!-- sitemap.xml 예시 -->
@@ -338,8 +338,8 @@ GSC에 사이트를 등록할 때 두 가지 속성 유형 중 하나를 선택�
 - GitHub Pages는 GitHub 측에서 DNS를 관리하므로 DNS 레코드 수정이 불가능 → 사용 불가
 
 **URL 접두어 속성 (URL-prefix property)**
-- 특정 URL 형식에 대한 데이터만 수집
-- HTML 파일 업로드, HTML 메타 태그 삽입 등 다양한 방법으로 인증 가능
+- 특정 URL 형식의 데이터만 수집
+- HTML 파일 업로드, HTML 메타 태그 삽입 등 여러 방법으로 인증 가능
 - GitHub Pages 사용자에게 적합한 방식
 
 ### 5-3. HTML 파일 방식으로 소유권 인증
@@ -360,7 +360,7 @@ project/
 5. `gatsby build` → GitHub에 푸시 → GitHub Actions 배포 완료 후
 6. GSC로 돌아와 "확인" 버튼 클릭
 
-> `static` 폴더에 파일을 넣으면 Gatsby 빌드 시 `public` 폴더로 그대로 복사된다. 따라서 배포 후 `https://leekh8.github.io/googleXXXXXXXXXXXXXXXX.html`로 접근이 가능해진다.
+> `static` 폴더에 파일을 넣으면 Gatsby 빌드 시 `public` 폴더로 그대로 복사된다. 따라서 배포 후 `https://leekh8.github.io/googleXXXXXXXXXXXXXXXX.html`로 접근할 수 있다.
 
 ### 5-4. HTML 메타 태그 방식으로 소유권 인증
 
@@ -402,7 +402,7 @@ project/
 
 ### 6-1. 네이버 웹마스터 도구란?
 
-네이버는 자체 검색 엔진을 가지고 있다. 국내 사용자를 타겟으로 한다면 네이버 검색에도 노출되어야 한다. 네이버 웹마스터 도구([searchadvisor.naver.com](https://searchadvisor.naver.com))에서 등록한다.
+네이버는 자체 검색 엔진을 가지고 있다. 국내 사용자가 주 독자라면 네이버 검색에도 노출되어야 한다. 네이버 웹마스터 도구([searchadvisor.naver.com](https://searchadvisor.naver.com))에서 등록한다.
 
 ### 6-2. 사이트 등록 과정
 
@@ -491,7 +491,7 @@ npm install gatsby-plugin-feed
 
 Open Graph(OG)는 Facebook이 만든 프로토콜로, 웹 페이지가 소셜 미디어에서 공유될 때 어떻게 표시될지를 제어한다. 카카오톡, 슬랙, 트위터 등 대부분의 메신저와 SNS가 OG 태그를 지원한다.
 
-OG 태그가 없으면 공유 시 URL만 나오거나 잘못된 미리보기가 생성된다. OG 태그가 잘 설정돼 있으면 제목, 설명, 대표 이미지가 예쁘게 표시된다.
+OG 태그가 없으면 공유 시 URL만 나오거나 잘못된 미리보기가 생성된다. OG 태그가 잘 설정돼 있으면 제목, 설명, 대표 이미지가 표시된다.
 
 ### 7-2. 필수 OG 태그
 
@@ -688,7 +688,7 @@ Lighthouse SEO 검사 항목:
 - hreflang 태그 (다국어 지원 시)
 - canonical URL 설정 여부
 
-100점에 가까울수록 SEO 기초가 잘 갖춰진 것이다.
+100점에 가까울수록 SEO 기본 요건이 갖춰졌다는 뜻이다.
 
 ---
 
@@ -705,7 +705,7 @@ GSC에 사이트를 등록하고 sitemap을 제출한다고 해서 바로 구글
 | 1-3개월 | 검색 결과 순위 안정화 |
 | 3-6개월 | 꾸준히 게시할 경우 노출 증가 |
 
-새 사이트는 "구글이 신뢰를 쌓는 시간(Sandbox period)"이 필요하다고 알려져 있다. 특히 처음 3개월은 노출이 적더라도 꾸준히 콘텐츠를 작성하는 것이 중요하다.
+새 사이트는 "구글이 신뢰를 쌓는 시간(Sandbox period)"이 필요하다고 알려져 있다. 처음 3개월은 노출이 적더라도 콘텐츠를 꾸준히 작성한다.
 
 ### 10-2. 색인이 안 될 때 확인사항
 
@@ -720,13 +720,13 @@ GSC에 사이트를 등록하고 sitemap을 제출한다고 해서 바로 구글
 **자주 확인해야 할 색인 실패 원인:**
 - `robots.txt`에서 해당 URL을 차단하고 있는 경우
 - `<meta name="robots" content="noindex">` 태그가 있는 경우
-- 페이지 내용이 너무 얇거나 중복 콘텐츠인 경우
+- 페이지 정보가 너무 적거나 중복 콘텐츠인 경우
 - 서버 오류(5xx), 리다이렉트 오류(3xx)가 있는 경우
 - 페이지 로딩 속도가 너무 느린 경우
 
 ---
 
-## 11. 색인 요청 방법 — URL 검사 도구 활용
+## 11. 색인 요청 방법: URL 검사 도구
 
 ### 11-1. 새 글 발행 후 즉시 색인 요청
 
@@ -738,11 +738,11 @@ GSC에 사이트를 등록하고 sitemap을 제출한다고 해서 바로 구글
 4. "테스트 라이브 URL" → 페이지가 정상 렌더링되는지 확인
 5. "색인 생성 요청" 최종 확인
 
-하루에 색인 요청할 수 있는 횟수에 제한이 있다. 정확한 수치는 공개되지 않았지만 하루 10-15회 정도가 일반적으로 언급된다.
+하루에 색인 요청할 수 있는 횟수에 제한이 있다. 정확한 수치는 공개되지 않았지만 흔히 하루 10-15회 정도로 언급된다.
 
 ### 11-2. Bing Webmaster Tools도 함께
 
-마이크로소프트 Bing도 국내에서 사용자가 있다. [Bing Webmaster Tools](https://www.bing.com/webmasters)에도 사이트를 등록해 두는 것이 좋다. GSC와 연동 기능이 있어 GSC 데이터를 그대로 가져올 수 있다.
+마이크로소프트 Bing도 국내에서 사용자가 있다. [Bing Webmaster Tools](https://www.bing.com/webmasters)에도 사이트를 등록해 두는 편이 낫다. GSC와 연동 기능이 있어 GSC 데이터를 그대로 가져올 수 있다.
 
 ---
 
@@ -762,7 +762,7 @@ GSC에 사이트를 등록하고 sitemap을 제출한다고 해서 바로 구글
 
 ### 12-2. `<meta name="description">` 없거나 중복
 
-description이 없으면 구글이 임의로 본문에서 발췌해 표시한다. 이 경우 검색 결과 미리보기가 어색하게 나타날 수 있다. 페이지마다 고유한 description을 작성하자.
+description이 없으면 구글이 임의로 본문에서 발췌해 표시한다. 이 경우 검색 결과 미리보기가 어색하게 나타날 수 있다. 페이지마다 고유한 description을 작성한다.
 
 - 권장 길이: **120-160자** (모바일 기준 ~120자)
 - 너무 짧아도 (50자 미만), 너무 길어도 잘릴 수 있어 좋지 않다
@@ -788,7 +788,7 @@ description이 없으면 구글이 임의로 본문에서 발췌해 표시한다
 <meta name="robots" content="noindex" />
 ```
 
-GSC에서 색인이 안 된다는 오류가 나오면 이 태그를 확인해 보자.
+GSC에서 색인이 안 된다는 오류가 나오면 이 태그를 확인한다.
 
 ### 12-5. canonical URL 미설정
 
@@ -801,13 +801,13 @@ GSC에서 색인이 안 된다는 오류가 나오면 이 태그를 확인해 �
 
 ### 12-6. 페이지 속도 무시
 
-구글은 페이지 로딩 속도를 랭킹 요소로 사용한다. Gatsby는 기본적으로 최적화가 잘 돼 있지만, 외부 폰트, 과도한 이미지 등이 성능을 떨어뜨릴 수 있다.
+구글은 페이지 로딩 속도를 랭킹 요소로 사용한다. Gatsby는 기본 최적화가 돼 있지만, 외부 폰트, 지나치게 많은 이미지 등이 성능을 떨어뜨릴 수 있다.
 
-Lighthouse Performance 점수가 90점 미만이라면 개선이 필요하다. `gatsby-plugin-image`로 이미지를 최적화하는 것만으로도 점수가 크게 오를 수 있다.
+Lighthouse Performance 점수가 90점 미만이라면 개선이 필요하다. `gatsby-plugin-image`로 이미지를 최적화하는 것만으로도 점수가 오를 수 있다.
 
 ### 12-7. 모바일 최적화 미흡
 
-구글은 **모바일 우선 색인(Mobile-first Indexing)**을 적용한다. 즉, 모바일 버전의 콘텐츠를 기준으로 색인한다. 반응형 디자인이 적용돼 있는지 확인하자.
+구글은 **모바일 우선 색인(Mobile-first Indexing)**을 적용한다. 즉, 모바일 버전의 콘텐츠를 기준으로 색인한다. 반응형 디자인이 적용돼 있는지 확인한다.
 
 ```html
 <!-- viewport 메타 태그 필수 -->
@@ -833,7 +833,7 @@ SEO는 단기간에 효과가 나타나지 않는다. 설정을 완료한 후 �
 - [ ] Lighthouse SEO 점수 90점 이상 달성
 - [ ] 모바일 반응형 확인
 
-한 번 세팅해 두면 이후에는 좋은 콘텐츠를 꾸준히 쓰는 것이 가장 강력한 SEO 전략이다.
+한 번 설정해 두면 그다음에는 좋은 콘텐츠를 꾸준히 쓰는 일이 SEO에 가장 도움이 된다.
 
 ---
 

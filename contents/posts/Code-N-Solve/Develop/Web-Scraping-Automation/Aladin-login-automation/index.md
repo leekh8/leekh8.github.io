@@ -1,6 +1,6 @@
 ---
-title: "📚 알라딘 자동 로그인과 주문 도서 수집 자동화: 실패 사례와 해결 방안"
-description: "Playwright와 GitHub Actions로 알라딘 주문 내역을 자동 수집하는 과정에서의 로그인 실패, 세션 저장 문제, 브라우저 자동화 대응 방안까지의 해결 여정"
+title: "알라딘 자동 로그인과 주문 도서 수집 자동화: 실패 사례와 해결 방안"
+description: "Playwright와 GitHub Actions로 알라딘 주문 내역을 자동 수집하면서 겪은 로그인 실패, 세션 저장 문제, 브라우저 자동화 탐지 대응을 정리한다."
 date: 2025-06-20
 update: 2025-06-20
 tags:
@@ -15,36 +15,36 @@ series: "Code N Solve"
 
 ## Code N Solve
 
-## 📘: 알라딘 자동 로그인과 도서 수집 자동화 실패 사례 정리
+## 알라딘 자동 로그인과 도서 수집 자동화 실패 사례 정리
 
-최근에 과거 구매한 도서 내역을 체계적으로 관리하고 싶어서, 알라딘에서 주문 내역을 자동으로 수집하는 시스템을 구축해보았다.
+과거에 구매한 도서 내역을 관리하고 싶어서, 알라딘에서 주문 내역을 자동으로 수집하는 시스템을 만들었다.
 
-Playwright[^1]를 사용한 브라우저 자동화와 GitHub Actions[^2]를 통한 주기적 실행으로 완전 자동화를 목표로 했지만, 예상보다 훨씬 많은 문제에 직면했다.
+Playwright[^1]로 브라우저를 자동화하고 GitHub Actions[^2]로 주기적으로 실행해 사람 손이 가지 않게 하는 것이 목표였지만, 예상보다 문제가 많았다.
 
-특히 headless Chrome 환경에서의 로그인 차단, 세션 관리 복잡성, Git 자동 커밋 오류 등 다양한 실패 사례와 해결 과정을 정리해보았다.
+headless Chrome 환경의 로그인 차단, 복잡한 세션 관리, Git 자동 커밋 오류 같은 실패 사례와 해결 과정을 정리했다.
 
-## 🚨 1. Playwright 자동 로그인 실패 - 봇 탐지 차단
+## 1. Playwright 자동 로그인 실패 - 봇 탐지 차단
 
-### 🚨 문제 상황
+### 문제 상황
 
 ```bash
 ❌ 로그인 실패: waiting for navigation to "**/account/wmaininfo.aspx*" until 'load'
 navigated to "https://www.aladin.co.kr/login/wlogin_popup_result.aspx?SecureOpener=1"
 ```
 
-### 🧐 원인 분석
+### 원인 분석
 
-- 알라딘의 로그인 페이지(`wlogin_popup.aspx?SecureOpener=1`)는 팝업 전용 페이지로 설계되어 있으며, 자동화 브라우저 탐지가 매우 강력하게 적용됨.
-- GitHub Actions의 headless Chromium 환경에서는 다음과 같은 특징들이 자동화 도구로 인식됨:
+- 알라딘의 로그인 페이지(`wlogin_popup.aspx?SecureOpener=1`)는 팝업 전용 페이지이고, 자동화 브라우저 탐지가 적용되어 있음.
+- GitHub Actions의 headless Chromium 환경에서는 다음 특징 때문에 자동화 도구로 인식됨:
 
   - `navigator.webdriver` 속성이 `true`로 설정
   - 일반 사용자와 다른 `User-Agent` 헤더
   - JavaScript 실행 패턴의 차이
   - 마우스/키보드 이벤트 타이밍의 부자연스러움
 
-- 특히 `SecureOpener=1` 파라미터가 포함된 팝업 페이지는 `window.opener` 객체를 요구하거나 특정 JavaScript 컨텍스트에서만 정상 작동하도록 제한되어 있음.
+- `SecureOpener=1` 파라미터가 붙은 팝업 페이지는 `window.opener` 객체를 요구하거나 특정 JavaScript 컨텍스트에서만 정상 작동하도록 제한되어 있음.
 
-### ✅ 해결 방법
+### 해결 방법
 
 #### 1. 브라우저 탐지 우회 설정
 
@@ -96,22 +96,22 @@ else:
     return True
 ```
 
-## 🚨 2. 세션 파일 없음 - GitHub Actions 환경 문제
+## 2. 세션 파일 없음 - GitHub Actions 환경 문제
 
-### ❌ 문제 상황
+### 문제 상황
 
 ```bash
 FileNotFoundError: [Errno 2] No such file or directory: 'storage/aladin_storage.json'
 ```
 
-### 🧐 원인 분석
+### 원인 분석
 
-- GitHub Actions에서 `save_aladin_session.py`가 로그인 실패로 인해 세션 파일(`aladin_storage.json`) 생성에 실패.
-  - GitHub Actions 환경에서 Playwright가 로그인에 실패하기 때문이며, 이는 세션 저장 이전 단계에서 완전히 중단되기 때문에 이후 `fetch` 스크립트가 무의미해짐.
+- GitHub Actions에서 `save_aladin_session.py`가 로그인에 실패해 세션 파일(`aladin_storage.json`)을 만들지 못함.
+  - GitHub Actions 환경에서 Playwright가 로그인에 실패하면 세션 저장 전 단계에서 멈추므로, 이후 `fetch` 스크립트는 돌아도 의미가 없음.
 - 이후 `fetch_aladin.py` 실행 시 존재하지 않는 세션 파일을 참조하려고 해서 `FileNotFoundError` 발생.
-- Playwright의 `storage_state` 옵션은 반드시 유효한 파일 경로를 요구하므로, 파일이 존재하지 않으면 브라우저 컨텍스트 생성 자체가 실패함.
+- Playwright의 `storage_state` 옵션은 유효한 파일 경로를 요구하므로, 파일이 없으면 브라우저 컨텍스트 생성부터 실패함.
 
-### ✅ 해결 방법
+### 해결 방법
 
 #### 1. 세션 유효성 검사 함수 구현
 
@@ -189,9 +189,9 @@ else:
         sys.exit(1)
 ```
 
-## 🚨 3. Git 브랜치 충돌 - origin/main vs origin/master
+## 3. Git 브랜치 충돌 - origin/main vs origin/master
 
-### ❌ 문제 상황
+### 문제 상황
 
 ```bash
 fatal: invalid upstream 'origin/main'
@@ -200,13 +200,13 @@ error: Please commit or stash them.
 Error: Process completed with exit code 1.
 ```
 
-### 🧐 원인 분석
+### 원인 분석
 
 - 저장소의 기본 브랜치가 `master`인데도 워크플로우에서 `origin/main`으로 리베이스를 시도함.
 - `git rebase` 실행 전에 변경사항이 제대로 스테이징되지 않아 "unstaged changes" 오류 발생.
 - Git 명령어 실행 순서와 브랜치 감지 로직에 문제가 있었음.
 
-### ✅ 해결 방법
+### 해결 방법
 
 #### 1. 브랜치 자동 감지 로직
 
@@ -265,22 +265,22 @@ Error: Process completed with exit code 1.
     fi
 ```
 
-## 🚨 4. 도서 수집 스크립트 실패 - DOM 구조 변화 대응
+## 4. 도서 수집 스크립트 실패 - DOM 구조 변화 대응
 
-### ❌ 문제 상황
+### 문제 상황
 
 ```bash
 ❌ 주문 내역을 찾을 수 없습니다
 ❌ 도서 정보 추출 실패
 ```
 
-### 🧐 원인 분석
+### 원인 분석
 
-- 알라딘 웹사이트의 DOM 구조가 수시로 변경되어 고정된 CSS 셀렉터로는 요소를 찾을 수 없음.
+- 알라딘 웹사이트의 DOM 구조가 수시로 바뀌어 고정된 CSS 셀렉터로는 요소를 찾을 수 없음.
 - 페이지 로딩 타이밍에 따라 JavaScript로 동적 생성되는 요소들이 늦게 로드됨.
-- 로그인 상태가 유지되지 않아 주문 내역 페이지에 접근할 수 없는 경우 발생.
+- 로그인 상태가 유지되지 않아 주문 내역 페이지에 접근하지 못할 때가 있음.
 
-### ✅ 해결 방법
+### 해결 방법
 
 #### 1. 다중 셀렉터 및 Fallback 전략
 
@@ -345,25 +345,25 @@ def safe_goto(page, url, timeout=30000):
         return False
 ```
 
-- 실패 시 디버깅 이미니 저장 및 업로드하여 확인 가능하도록 구성.
+- 실패 시 디버깅 이미지를 저장하고 업로드해 확인할 수 있도록 구성.
 
-## 🚨 5. GitHub Actions 실행 시간 초과
+## 5. GitHub Actions 실행 시간 초과
 
-### ❌ 문제 상황
+### 문제 상황
 
 ```bash
 Error: The operation was canceled.
 ```
 
-### 🧐 원인 분석
+### 원인 분석
 
 - Playwright의 브라우저 실행과 페이지 로딩이 예상보다 오래 걸림.
-- 특히 headless 환경에서 JavaScript 실행이 느려지는 경우가 있음.
+- headless 환경에서 JavaScript 실행이 느려질 때가 있음.
 - 네트워크 지연이나 알라딘 서버 응답 지연 시 timeout 발생.
 
-### ✅ 해결 방법
+### 해결 방법
 
-#### 1. 적절한 timeout 설정 및 재시도 로직
+#### 1. timeout 설정 및 재시도 로직
 
 ```yaml
 jobs:
@@ -399,15 +399,15 @@ page.set_default_navigation_timeout(60000)  # 60초
 
 ## 결론
 
-1. 브라우저 자동화 탐지 우회: `navigator.webdriver` 제거, 자연스러운 입력 패턴, User-Agent 조작으로 봇 탐지 회피
-2. 세션 관리 체계화: GitHub Actions 캐시를 활용한 세션 저장/복원 및 유효성 검사 로직 구현
-3. Git 자동화 안정화: 브랜치 자동 감지, 변경사항 확인 후 커밋, 푸시 재시도 로직으로 안정성 확보
+1. 브라우저 자동화 탐지 우회: `navigator.webdriver` 제거, 사람과 비슷한 입력 패턴, User-Agent 조작으로 봇 탐지 회피
+2. 세션 관리: GitHub Actions 캐시로 세션 저장/복원, 유효성 검사 로직 구현
+3. Git 자동화: 브랜치 자동 감지, 변경사항 확인 후 커밋, 푸시 재시도 로직으로 푸시 실패에 대응
 4. DOM 변화 대응: 다중 셀렉터, Fallback 전략, 로그인 상태 확인으로 웹사이트 변화에 대응
-5. 디버그 정보 수집: 실패 시 스크린샷 저장, 상세 로그 출력으로 문제 진단 용이성 확보
-6. 적절한 timeout 설정: GitHub Actions와 Playwright 모두에서 충분한 실행 시간 확보
+5. 디버그 정보 수집: 실패 시 스크린샷 저장, 상세 로그 출력으로 문제 진단
+6. timeout 설정: GitHub Actions와 Playwright의 실행 시간을 충분히 확보
 
-알라딘과 같은 대형 쇼핑몰 사이트의 자동화는 예상보다 까다로웠지만, 체계적인 접근과 충분한 예외 처리를 통해 안정적인 자동화 시스템을 구축할 수 있었다.
-특히 실패에 대한 다양한 Fallback 전략과 디버그 정보 수집이 핵심이었으며, 이는 다른 웹사이트 자동화 프로젝트에도 적용할 수 있는 중요한 교훈이다!
+알라딘 같은 대형 쇼핑몰 사이트의 자동화는 예상보다 까다로웠지만, 문제를 하나씩 분석하고 예외를 처리해 안정적으로 동작하는 자동화 시스템을 만들 수 있었다.
+실패에 대비한 Fallback 전략과 디버그 정보 수집이 문제 해결에 중요했고, 이 방식은 다른 웹사이트 자동화 프로젝트에도 적용할 수 있다.
 
 ---
 

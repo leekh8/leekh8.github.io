@@ -1,5 +1,5 @@
 ---
-title: "🧰 rpm -Vac로 바뀐 설정만 뽑기: 결과 0건이 cannot open Packages database일 때"
+title: "rpm -Vac로 바뀐 설정만 뽑기: 결과 0건이 cannot open Packages database일 때"
 description: "rpm -Vac로 기본값에서 바뀐 설정 파일만 뽑을 때, 2>/dev/null이 cannot open Packages database 오류를 삼키면 결과가 조용히 0건이 되어 무변경으로 오독됩니다. 플래그 아홉 자리 해석, DB 손상과 sudo 실패의 구분, 권한 때문에 못 본 항목 처리, RPM이 끝내 못 보는 두 영역까지 서버 이관 기준으로 정리합니다."
 date: 2026-09-14
 update: 2026-09-14
@@ -17,14 +17,14 @@ thumbnail: ""
 ---
 
 > **Linux 시스템 기초 시리즈**
-> - [1편] [Linux 파일 권한 완전 정복: chmod, chown, SUID/SGID/Sticky bit까지](/linux-file-permissions/)
+> - [1편] [Linux 파일 권한 정리: chmod, chown, SUID/SGID/Sticky bit까지](/linux-file-permissions/)
 > - [2편] [Linux 서버 보안 강화 가이드: 실무 하드닝 체크리스트](/linux-server-hardening/)
 > - [3편] [배너 버전으로 CVE 취약 판정하면 틀린다: rpm 백포트와 el7 EOL의 정반대 함정](/rpm-backport-cve-judgment/)
 > - [4편] rpm -Vac로 바뀐 설정만 뽑기 (현재 글)
 
 몇 년 굴린 서버를 새 장비로 옮겨야 한다. 넘길 것은 "이 서버의 `/etc`" 전체가 아니라 **그동안 사람이 기본값에서 바꾼 것**뿐이다. 새 환경은 어차피 기본 상태로 시작하니까.
 
-문제는 그 목록을 아무도 갖고 있지 않다는 것이다. 설치는 3년 전이고 그사이 여러 사람이 손댔다.
+그런데 그 목록을 아무도 갖고 있지 않다. 설치는 3년 전이고 그사이 여러 사람이 손댔다.
 
 `/etc`를 통째로 tar로 말아 옮기는 선택지는 있지만, 그건 이관이 아니라 복제다. 낡은 설정과 만료된 인증서와 지금은 쓰지 않는 서비스 조각이 그대로 따라간다. 필요한 것은 **차이 목록**이다.
 
@@ -53,7 +53,7 @@ S.5....T.  c /etc/security/faillock.conf
 
 | 플래그 | 의미 | 이관 대상인가 |
 |---|---|:---:|
-| `5` | 파일 내용이 다르다 | ✅ 이것만 보면 된다 |
+| `5` | 파일 내용이 다르다 | 대상 (이것만 보면 된다) |
 | `S` / `T` | 크기, mtime | 보조 신호 |
 | `M` | 권한(mode) | 하드닝 흔적일 수 있음 |
 | `U` / `G` | 소유자, 그룹 | 낮음 |
@@ -75,9 +75,9 @@ $ sudo rpm -Vac | awk '$1 ~ /5/ {print $NF}'
 
 운영 중인 장비에서 돌려도 부담이 없는 수준이다. 바이너리 변조까지 보려면 `-Va`를 쓰되, 이관 목적이라면 `-Vac`가 맞다. 패키지가 관리하는 바이너리는 새 서버에서 어차피 다시 설치된다.
 
-## 🛑 빈 결과를 무변경으로 읽지 말 것
+## 빈 결과를 무변경으로 읽지 말 것
 
-이 방법의 최대 함정이다. 랩에서 실제로 당했다.
+이 방법에서 걸리기 쉬운 함정이다. 랩에서 이 함정에 걸렸다.
 
 ```bash
 $ rpm -Vac 2>/dev/null | wc -l
@@ -93,7 +93,7 @@ error: db5 error(-30973) from dbenv->failchk: DB_RUNRECOVERY: Fatal error, run d
 error: cannot open Packages database in /var/lib/rpm
 ```
 
-**`2>/dev/null`이 에러를 통째로 삼켜 조용히 0건이 됐다.** 진단 스크립트에 습관적으로 붙이는 그 리다이렉트다. 이관 목적이면 대상을 전부 놓치고, 점검 목적이면 "깨끗한 서버"로 오판한다. 둘 다 틀린 방향으로 틀린다.
+**`2>/dev/null`이 에러를 버려서 결과가 0건이 됐다.** 진단 스크립트에 습관적으로 붙이는 그 리다이렉트다. 이관 목적이면 대상을 전부 놓치고, 점검 목적이면 "깨끗한 서버"로 오판한다. 어느 쪽이든 결론이 틀린다.
 
 > **빈 출력은 부재의 증거가 아니다.** 0건과 "셀 수 없었다"는 다른 결과인데, `wc -l`을 거치면 똑같이 `0`으로 보인다.
 
@@ -108,7 +108,7 @@ rpm-4.16.1.3-29.el9.x86_64        # 여기가 실패하면 그다음은 의미 �
 $ sudo rpm --rebuilddb
 ```
 
-RHEL 8 계열은 Berkeley DB, RHEL 9부터는 sqlite를 백엔드로 쓴다. **`BDB0113` 계열 오류는 el8 이하에서 주로 나고 el9에서는 드물다.** 오래된 장비를 이관하는 상황이 정확히 el8 이하라는 점이 고약하다.
+RHEL 8 계열은 Berkeley DB, RHEL 9부터는 sqlite를 백엔드로 쓴다. **`BDB0113` 계열 오류는 el8 이하에서 주로 나고 el9에서는 드물다.** 그런데 이관 대상이 되는 오래된 장비가 바로 el8 이하다.
 
 ### sudo 실패와 DB 손상을 구분한다
 
@@ -119,7 +119,7 @@ $ sudo -n rpm -Vac 2>/dev/null | wc -l
 0                                  # 비밀번호를 못 물어서 0일 수도 있다
 ```
 
-둘을 가르는 방법은 간단하다. **종료 코드와 표준 오류를 버리지 않는 것이다.**
+둘을 가르는 방법은 간단하다. **종료 코드와 표준 오류를 버리지 않는다.**
 
 ```bash
 $ sudo -n rpm -Vac > /tmp/drift.txt
@@ -174,12 +174,12 @@ $ find /etc -type f | xargs -r rpm -qf 2>&1 | grep 'not owned by any package'
 
 | 제외 대상 | 이유 |
 |---|---|
-| `/etc/ssh/ssh_host_*` | ⚠️ **옮기면 두 서버가 같은 신원을 갖는다** |
+| `/etc/ssh/ssh_host_*` | **옮기면 두 서버가 같은 신원을 갖는다** |
 | `/etc/machine-id` | 부팅 시 생성되는 고유 식별자 |
 | `/etc/.updated`, `/etc/subuid-` 등 백업 잔재 | 시스템이 만든 사본 |
 | `/etc/nvme/` 같은 하드웨어 종속 경로 | 새 장비에서 의미가 없다 |
 
-> ⚠️ SSH 호스트 키를 그대로 옮기면 접속하는 쪽에서는 두 서버가 구분되지 않는다. 편의를 위해 복사하고 싶어지는 파일이라 더 위험하다.
+> 주의: SSH 호스트 키를 그대로 옮기면 접속하는 쪽에서는 두 서버가 구분되지 않는다. 편의를 위해 복사하고 싶어지는 파일이라 더 위험하다.
 
 필터를 적용하니 21건이 7건으로 줄었다. **줄어든 14건이 전부 옮기면 안 되는 것들이었다.**
 
@@ -203,9 +203,9 @@ awk -F: '$3 >= 1000 && $3 < 65534 {print $1}' /etc/passwd
 systemctl list-unit-files --state=enabled
 ```
 
-`semanage`에 붙는 `-C`가 핵심이다. 이게 없으면 배포판 기본 정책 수백 줄이 통째로 나와 사람이 바꾼 항목을 덮는다.
+`semanage`에는 `-C`를 붙인다. 이것이 없으면 배포판 기본 정책 수백 줄이 통째로 나와 사람이 바꾼 항목을 찾기 어렵다.
 
-> ⚠️ systemd 쪽은 `/etc/systemd/system/*.wants/`를 결과에서 빼야 한다. `systemctl enable`이 만든 심볼릭 링크라 활성화된 서비스 수만큼 줄이 늘어난다. 랩에서 노이즈 20줄이 여기서 나왔다.
+> 주의: systemd 쪽은 `/etc/systemd/system/*.wants/`를 결과에서 빼야 한다. `systemctl enable`이 만든 심볼릭 링크라 활성화된 서비스 수만큼 줄이 늘어난다. 랩에서 노이즈 20줄이 여기서 나왔다.
 
 ## 원격지 서버에서 받아내야 할 때
 
@@ -239,7 +239,7 @@ bash /tmp/os_config_diff.sh
 5. 패키지 미소속 파일을 역조회하고 **자동 생성물을 걸러낸다**
 6. 방화벽, SELinux, 계정, 서비스는 서브시스템에 따로 묻는다
 
-가장 중요한 한 가지를 고르라면 첫 번째다. **이 작업의 결과물은 "변경 목록"이고, 실패했을 때의 모습도 똑같이 빈 목록이다.** 성공과 실패가 같은 모양으로 보이는 절차에서는 결과를 읽기 전에 전제부터 증명해야 한다.
+하나만 고르라면 첫 번째다. **이 작업의 결과물은 "변경 목록"이고, 실패했을 때의 모습도 똑같이 빈 목록이다.** 성공과 실패가 같은 모양으로 보이는 절차에서는 결과를 읽기 전에 전제부터 증명해야 한다.
 
 - [ ] `rpm -q rpm`으로 DB 건전성을 먼저 확인한다
 - [ ] `rpm -Vac`에 `2>/dev/null`을 붙이지 않는다
@@ -268,4 +268,4 @@ bash /tmp/os_config_diff.sh
 
 - [배너 버전으로 CVE 취약 판정하면 틀린다: rpm 백포트와 el7 EOL의 정반대 함정](/rpm-backport-cve-judgment/)
 - [Linux 서버 보안 강화 가이드: 실무 하드닝 체크리스트](/linux-server-hardening/)
-- [Linux 파일 권한 완전 정복: chmod, chown, SUID/SGID/Sticky bit까지](/linux-file-permissions/)
+- [Linux 파일 권한 정리: chmod, chown, SUID/SGID/Sticky bit까지](/linux-file-permissions/)

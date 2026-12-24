@@ -1,6 +1,6 @@
 ---
-title: "📘 React Props와 State 완전 정복: 컴포넌트 데이터 흐름 가이드"
-description: "React 컴포넌트의 핵심인 Props와 State를 완전히 정리합니다. 단방향 데이터 흐름, State 끌어올리기, 불변성 원칙, 자주 하는 실수까지 실전 코드 예시로 배웁니다."
+title: "React Props와 State 정리: 컴포넌트 데이터 흐름 가이드"
+description: "React 컴포넌트의 Props와 State를 정리합니다. 단방향 데이터 흐름, State 끌어올리기, 불변성 원칙, 자주 하는 실수까지 실전 코드 예시로 배웁니다."
 date: 2023-05-02
 update: 2024-03-29
 tags:
@@ -11,9 +11,9 @@ tags:
 series: "React Basic"
 ---
 
-## React 기초 정리 — Props와 State 완전 정복
+## React 기초 정리: Props와 State
 
-React를 처음 배울 때 가장 먼저 마주치는 두 개념이 바로 **Props**와 **State**다. 이 두 가지를 제대로 이해해야 React 컴포넌트를 올바르게 설계할 수 있다. 이 글에서는 기초부터 심화까지, 그리고 실전에서 자주 하는 실수까지 모두 다룬다.
+React를 처음 배울 때 먼저 만나는 두 개념이 **Props**와 **State**다. 이 두 가지를 이해해야 React 컴포넌트를 올바르게 설계할 수 있다. 이 글에서는 기초, 심화, 실전에서 자주 하는 실수를 다룬다.
 
 ---
 
@@ -41,11 +41,11 @@ const App = () => {
 }
 ```
 
-위 예제에서 `name`이라는 props를 자식 컴포넌트 `Welcome`에 전달하고 있다. JSX에서 HTML 속성처럼 작성하면 자식 컴포넌트의 `props` 객체를 통해 접근할 수 있다.
+위 예제에서 `name`이라는 props를 자식 컴포넌트 `Welcome`에 전달하고 있다. JSX에서 HTML 속성처럼 작성하면 자식 컴포넌트의 `props` 객체로 접근할 수 있다.
 
-### 구조 분해 할당으로 깔끔하게 쓰기
+### 구조 분해 할당으로 읽기 쉽게 쓰기
 
-매번 `props.name`처럼 쓰는 대신, ES6 구조 분해 할당을 사용하면 더 깔끔하다.
+매번 `props.name`처럼 쓰는 대신, ES6 구조 분해 할당을 사용하면 코드를 읽기 쉽다.
 
 ```jsx
 // 방법 1: 파라미터에서 바로 구조분해
@@ -191,7 +191,7 @@ UserCard.defaultProps = {
 
 ## 4. children prop: 컴포넌트 안에 컴포넌트 넣기
 
-React에는 특별한 props가 있는데, 바로 `children`이다. JSX 태그 사이에 넣은 내용이 `children`으로 전달된다.
+React에는 `children`이라는 props가 따로 있다. JSX 태그 사이에 넣은 내용이 `children`으로 전달된다.
 
 ```jsx
 // children을 받는 컴포넌트 (래퍼 컴포넌트)
@@ -229,7 +229,7 @@ const App = () => {
 }
 ```
 
-`children`을 활용하면 레이아웃 컴포넌트, 모달, 카드 같은 **컨테이너 컴포넌트**를 만들 때 매우 유용하다.
+`children`은 레이아웃 컴포넌트, 모달, 카드 같은 **컨테이너 컴포넌트**를 만들 때 쓴다.
 
 ---
 
@@ -266,7 +266,7 @@ const App = () => {
 }
 ```
 
-다만 스프레드 props는 **남용하면 어떤 props가 전달되는지 추적하기 어려워지므로** 신중하게 사용해야 한다.
+다만 스프레드 props는 **남용하면 어떤 props가 전달되는지 추적하기 어려워지므로** 필요한 곳에만 쓴다.
 
 ---
 
@@ -303,7 +303,7 @@ const MenuItem = ({ theme }) => {
 }
 ```
 
-`Page`, `Sidebar`, `Menu`는 `theme`을 직접 사용하지 않지만 전달만 한다. 컴포넌트가 5단계, 10단계로 깊어지면 관리가 매우 어려워진다.
+`Page`, `Sidebar`, `Menu`는 `theme`을 직접 사용하지 않지만 전달만 한다. 컴포넌트가 5단계, 10단계로 깊어지면 관리가 어려워진다.
 
 **해결 방법:**
 - **Context API**: React 내장 전역 상태 공유 (다음 글에서 다룸)
@@ -314,7 +314,7 @@ const MenuItem = ({ theme }) => {
 
 ## 7. State란 무엇인가?
 
-State는 컴포넌트 내부에서 관리되는 **동적 데이터**다. 사용자 상호작용, API 응답, 시간 경과 등으로 인해 변할 수 있는 값을 State로 관리한다.
+State는 컴포넌트 내부에서 관리되는 **동적 데이터**다. 사용자 상호작용, API 응답, 시간 경과 등으로 변할 수 있는 값을 State로 관리한다.
 
 Props가 "외부에서 주어지는 값"이라면, State는 "컴포넌트 스스로 관리하는 값"이다.
 
@@ -373,7 +373,7 @@ function Counter() {
 }
 ```
 
-**핵심 원칙**: 이전 State를 기반으로 새 State를 계산할 때는 반드시 **함수형 업데이트** (`prev => prev + 1`)를 사용한다.
+**원칙**: 이전 State를 기반으로 새 State를 계산할 때는 반드시 **함수형 업데이트** (`prev => prev + 1`)를 사용한다.
 
 ---
 
@@ -528,7 +528,7 @@ function TodoList() {
 
 ### React의 변경 감지 방식
 
-React는 State가 변경되었는지 확인하기 위해 **얕은 비교(Shallow Comparison)**를 사용한다. 즉, 객체의 내용이 바뀌었는지 깊이 비교하는 것이 아니라, **참조(Reference)가 바뀌었는지**를 확인한다.
+React는 State가 변경되었는지 확인하기 위해 **얕은 비교(Shallow Comparison)**를 사용한다. 객체 내용을 깊이 비교하지 않고 **참조(Reference)가 바뀌었는지**를 확인한다.
 
 ```jsx
 // 잘못된 예: 참조가 바뀌지 않아 React가 변경을 감지 못함
@@ -578,11 +578,11 @@ const updateCity = (newCity) => {
 }
 ```
 
-깊이 중첩된 객체를 다룰수록 코드가 복잡해진다. 이를 해결해주는 라이브러리가 있다.
+깊이 중첩된 객체를 다룰수록 코드가 복잡해진다. 이 문제를 해결하는 라이브러리가 있다.
 
 ### Immer 라이브러리: 불변성을 쉽게
 
-`immer`는 불변성을 자동으로 처리해준다. 마치 직접 수정하는 것처럼 코드를 작성해도, 내부적으로는 새 객체를 생성해준다.
+`immer`는 불변성을 자동으로 처리한다. 직접 수정하듯 코드를 작성해도 내부에서는 새 객체를 만든다.
 
 ```bash
 npm install immer
@@ -620,7 +620,7 @@ const toggleTodo = (id) => {
 }
 ```
 
-`immer`는 특히 중첩이 깊은 State를 다룰 때 코드 가독성을 크게 향상시킨다.
+`immer`는 중첩이 깊은 State를 다룰 때 코드를 읽기 쉽게 만든다.
 
 ---
 
@@ -708,13 +708,13 @@ const MyComponent = memo(
 )
 ```
 
-> **주의**: `React.memo`를 남용하면 오히려 성능이 나빠질 수 있다. 비교 자체에도 비용이 들기 때문이다. 실제로 성능 문제가 있을 때만 사용한다.
+> **주의**: `React.memo`를 남용하면 성능이 나빠질 수 있다. 비교 자체에도 비용이 들기 때문이다. 성능 문제가 있을 때만 사용한다.
 
 ---
 
 ## 14. 실전 예제: TodoList 완성 구현
 
-지금까지 배운 Props, State, 불변성, React.memo를 모두 활용한 완성된 TodoList 예제다.
+지금까지 다룬 Props, State, 불변성, React.memo를 함께 쓴 TodoList 예제다.
 
 ```jsx
 import { useState, memo, useCallback } from 'react'
@@ -976,13 +976,13 @@ todos.map(todo => <TodoItem key={todo.id} todo={todo} />)
 
 ## 마치며
 
-Props와 State는 React의 핵심이다. 이 두 가지를 제대로 이해하면 React로 어떤 UI든 설계할 수 있다. 특히 다음 세 가지를 항상 명심하자.
+Props와 State는 React 컴포넌트가 데이터를 다루는 기본 개념이다. 이 두 가지를 이해하면 React로 어떤 UI든 설계할 수 있다. 다음 세 가지를 기억해 두자.
 
-1. **Props는 읽기 전용**, 자식 컴포넌트에서 절대 수정하지 않는다.
-2. **State는 항상 불변성을 유지**하며 업데이트한다.
+1. **Props는 읽기 전용**, 자식 컴포넌트에서 수정하지 않는다.
+2. **State는 불변성을 유지**하며 업데이트한다.
 3. **이전 State를 기반으로 업데이트할 때는 함수형 업데이트**를 사용한다.
 
-다음 글에서는 React Hooks(useEffect, useRef, useMemo, useCallback, useContext)를 본격적으로 다룬다.
+다음 글에서는 React Hooks(useEffect, useRef, useMemo, useCallback, useContext)를 다룬다.
 
 ---
 
@@ -998,6 +998,6 @@ Props와 State는 React의 핵심이다. 이 두 가지를 제대로 이해하�
 
 ## 이어서 읽기
 
-- [📘 React 입문: SPA, 컴포넌트, JSX 핵심 개념](/react-1-spa-component/) — React 기초 1편: 처음 시작하는 React
-- [📘 React Hooks 완전 정복](/React-3-Hooks/) — React 기초 3편: useState, useEffect, 커스텀 훅
-- [🔷 TypeScript 입문: JavaScript 개발자를 위한 타입 시스템](/typescript-getting-started/) — React를 TypeScript와 함께 쓰는 방법
+- [React 입문: SPA, 컴포넌트, JSX 기본 개념](/react-1-spa-component/): React 기초 1편, 처음 시작하는 React
+- [React Hooks 정리: useState, useEffect, useRef, useMemo, useCallback 가이드](/React-3-Hooks/): React 기초 3편, useState, useEffect, 커스텀 훅
+- [TypeScript 입문: JavaScript 개발자를 위한 타입 시스템 가이드](/typescript-getting-started/): React를 TypeScript와 함께 쓰는 방법

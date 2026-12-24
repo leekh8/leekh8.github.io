@@ -1,5 +1,5 @@
 ---
-title: "🤔 3. Writing Guide"
+title: "3. Writing Guide"
 description: "How to write and add a post?"
 date: 2021-05-03
 update: 2021-05-03
@@ -88,7 +88,7 @@ You can easily embed images using relative paths. It is easy to manage documents
 
 Images are loaded with Lazy Loading, so you can secure fast document loading speed.
 
-> ⚠ The extension of the file must be set to lowercase.
+> The extension of the file must be set to lowercase.
 
 ## 4. Tagging
 

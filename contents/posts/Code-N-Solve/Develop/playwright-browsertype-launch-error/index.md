@@ -18,18 +18,18 @@ series: "Playwright 실전 가이드"
 ---
 
 > **Playwright 실전 가이드 시리즈**
-> - [입문] [Playwright 완전 가이드: 설치부터 CI/CD까지](/playwright-complete-guide/)
-> - [오류 해결] **browserType.launch: executable doesn't exist** ← 현재 글
+> - [입문] [Playwright 가이드: 설치부터 CI/CD 자동화까지](/playwright-complete-guide/)
+> - [오류 해결] **browserType.launch: executable doesn't exist** (현재 글)
 > - [오류 해결] [failed to create browser context, $HOME 환경 변수, gstack setup failed](/playwright-cicd-troubleshooting/)
 > - [실전] [Cloudflare 보호 사이트 페이지네이션이 안 되는 문제](/playwright-cloudflare-pagination/)
 
 ---
 
-## Code N Solve 📘: Playwright와 Gatsby CI/CD 과정에서 발생한 browserType.launch 오류 및 해결 방법 정리
+## Code N Solve: Playwright와 Gatsby CI/CD 과정에서 발생한 browserType.launch 오류와 해결 방법 정리
 
 이전에 해결했다고 생각했던 Playwright[^1] 관련 문제가 다시 발생했다.
 
-Gatsby build 과정에서 지속적으로 오류가 발생했다.
+Gatsby build 과정에서 오류가 계속 발생했다.
 
 ---
 
@@ -58,9 +58,9 @@ Playwright는 세 가지 브라우저 엔진을 지원한다.
 
 | 엔진 | 기반 | 특징 |
 |------|------|------|
-| **Chromium** | Google Chromium | Chrome, Edge와 동일 엔진. 가장 널리 쓰임 |
+| **Chromium** | Google Chromium | Chrome, Edge와 동일 엔진. 널리 쓰임 |
 | **Firefox** | Mozilla Gecko | Firefox 실제 엔진. 웹 표준 준수 테스트에 적합 |
-| **WebKit** | Apple WebKit | Safari와 동일 엔진. iOS/macOS 동작 확인에 필수 |
+| **WebKit** | Apple WebKit | Safari와 동일 엔진. iOS/macOS 동작 확인에 필요 |
 
 각 브라우저 엔진은 Playwright 패키지와 별도로 바이너리 형태로 설치된다. 즉, `npm install playwright`를 해도 브라우저 바이너리 자체는 따로 내려받아야 한다. 이 바이너리는 기본적으로 `~/.cache/ms-playwright/` 아래에 버전별로 저장된다.
 
@@ -80,7 +80,7 @@ Playwright는 설치 시점의 버전 번호와 실제 바이너리 경로를 �
 
 ### 왜 CI 환경에서 다르게 동작하는가
 
-로컬에서 멀쩡히 돌아가던 Playwright가 CI에서 터지는 이유는 크게 세 가지다.
+로컬에서 정상 동작하던 Playwright가 CI에서 실패하는 이유는 크게 세 가지다.
 
 **1. 샌드박스(Sandbox) 문제**
 
@@ -102,7 +102,7 @@ use: {
 },
 ```
 
-단, `--no-sandbox`는 보안을 약화시키는 옵션이므로 로컬 개발 환경에는 사용하지 않는 것이 좋다. CI 환경에서만 조건부로 활성화하거나, 공식 Playwright Docker 이미지를 사용하면 이 문제를 우회할 수 있다.
+단, `--no-sandbox`는 보안 수준을 낮추는 옵션이므로 로컬 개발 환경에는 쓰지 않는 편이 좋다. CI 환경에서만 조건부로 활성화하거나, 공식 Playwright Docker 이미지를 사용하면 이 문제를 우회할 수 있다.
 
 **2. 헤드리스(Headless) 모드**
 
@@ -119,7 +119,7 @@ use: {
 
 Chromium은 단독 실행 파일이 아니다. 리눅스에서 동작하려면 수십 개의 공유 라이브러리가 필요하다 (`libglib`, `libnss`, `libfontconfig` 등). GitHub Actions의 기본 Ubuntu 이미지에는 이런 의존성이 모두 갖춰져 있지 않다.
 
-`npx playwright install --with-deps` 명령의 `--with-deps` 플래그가 바로 이 의존성을 OS 패키지 매니저로 자동 설치해주는 역할을 한다.
+`npx playwright install --with-deps` 명령의 `--with-deps` 플래그는 이 의존성을 OS 패키지 매니저로 자동 설치한다.
 
 ---
 
@@ -248,7 +248,7 @@ jobs:
 
 ## Playwright + Docker에서의 설정
 
-로컬 개발과 CI 환경의 차이를 완전히 없애는 가장 확실한 방법은 Docker를 사용하는 것이다.
+로컬 개발과 CI 환경의 차이를 없애려면 Docker를 쓴다.
 
 ### 공식 Playwright Docker 이미지 사용
 
@@ -369,7 +369,7 @@ Playwright 팀이 공식적으로 권장하는 브라우저 바이너리 캐싱 
   run: npx playwright install-deps
 ```
 
-캐시 히트 여부에 따라 분기하는 것이 핵심이다.
+캐시 히트 여부에 따라 단계를 나눈다.
 
 - **캐시 미스**: `--with-deps`로 바이너리 + 시스템 의존성 모두 설치
 - **캐시 히트**: 바이너리는 캐시에서 복원되므로 시스템 의존성(`install-deps`)만 설치
@@ -527,7 +527,7 @@ npx playwright test --headed --slow-mo=500
 
 ### `PWDEBUG=1` 환경변수
 
-`PWDEBUG=1`을 설정하면 Playwright Inspector가 열린다. 단계별로 테스트를 실행하고, 선택자를 실시간으로 테스트할 수 있는 강력한 디버깅 도구다.
+`PWDEBUG=1`을 설정하면 Playwright Inspector가 열린다. 단계별로 테스트를 실행하고, 선택자를 실시간으로 테스트할 수 있는 디버깅 도구다.
 
 ```bash
 # Playwright Inspector 열기
@@ -545,7 +545,7 @@ Inspector에서 할 수 있는 것들:
 
 ### 스크린샷/비디오 녹화
 
-테스트 실패 원인을 파악하는 가장 직관적인 방법은 스크린샷과 비디오다.
+테스트 실패 원인은 스크린샷과 비디오로 바로 확인할 수 있다.
 
 ```typescript
 // playwright.config.ts — 전역 설정
@@ -602,7 +602,7 @@ CI에서 수집한 트레이스를 아티팩트로 내려받아 로컬에서 분
 
 ## 해결 방법 (기존)
 
-처음 발생한 문제에 대해 시도했던 해결 방법들을 정리한다.
+처음 문제가 났을 때 시도한 해결 방법을 정리한다.
 
 ### 시도 1: Playwright 캐시 강제 삭제
 
@@ -678,8 +678,8 @@ flowchart TD
     C8 --> C9[Lint 검사]
     C9 --> C10[Prettier 검사]
     C10 --> C11{검사 통과?}
-    C11 -->|Pass| C12([PR 체크 완료 ✓])
-    C11 -->|Fail| C13([PR 체크 실패 ✗])
+    C11 -->|Pass| C12([PR 체크 완료])
+    C11 -->|Fail| C13([PR 체크 실패])
 
     D --> D1[Checkout]
     D1 --> D2[Setup Node.js]
@@ -687,9 +687,9 @@ flowchart TD
     D3 --> D4[의존성 설치]
     D4 --> D5[yarn clean + yarn build]
     D5 --> D6{빌드 성공?}
-    D6 -->|Success| D7([CI 완료 ✓])
+    D6 -->|Success| D7([CI 완료])
     D6 -->|Failure| D8[스크린샷/비디오 아티팩트 업로드]
-    D8 --> D9([CI 실패 ✗])
+    D8 --> D9([CI 실패])
 
     D7 --> E[CD: workflow_run trigger]
     E --> E1[Checkout]
@@ -699,7 +699,7 @@ flowchart TD
     E4 --> E5[yarn clean + yarn build]
     E5 --> E6[Upload artifact]
     E6 --> E7[Deploy to GitHub Pages]
-    E7 --> E8([배포 완료 🚀])
+    E7 --> E8([배포 완료])
 ```
 
 ### CI 파이프라인 (캐싱 + 아티팩트 추가)
@@ -818,7 +818,7 @@ flowchart TD
 
 ### CD 파이프라인 (캐싱 + 최적화)
 
-- CI가 성공적으로 완료되면 자동으로 진행되면서 build 전에 캐시 삭제 후 build를 진행하여 이전에 사용하던 경로가 아닌 새로운 버전의 playwright가 설치된 경로를 사용하도록 하였다.
+- CI가 성공하면 자동으로 진행되면서 build 전에 캐시 삭제 후 build를 진행하여 이전에 사용하던 경로가 아닌 새로운 버전의 playwright가 설치된 경로를 사용하도록 하였다.
 - ```yaml
   name: CD
 
@@ -925,16 +925,16 @@ flowchart TD
 
 - Gatsby는 React 기반의 정적 웹사이트 생성 프레임워크로 빌드 과정에서 모든 페이지를 미리 생성하여 정적 HTML 파일로 저장한다.
 - 하지만 Gatsby는 클라이언트 사이드 라우팅을 사용하여 페이지 전환을 처리한다.[^3]
-- 즉, 사용자가 웹사이트 내에서 링크를 클릭하면, 실제로 새로운 페이지를 요청하는 것이 아닌 JavaScript를 통해 페이지 내용을 변경한다.
+- 즉, 사용자가 웹사이트 안에서 링크를 클릭하면, 새로운 페이지를 요청하지 않고 JavaScript로 페이지 내용을 변경한다.
 
 ### 문제 발생 원인
 
 - `actions/configure-pages@v5`[^4] 액션이 없으면, Github Pages는 Gatsby의 클라이언트 사이드 라우팅을 이해하지 못한다.[^5]
-- 사용자가 Gatsby 블로그 내에서 링크를 클릭하여 페이지를 전환하면, 실제로 새로운 URL에 접속하는 것처럼 보이지만 Github Pages는 해당 URL에 맞는 HTML 파일을 찾지 못해 404 오류 페이지를 표시했던 것이다.
+- 사용자가 Gatsby 블로그 내에서 링크를 클릭하여 페이지를 전환하면, 실제로 새로운 URL에 접속하는 것처럼 보이지만 Github Pages는 해당 URL에 맞는 HTML 파일을 찾지 못해 404 오류 페이지를 표시했다.
 
 ### 해결 방법
 
-- `actions/configure-pages@v5` 액션 사용을 통해, Gatsby 블로그의 특징을 Github Pages에 알려준다.
+- `actions/configure-pages@v5` 액션으로 Gatsby 블로그의 특징을 Github Pages에 알려준다.
 - 이 액션은 Gatsby 블로그의 빌드 결과를 분석하여, 각 페이지에 대한 정보를 Github Pages에 제공한다.
 - 따라서 사용자가 Gatsby 블로그 내에서 링크를 클릭하여 페이지를 전환하더라도, Github Pages는 해당 URL에 맞는 HTML 파일을 찾아서 제공할 수 있게 된다.
 
@@ -974,9 +974,9 @@ npx playwright --version
 
 ### Playwright 경로 문제
 
-최신 playwright 버전을 확인하고, 해당 버전의 최신 playwright를 사용하도록, 이전 캐시를 삭제함으로써 원하는 대로 최신 playwright를 사용하도록 지정할 수 있었다.
+최신 playwright 버전을 확인하고 이전 캐시를 삭제해서, 해당 버전의 최신 playwright를 사용하도록 지정할 수 있었다.
 
-근본적으로는 **Playwright 패키지 버전과 브라우저 바이너리 버전의 매핑**이 어긋나는 것이 원인이다. 이를 방지하려면:
+원인은 **Playwright 패키지 버전과 브라우저 바이너리 버전의 매핑**이 어긋나는 데 있다. 이를 방지하려면:
 
 1. `yarn.lock` / `package-lock.json` 기준으로 캐시 키를 설정한다
 2. `npx playwright install --with-deps`로 패키지 버전에 맞는 바이너리를 항상 새로 내려받는다
@@ -988,7 +988,7 @@ npx playwright --version
 
 ### CI/CD 파이프라인 설계 원칙
 
-이번 경험을 통해 정리한 안정적인 CI/CD 파이프라인 설계 원칙은 다음과 같다.
+이번에 정리한 CI/CD 파이프라인 설계 원칙은 다음과 같다.
 
 | 원칙 | 적용 방법 |
 |------|-----------|
@@ -1009,6 +1009,6 @@ npx playwright --version
 
 ## 이어서 읽기
 
-- [🚀 CI/CD 환경에서 Playwright 문제 해결하기](/playwright-cicd-troubleshooting/) — Playwright 설치 오류 1편: 기초 트러블슈팅
-- [🚀 Gatsby 블로그 SEO 설정 가이드](/gatsby-seo-setup/) — GitHub Actions CI/CD와 함께 Gatsby 배포 최적화
-- [🐳 Docker 입문: 컨테이너로 개발 환경 통일하기](/docker-getting-started/) — CI/CD에서 Docker를 활용하는 방법
+- [CI/CD 환경에서 Playwright 문제 해결하기](/playwright-cicd-troubleshooting/): Playwright 설치 오류 1편: 기초 트러블슈팅
+- [Gatsby 블로그 SEO 설정 가이드](/gatsby-seo-setup/): GitHub Actions CI/CD와 함께 Gatsby 배포 최적화
+- [Docker 입문: 컨테이너로 개발 환경 통일하기](/docker-getting-started/): CI/CD에서 Docker를 활용하는 방법

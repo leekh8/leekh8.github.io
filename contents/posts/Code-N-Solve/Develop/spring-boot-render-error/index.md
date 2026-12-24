@@ -1,6 +1,6 @@
 ---
-title: "🚀 Spring Boot Render 배포 오류 완전 가이드: gradlew, JAVA_HOME, Docker 설정"
-description: "Render에 Spring Boot 프로젝트를 배포할 때 겪는 gradlew 실행 오류, JAVA_HOME 설정 문제, Dockerfile 최적화, 환경변수 관리, Health Check까지 실제 사례 정리"
+title: "Spring Boot Render 배포 오류 해결: gradlew, JAVA_HOME, Docker 설정"
+description: "Render에 Spring Boot 프로젝트를 배포할 때 만난 gradlew 실행 오류, JAVA_HOME 설정 문제와 Dockerfile 최적화, 환경변수 관리, Health Check 설정을 사례 중심으로 정리한다."
 date: 2025-05-13
 update: 2026-04-20
 tags:
@@ -16,45 +16,45 @@ tags:
 series: "Code N Solve"
 ---
 
-## Code N Solve 📘: Spring Boot 프로젝트의 Render 배포 실패 사례 정리
+## Code N Solve: Spring Boot 프로젝트의 Render 배포 실패 사례 정리
 
-지난번 [Vite 배포 오류 글](https://leekh8.github.io/Vite-Develop-Error/)과는 달리, Java + Spring Boot + Gradle[^1] 환경의 백엔드 프로젝트를 Render[^2]에 Docker로 배포할 때 겪은 빌드 실패 사례와 해결 과정을 정리하였다.
+지난번 [Vite 배포 오류 글](https://leekh8.github.io/Vite-Develop-Error/)과는 달리, Java + Spring Boot + Gradle[^1] 환경의 백엔드 프로젝트를 Render[^2]에 Docker로 배포할 때 겪은 빌드 실패 사례와 해결 과정을 정리했다.
 
-각각의 오류를 분석하고 해결한 과정에 대해 알아보자.
+오류마다 원인과 해결 과정을 차례로 적는다.
 
-Vite나 Node.js 환경이 아닌, Java 기반 서버를 Docker 환경에서 Render로 배포하려고 하는 다른 사람에게 도움이 되면 좋겠다.
+Vite나 Node.js 환경이 아닌, Java 기반 서버를 Docker 환경에서 Render로 배포하려는 사람에게 도움이 되면 좋겠다.
 
 ---
 
-## 📋 목차
+## 목차
 
 1. [Render 무료 플랜 특성 이해](#render-무료-플랜-특성-이해)
 2. [Render 배포 전체 흐름](#render-배포-전체-흐름)
-3. [오류 1 - `./gradlew` Permission denied](#-1-gradlew-실행-오류---permission-denied)
-4. [오류 2 - Gradle Wrapper 없음](#-2-gradle-wrapper-없음---gradlewrappermain-오류)
-5. [오류 3 - JAVA_HOME 설정 오류](#-3-java_home-관련-오류)
-6. [오류 4 - Gradle Toolchain 에러](#-4-gradle-toolchain-에러-java-17-요구)
-7. [오류 5 - render.yaml 설정](#-5-render-배포-설정---renderyaml)
-8. [오류 6 - DATABASE_URL 자동 제공 vs H2](#-6-database_url-자동-제공-vs-h2)
-9. [추가 오류 케이스](#-추가-오류-케이스)
-10. [멀티 스테이지 Dockerfile 최적화](#-멀티-스테이지-dockerfile-최적화)
-11. [.dockerignore 설정](#-dockerignore-설정)
-12. [환경 변수 관리](#-환경-변수-관리)
-13. [Health Check 설정](#-health-check-설정)
-14. [로컬 Docker 테스트 방법](#-로컬-docker-테스트-방법)
+3. [오류 1 - `./gradlew` Permission denied](#1-gradlew-실행-오류---permission-denied)
+4. [오류 2 - Gradle Wrapper 없음](#2-gradle-wrapper-없음---gradlewrappermain-오류)
+5. [오류 3 - JAVA_HOME 설정 오류](#3-java_home-관련-오류)
+6. [오류 4 - Gradle Toolchain 에러](#4-gradle-toolchain-에러-java-17-요구)
+7. [오류 5 - render.yaml 설정](#5-render-배포-설정---renderyaml)
+8. [오류 6 - DATABASE_URL 자동 제공 vs H2](#6-database_url-자동-제공-vs-h2)
+9. [추가 오류 케이스](#추가-오류-케이스)
+10. [멀티 스테이지 Dockerfile 최적화](#멀티-스테이지-dockerfile-최적화)
+11. [.dockerignore 설정](#dockerignore-설정)
+12. [환경 변수 관리](#환경-변수-관리)
+13. [Health Check 설정](#health-check-설정)
+14. [로컬 Docker 테스트 방법](#로컬-docker-테스트-방법)
 15. [결론](#결론)
 
 ---
 
 ## Render 무료 플랜 특성 이해
 
-Spring Boot 프로젝트를 Render에 올리기 전에, 무료 플랜의 특성을 이해하는 것이 매우 중요하다. 무료 플랜의 제약을 모르고 배포하면, 배포 자체는 성공했는데 서비스가 제대로 동작하지 않는 상황을 겪게 된다.
+Spring Boot 프로젝트를 Render에 올리기 전에 무료 플랜의 특성을 알아야 한다. 무료 플랜의 제약을 모르고 배포하면, 배포는 성공했는데 서비스가 제대로 동작하지 않는 상황을 겪는다.
 
 ### 콜드 스타트(Cold Start)와 슬립 모드(Sleep Mode)
 
 Render 무료 플랜의 웹 서비스는 **15분 동안 트래픽이 없으면 슬립(sleep) 상태**로 전환된다. 이후 새로운 요청이 들어오면 다시 깨어나는데, 이 과정에서 **30초~1분 이상의 콜드 스타트 지연**이 발생한다.
 
-Spring Boot는 JVM 기반이라 일반적인 Node.js 서버보다 기동 시간이 길다. 일반 Spring Boot 앱의 경우 JVM 웜업 포함 30~60초, 대형 앱은 그 이상이 걸릴 수 있다.
+Spring Boot는 JVM 기반이라 일반적인 Node.js 서버보다 기동 시간이 길다. 일반 Spring Boot 앱은 JVM 웜업 포함 30~60초, 대형 앱은 그 이상이 걸릴 수 있다.
 
 콜드 스타트를 완화하는 방법:
 
@@ -68,11 +68,11 @@ services:
     healthCheckPath: /actuator/health
 ```
 
-`healthCheckPath`를 설정해두면 Render가 주기적으로 헬스 체크를 보내 슬립 상태를 방지하는 데 약간 도움이 된다. 하지만 완벽한 해결책은 아니며, 근본적으로는 유료 플랜으로 전환하거나 외부 업타임 모니터링 서비스(UptimeRobot 등)를 이용해 주기적으로 요청을 보내는 방법을 쓰기도 한다.
+`healthCheckPath`를 설정해두면 Render가 주기적으로 헬스 체크를 보내 슬립 상태를 막는 데 약간 도움이 된다. 하지만 이것만으로 해결되지는 않으며, 유료 플랜으로 전환하거나 외부 업타임 모니터링 서비스(UptimeRobot 등)를 이용해 주기적으로 요청을 보내는 방법을 쓰기도 한다.
 
 ### 메모리 제한
 
-Render 무료 플랜은 **512MB RAM** 제한이 있다. Spring Boot 애플리케이션은 기동 시부터 상당한 메모리를 사용하는데, JVM 기본 설정으로는 이 한도를 초과하기 쉽다.
+Render 무료 플랜은 **512MB RAM** 제한이 있다. Spring Boot 애플리케이션은 기동 시부터 메모리를 많이 사용하는데, JVM 기본 설정으로는 이 한도를 초과하기 쉽다.
 
 | 항목 | 무료 플랜 | 스타터 플랜 ($7/월) | 스탠다드 플랜 ($25/월) |
 |---|---|---|---|
@@ -84,7 +84,7 @@ Render 무료 플랜은 **512MB RAM** 제한이 있다. Spring Boot 애플리케
 
 ### 무료 플랜에서 Spring Boot를 쓸 때 주의할 점
 
-1. **JVM 힙 메모리를 반드시 제한**해야 한다. 설정하지 않으면 JVM이 컨테이너 메모리의 25%를 자동으로 최대 힙으로 설정하지만, 컨테이너 환경에서 이 감지가 부정확할 수 있다.
+1. **JVM 힙 메모리를 제한**해야 한다. 설정하지 않으면 JVM이 컨테이너 메모리의 25%를 자동으로 최대 힙으로 설정하지만, 컨테이너 환경에서 이 감지가 부정확할 수 있다.
 
 2. **불필요한 Spring Boot 스타터를 제거**해 기동 시간과 메모리를 줄인다.
 
@@ -102,7 +102,7 @@ spring.datasource.hikari.minimum-idle=1
 
 ## Render 배포 전체 흐름
 
-실제 배포가 어떤 과정을 거치는지 먼저 전체 그림을 파악해두면 각 단계에서 발생하는 오류를 이해하기 훨씬 쉽다.
+배포가 어떤 과정을 거치는지 먼저 알아 두면 각 단계에서 발생하는 오류를 이해하기 쉽다.
 
 ```mermaid
 flowchart TD
@@ -132,7 +132,7 @@ flowchart TD
     style S fill:#f44336,color:#fff
 ```
 
-이 흐름에서 오류가 발생할 수 있는 지점은 크게 세 군데다:
+이 흐름에서 오류가 발생할 수 있는 지점은 크게 3곳이다:
 
 - **클론 직후**: `gradlew` 파일 누락, 권한 문제
 - **Docker 빌드 중**: JAVA_HOME, Toolchain 불일치, 메모리 부족
@@ -140,23 +140,23 @@ flowchart TD
 
 ---
 
-## 🚨 1. `./gradlew` 실행 오류 - Permission denied
+## 1. `./gradlew` 실행 오류 - Permission denied
 
-### ❌ 문제 상황
+### 문제 상황
 
 ```bash
 ./gradlew: Permission denied
 ```
 
-### 🧐 원인 분석
+### 원인 분석
 
-- Git에서 파일 권한은 기본적으로 추적되지 않기 때문에, 로컬에서는 실행되던 `./gradlew` 파일이 리눅스 배포 환경(Render 등)에서는 실행 권한(x) 없이 복제되는 경우가 많음.
+- Git에서 파일 권한은 기본적으로 추적되지 않기 때문에, 로컬에서는 실행되던 `./gradlew` 파일이 리눅스 배포 환경(Render 등)에서는 실행 권한(x) 없이 복제될 때가 많음.
 
-- 특히 `gradlew`는 `.gitignore`로 제외되지 않더라도 `chmod +x`로 부여된 실행 권한 자체가 Git 커밋에 반영되지 않는 경우가 있으며, 이는 Linux 환경에서 `Permission denied` 오류를 유발함.
+- `gradlew`는 `.gitignore`로 제외되지 않더라도 `chmod +x`로 부여한 실행 권한이 Git 커밋에 반영되지 않을 때가 있으며, 그러면 Linux 환경에서 `Permission denied` 오류가 발생함.
 
-- Windows나 macOS 환경에서는 실행 권한이 문제 없이 적용될 수 있으나, Render의 Docker 빌드는 Linux 기반이므로 이 권한이 엄격히 요구됨.
+- Windows나 macOS 환경에서는 실행 권한이 문제 없이 적용될 수 있으나, Render의 Docker 빌드는 Linux 기반이므로 이 권한이 있어야 함.
 
-### ✅ 해결 방법
+### 해결 방법
 
 #### 방법 1. 로컬에서 실행 권한 부여 후 커밋
 
@@ -171,7 +171,7 @@ Git은 실행 비트(executable bit)를 추적한다. `chmod +x` 후 `git add`�
 
 #### 방법 2. Dockerfile에서 권한 부여 (권장)
 
-로컬 커밋 상태와 무관하게, Dockerfile 안에서 권한을 명시적으로 부여하면 가장 안전하다.
+로컬 커밋 상태와 관계없이, Dockerfile 안에서 권한을 명시적으로 부여하는 편이 안전하다.
 
 ```dockerfile
 COPY . .
@@ -191,19 +191,19 @@ git config core.fileMode true
 
 ---
 
-## 🚨 2. Gradle Wrapper 없음 - GradleWrapperMain 오류
+## 2. Gradle Wrapper 없음 - GradleWrapperMain 오류
 
-### ❌ 문제 상황
+### 문제 상황
 
 ```bash
 Error: Could not find or load main class org.gradle.wrapper.GradleWrapperMain
 ```
 
-### 🧐 원인 분석
+### 원인 분석
 
-- Gradle 프로젝트를 Git으로 관리할 때, 종종 `.gitignore`에 의해 무심코 제외되거나 커밋 누락되는 경우가 있음.
+- Gradle 프로젝트를 Git으로 관리할 때, Wrapper 파일이 `.gitignore`에 걸려 제외되거나 커밋에서 빠질 때가 있음.
 
-- 특히 다음 파일들은 Gradle의 Wrapper[^3] 기능을 구성하는 핵심 파일로, Wrapper 방식의 빌드는 Gradle이 설치되지 않은 환경에서도 빌드를 수행할 수 있게 도와줌.
+- 다음 파일들은 Gradle의 Wrapper[^3] 기능을 구성하는 파일로, Wrapper 방식을 쓰면 Gradle이 설치되지 않은 환경에서도 빌드할 수 있음.
 
   - `gradlew`
   - `gradlew.bat`
@@ -212,9 +212,9 @@ Error: Could not find or load main class org.gradle.wrapper.GradleWrapperMain
 
 - 따라서 위 파일들이 누락되면 `./gradlew` 실행 시 내부적으로 `org.gradle.wrapper.GradleWrapperMain` 클래스를 찾을 수 없어 오류가 발생함.
 
-### ✅ 해결 방법
+### 해결 방법
 
-#### 1. `.gitignore`에 의해 누락된 경우 다음 파일들을 반드시 커밋
+#### 1. `.gitignore` 때문에 빠졌다면 다음 파일들을 커밋
 
 ```bash
 gradlew
@@ -223,11 +223,11 @@ gradle/wrapper/gradle-wrapper.jar
 gradle/wrapper/gradle-wrapper.properties
 ```
 
-이 파일들은 Gradle 빌드 시스템의 핵심 요소로, Gradle 설치 없이도 `./gradlew` 명령어로 빌드가 가능하게 한다.
+이 파일들이 있으면 Gradle을 설치하지 않아도 `./gradlew` 명령어로 빌드할 수 있다.
 
 #### 2. `.gitignore` 확인 및 수정
 
-흔히 사용하는 `.gitignore` 템플릿에서는 `*.jar`를 전부 제외하는 경우가 있는데, 이 때 `gradle-wrapper.jar`도 함께 제외될 수 있다. 아래와 같이 예외 처리가 필요하다.
+흔히 사용하는 `.gitignore` 템플릿에서는 `*.jar`를 전부 제외할 때가 있는데, 이때 `gradle-wrapper.jar`도 함께 제외될 수 있다. 아래와 같이 예외 처리가 필요하다.
 
 ```gitignore
 # Gradle
@@ -248,9 +248,9 @@ gradle wrapper --gradle-version 8.5
 
 ---
 
-## 🚨 3. JAVA_HOME 관련 오류
+## 3. JAVA_HOME 관련 오류
 
-### ❌ 문제 상황
+### 문제 상황
 
 Docker 빌드 과정에서 다음과 같은 오류 발생.
 
@@ -258,15 +258,15 @@ Docker 빌드 과정에서 다음과 같은 오류 발생.
 ERROR: JAVA_HOME is not set and no 'java' command could be found in your PATH.
 ```
 
-### 🧐 원인 분석
+### 원인 분석
 
-- Render의 기본 배포 환경은 Node.js나 Python과 같은 언어에는 친화적이지만, Java를 실행할 수 있는 환경이 기본적으로 제공되지 않음.
+- Render의 기본 배포 환경은 Node.js나 Python 같은 언어는 쓰기 편하지만, Java 실행 환경은 기본으로 제공하지 않음.
 
-- 특히 `env: docker` 설정을 사용할 경우, 별도의 Docker 이미지에서 Java가 설치되지 않으면 Gradle 빌드 과정에서 `JAVA_HOME` 설정이 없다는 오류가 발생하게 됨.
+- `env: docker` 설정을 사용할 때 Docker 이미지에 Java가 설치되지 않으면 Gradle 빌드 과정에서 `JAVA_HOME` 설정이 없다는 오류가 발생함.
 
-- Java 기반의 빌드를 위한 환경은 직접 명시적으로 설정해주어야 하며, Gradle 빌드 시 내부적으로 Java compiler를 찾지 못하면 이 오류가 발생함.
+- Java 빌드 환경은 직접 설정해야 하며, Gradle 빌드 시 내부적으로 Java compiler를 찾지 못하면 이 오류가 발생함.
 
-### ✅ 해결 방법
+### 해결 방법
 
 #### 1. Dockerfile을 사용해 Java를 명시적으로 설치
 
@@ -289,28 +289,28 @@ CMD find ./build/libs -name "*.jar" ! -name "*plain*" | xargs java -jar
 
 ---
 
-## 🚨 4. Gradle Toolchain 에러 (Java 17 요구)
+## 4. Gradle Toolchain 에러 (Java 17 요구)
 
-### ❌ 문제 상황
+### 문제 상황
 
 ```bash
 Failed to calculate the value of task ':compileJava' property 'javaCompiler'.
 Cannot find a Java installation matching: {languageVersion=17...}
 ```
 
-### 🧐 원인 분석
+### 원인 분석
 
-- Gradle Toolchain[^5] 기능은 특정 Java 버전으로의 일관된 빌드를 위해 사용됨.
+- Gradle Toolchain[^5] 기능은 빌드를 특정 Java 버전으로 고정할 때 사용함.
 
   - 예: `JavaLanguageVersion.of(17)`.
 
 - 그러나 Render의 Docker 빌드 환경에서는 자동으로 필요한 Java 버전을 다운로드하지 않음.
 
-- 따라서 `toolchain`에 명시된 버전과 Docker 이미지의 JDK 버전이 일치하지 않으면 빌드 시 Gradle이 해당 버전을 찾지 못해 오류를 발생시킴.
+- 따라서 `toolchain`에 명시된 버전과 Docker 이미지의 JDK 버전이 일치하지 않으면 빌드 시 Gradle이 해당 버전을 찾지 못해 오류가 발생함.
 
-- Java toolchain 설정이 적용된 상태에서 `eclipse-temurin:21-jdk` 등 상위 버전을 사용하는 경우에도 발생할 수 있음.
+- Java toolchain 설정이 적용된 상태에서 `eclipse-temurin:21-jdk` 등 상위 버전을 사용할 때도 발생할 수 있음.
 
-### ✅ 해결 방법
+### 해결 방법
 
 #### 방법 1. `build.gradle`에서 toolchain 제거
 
@@ -331,7 +331,7 @@ FROM eclipse-temurin:17-jdk
 
 Dockerfile의 JDK 버전을 Gradle toolchain과 일치시킴.
 
-- 추가로, Gradle의 toolchain 설정이 꼭 필요한 경우에는 Dockerfile에서 동일한 JDK 버전을 명시적으로 포함시켜야 함.
+- Gradle의 toolchain 설정이 꼭 필요하면 Docker 이미지에 같은 버전의 JDK를 포함해야 함.
 
   ```groovy
   java {
@@ -345,9 +345,9 @@ Dockerfile의 JDK 버전을 Gradle toolchain과 일치시킴.
 
 ---
 
-## 🚨 5. Render 배포 설정 - render.yaml
+## 5. Render 배포 설정 - render.yaml
 
-### 🧐 원인 분석
+### 원인 분석
 
 - Github 저장소 루트에 `render.yaml`이 있어야 함.
 
@@ -355,9 +355,9 @@ Dockerfile의 JDK 버전을 Gradle toolchain과 일치시킴.
 
 - `Dockerfile`이 존재하고 `CMD` 구문에서 `.jar`를 실행해야 함.
 
-- 여러 서비스가 있을 경우 `healthCheckPath`, `buildCommand` 등 추가 설정 가능.
+- 여러 서비스가 있으면 `healthCheckPath`, `buildCommand` 등 추가 설정 가능.
 
-### ✅ 해결 방법
+### 해결 방법
 
 #### 1. `render.yaml` 기본 작성
 
@@ -401,7 +401,7 @@ databases:
 
 ---
 
-## 🚨 6. DATABASE_URL 자동 제공 vs H2
+## 6. DATABASE_URL 자동 제공 vs H2
 
 - Render는 PostgreSQL 사용 시 환경변수 `DATABASE_URL`을 자동 제공함.[^6]
 
@@ -409,15 +409,15 @@ databases:
 
 - 기존에 `H2 (in-memory)`를 사용했다면 `application.properties`에 다음을 반영해야 함.
 
-### 🧐 원인 분석
+### 원인 분석
 
-- 로컬 개발에서 H2 인메모리 DB를 사용하다가, Render와 같은 운영 배포 환경에서는 PostgreSQL 같은 영속적인 데이터베이스가 필요함.
+- 로컬 개발에서 H2 인메모리 DB를 사용하다가, Render 같은 운영 배포 환경에서는 PostgreSQL 같은 영속적인 데이터베이스가 필요함.
 
-- Render는 PostgreSQL 데이터베이스를 생성하면 자동으로 `DATABASE_URL` 환경변수를 생성해주지만, Spring Boot의 `application.properties`에서 이 값을 읽도록 설정하지 않으면 기본적으로 H2를 계속 사용하거나 연결 오류가 발생함.
+- Render는 PostgreSQL 데이터베이스를 생성하면 `DATABASE_URL` 환경변수를 자동으로 만들지만, Spring Boot의 `application.properties`에서 이 값을 읽도록 설정하지 않으면 기본적으로 H2를 계속 사용하거나 연결 오류가 발생함.
 
 - 또한 PostgreSQL을 사용하려면 JDBC 드라이버 의존성을 별도로 추가해야 하며, 로컬에서는 문제가 없었던 설정이 Render에서는 작동하지 않을 수 있음.
 
-### ✅ 해결 방법
+### 해결 방법
 
 #### 1. PostgreSQL 사용 시 설정
 
@@ -437,9 +437,9 @@ dependencies {
 
 PostgreSQL 드라이버 의존성도 build.gradle에 추가 필요함.
 
-### ⛔ H2에서 전환 시 주의
+### H2에서 전환 시 주의
 
-- 로컬 개발과 배포 환경에서 DB가 다를 경우, 데이터 스키마가 일치하지 않을 수 있으므로 Flyway 또는 Liquibase 등의 마이그레이션 툴을 사용하는 것이 좋음.
+- 로컬 개발과 배포 환경의 DB가 다르면 데이터 스키마가 일치하지 않을 수 있으므로 Flyway 또는 Liquibase 등의 마이그레이션 툴을 쓰는 편이 좋음.
 
 - Render에서 제공하는 `DATABASE_URL` 환경변수는 아래와 같은 형식.
 
@@ -449,13 +449,13 @@ PostgreSQL 드라이버 의존성도 build.gradle에 추가 필요함.
 
 ---
 
-## 🔥 추가 오류 케이스
+## 추가 오류 케이스
 
-실제 운영에서 자주 마주치지만 앞선 절에서 다루지 않은 오류 케이스들이다. 이 부분을 놓치면 배포 성공 후에도 서비스가 제대로 동작하지 않는 경우가 많다.
+운영에서 자주 만나지만 앞선 절에서 다루지 않은 오류 케이스들이다. 이 부분을 놓치면 배포 성공 후에도 서비스가 제대로 동작하지 않을 때가 많다.
 
 ### Out of Memory (OOM) 오류
 
-#### ❌ 문제 상황
+#### 문제 상황
 
 ```
 java.lang.OutOfMemoryError: Java heap space
@@ -463,11 +463,11 @@ java.lang.OutOfMemoryError: Java heap space
 
 또는 컨테이너가 OOM Killer에 의해 갑자기 종료되어 로그 없이 재시작되는 현상.
 
-#### 🧐 원인 분석
+#### 원인 분석
 
-Render 무료 플랜의 512MB 제한 안에서 JVM이 동작하려면 힙 메모리를 반드시 제한해야 한다. JVM은 기본적으로 컨테이너 전체 메모리의 상당 부분을 힙으로 잡으려 하는데, 이로 인해 OS 예약 메모리, JVM 자체 오버헤드, 스레드 스택 등과 합산하면 제한을 초과한다.
+Render 무료 플랜의 512MB 제한 안에서 JVM이 동작하려면 힙 메모리를 제한해야 한다. JVM은 기본적으로 컨테이너 전체 메모리의 많은 부분을 힙으로 잡으려 하고, 여기에 OS 예약 메모리, JVM 자체 오버헤드, 스레드 스택 등을 더하면 제한을 넘는다.
 
-#### ✅ 해결 방법
+#### 해결 방법
 
 Dockerfile의 `CMD`에서 JVM 옵션을 명시적으로 지정한다.
 
@@ -482,7 +482,7 @@ CMD ["java", "-Xms128m", "-Xmx256m", "-jar", "/app/app.jar"]
 | `-XX:+UseContainerSupport` | 컨테이너 메모리 제한 자동 인식 (Java 11+) |
 | `-XX:MaxRAMPercentage=50.0` | 컨테이너 메모리의 50%를 최대 힙으로 사용 |
 
-컨테이너 메모리 기반 자동 설정 방식(더 권장):
+컨테이너 메모리 기반 자동 설정 방식(이쪽을 권장):
 
 ```dockerfile
 CMD ["java", \
@@ -497,17 +497,17 @@ CMD ["java", \
 
 ### 빌드 시간 초과
 
-#### ❌ 문제 상황
+#### 문제 상황
 
 ```
 Build timed out after 30 minutes
 ```
 
-#### 🧐 원인 분석
+#### 원인 분석
 
 Render 무료 플랜은 빌드 시간이 월 **400분**으로 제한되며, 단일 빌드도 일정 시간이 지나면 강제 종료된다. Spring Boot 프로젝트는 Gradle 의존성 다운로드 + 빌드 + Docker 이미지 생성 과정을 포함하면 초기 빌드에 10~20분이 걸릴 수 있다.
 
-#### ✅ 해결 방법
+#### 해결 방법
 
 1. **Gradle 데몬 비활성화**: Docker 빌드에서는 데몬이 오히려 오버헤드가 된다.
 
@@ -515,7 +515,7 @@ Render 무료 플랜은 빌드 시간이 월 **400분**으로 제한되며, 단�
    RUN ./gradlew build --no-daemon
    ```
 
-2. **캐시 활용**: Docker 레이어 캐싱을 활용해 의존성 다운로드를 재사용한다.
+2. **캐시 활용**: Docker 레이어 캐시로 의존성 다운로드를 재사용한다.
 
    ```dockerfile
    # 의존성 파일만 먼저 복사해서 레이어 캐시 활용
@@ -538,15 +538,15 @@ Render 무료 플랜은 빌드 시간이 월 **400분**으로 제한되며, 단�
 
 ### 포트 설정 오류
 
-#### ❌ 문제 상황
+#### 문제 상황
 
-배포는 성공했지만 접속이 안 되거나, Health Check가 계속 실패하는 경우.
+배포는 성공했지만 접속이 안 되거나, Health Check가 계속 실패함.
 
-#### 🧐 원인 분석
+#### 원인 분석
 
 Render는 컨테이너가 **`$PORT` 환경변수에 지정된 포트에서 수신 대기**할 것을 요구한다. Spring Boot는 기본적으로 8080 포트를 사용하는데, Render가 내부적으로 할당하는 포트 번호와 다를 수 있다.
 
-#### ✅ 해결 방법
+#### 해결 방법
 
 `application.properties`에서 `$PORT` 환경변수를 읽도록 설정한다.
 
@@ -555,13 +555,13 @@ Render는 컨테이너가 **`$PORT` 환경변수에 지정된 포트에서 수�
 server.port=${PORT:8080}
 ```
 
-`${PORT:8080}`은 `PORT` 환경변수가 있으면 그 값을, 없으면(로컬 실행 시) 8080을 기본값으로 사용한다는 의미다.
+`${PORT:8080}`은 `PORT` 환경변수가 있으면 그 값을, 없으면(로컬 실행 시) 8080을 기본값으로 사용한다.
 
 ---
 
 ### application.properties vs application.yml 환경별 분리
 
-로컬과 운영 환경의 설정을 분리하는 것은 좋은 개발 습관이다. Spring Boot는 `spring.profiles.active` 값에 따라 다른 설정 파일을 로드한다.
+로컬과 운영 환경의 설정은 분리해 두는 편이 좋다. Spring Boot는 `spring.profiles.active` 값에 따라 다른 설정 파일을 로드한다.
 
 #### 프로파일별 파일 분리 구조
 
@@ -636,9 +636,9 @@ envVars:
 
 ---
 
-## 🐳 멀티 스테이지 Dockerfile 최적화
+## 멀티 스테이지 Dockerfile 최적화
 
-앞서 소개한 단일 스테이지 Dockerfile은 동작하지만, JDK 이미지를 그대로 배포 이미지로 사용하기 때문에 이미지 크기가 불필요하게 크다. 멀티 스테이지 빌드를 사용하면 빌드 도구(JDK, Gradle)가 포함되지 않은 가벼운 이미지로 배포할 수 있다.
+앞서 소개한 단일 스테이지 Dockerfile은 동작하지만, JDK 이미지를 그대로 배포 이미지로 사용하기 때문에 이미지 크기가 크다. 멀티 스테이지 빌드를 사용하면 빌드 도구(JDK, Gradle)를 뺀 작은 이미지로 배포할 수 있다.
 
 ### 빌드 스테이지와 런타임 스테이지 분리
 
@@ -721,11 +721,11 @@ FROM eclipse-temurin:21-jre-alpine AS runtime
 
 ---
 
-## 📁 .dockerignore 설정
+## .dockerignore 설정
 
-`.gitignore`처럼, `.dockerignore`는 Docker 빌드 컨텍스트에서 제외할 파일을 지정한다. 이를 통해 빌드 속도를 높이고 이미지에 불필요한 파일이 포함되는 것을 방지할 수 있다.
+`.gitignore`처럼, `.dockerignore`는 Docker 빌드 컨텍스트에서 제외할 파일을 지정한다. 빌드 속도를 높이고 이미지에 불필요한 파일이 들어가지 않게 할 수 있다.
 
-`.dockerignore`가 없으면 `docker build` 명령 시 현재 디렉토리의 **모든 파일**이 Docker 데몬으로 전송된다. `node_modules`, `build/`, `.git/` 등 대용량 디렉토리가 포함되면 빌드 시작 자체가 느려진다.
+`.dockerignore`가 없으면 `docker build` 명령 시 현재 디렉토리의 **모든 파일**이 Docker 데몬으로 전송된다. `node_modules`, `build/`, `.git/` 등 대용량 디렉토리가 포함되면 빌드 시작부터 느려진다.
 
 ### .dockerignore 예시
 
@@ -771,11 +771,11 @@ docker-compose*.yml
 logs/
 ```
 
-특히 `.env` 파일을 `.dockerignore`에 반드시 추가해야 한다. 실수로 이미지에 포함되면 Docker Hub 등 퍼블릭 레지스트리에 올릴 때 시크릿이 노출된다.
+`.env` 파일은 `.dockerignore`에 꼭 추가해야 한다. 실수로 이미지에 포함되면 Docker Hub 등 퍼블릭 레지스트리에 올릴 때 시크릿이 노출된다.
 
 ---
 
-## 🔑 환경 변수 관리
+## 환경 변수 관리
 
 ### Render 대시보드에서 환경변수 설정
 
@@ -784,7 +784,7 @@ logs/
 3. **Add Environment Variable** 버튼으로 키-값 추가
 4. **Save Changes** 후 자동 재배포 트리거
 
-민감한 정보(JWT_SECRET, API_KEY 등)는 `render.yaml`에 값을 직접 쓰지 않고, 대시보드에서만 입력하는 것을 권장한다.
+민감한 정보(JWT_SECRET, API_KEY 등)는 `render.yaml`에 값을 직접 쓰지 않고, 대시보드에서만 입력하기를 권장한다.
 
 ### render.yaml에서 환경변수 선언
 
@@ -814,7 +814,7 @@ services:
 
 ### Spring Boot에서 환경변수 읽기
 
-**`@Value` 어노테이션 방식** (단순한 경우):
+**`@Value` 어노테이션 방식** (설정이 단순할 때):
 
 ```java
 import org.springframework.beans.factory.annotation.Value;
@@ -831,7 +831,7 @@ public class AppConfig {
 }
 ```
 
-**`@ConfigurationProperties` 방식** (복잡한 설정 그룹의 경우, 더 권장):
+**`@ConfigurationProperties` 방식** (설정 그룹이 복잡할 때, 이쪽을 권장):
 
 ```java
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -875,7 +875,7 @@ JWT_SECRET=mySecret
 
 ---
 
-## 💓 Health Check 설정
+## Health Check 설정
 
 배포 후 서비스가 정상인지 확인하기 위해 Health Check를 설정하면, Render가 자동으로 애플리케이션 상태를 감시하고 비정상일 때 이전 버전으로 롤백한다.
 
@@ -988,7 +988,7 @@ public class ExternalApiHealthIndicator implements HealthIndicator {
 
 ---
 
-## 🧪 로컬 Docker 테스트 방법
+## 로컬 Docker 테스트 방법
 
 Render에 배포하기 전에 로컬에서 Docker 빌드와 실행을 검증하면 빌드 오류를 미리 발견할 수 있다. Render의 빌드 시간(월 400분)을 아낄 수도 있다.
 
@@ -1035,7 +1035,7 @@ docker run -p 8080:8080 --env-file .env my-spring-app:local
 
 ### 로컬에서 PostgreSQL과 함께 테스트 (docker-compose)
 
-Render 운영 환경과 동일하게 PostgreSQL을 사용하는 로컬 환경을 만들려면 `docker-compose`를 활용한다.
+Render 운영 환경과 동일하게 PostgreSQL을 사용하는 로컬 환경을 만들려면 `docker-compose`를 쓴다.
 
 ```yaml
 # docker-compose.yml (로컬 개발용, Git에 커밋해도 됨)
@@ -1107,11 +1107,11 @@ docker rmi my-spring-app:local
 
 ## 결론
 
-Spring Boot 프로젝트를 Render에 Docker로 배포할 때 마주치는 오류들은 대부분 세 가지 범주로 나뉜다.
+Spring Boot 프로젝트를 Render에 Docker로 배포할 때 만나는 오류들은 대부분 3가지 범주로 나뉜다.
 
-**환경 불일치**: `./gradlew` 권한, Gradle Wrapper 파일 누락, Java 버전 불일치. Dockerfile에 명시적으로 환경을 선언하는 것으로 해결된다.
+**환경 불일치**: `./gradlew` 권한, Gradle Wrapper 파일 누락, Java 버전 불일치. Dockerfile에 환경을 명시하면 해결된다.
 
-**플랫폼 특성 미숙지**: Render 무료 플랜의 슬립 모드, 512MB 메모리 제한, `$PORT` 환경변수 요구. 이 특성을 알고 처음부터 설계에 반영하는 것이 중요하다.
+**플랫폼 특성 미숙지**: Render 무료 플랜의 슬립 모드, 512MB 메모리 제한, `$PORT` 환경변수 요구. 이 특성을 알고 처음부터 설계에 반영해야 한다.
 
 **운영 환경 설정 부재**: 프로파일 분리, 시크릿 관리, Health Check. 로컬에서 잘 되던 것이 운영에서 안 되는 원인의 대부분이다.
 
@@ -1119,7 +1119,7 @@ Spring Boot 프로젝트를 Render에 Docker로 배포할 때 마주치는 오�
 
 1. `./gradlew`에 실행 권한 부여 (`chmod +x ./gradlew`) 후 커밋
 
-2. `gradlew`, `gradle-wrapper.jar`, `.properties` 등 Wrapper 관련 파일을 Git에 반드시 커밋
+2. `gradlew`, `gradle-wrapper.jar`, `.properties` 등 Wrapper 관련 파일을 Git에 커밋
 
 3. Dockerfile에서 `eclipse-temurin` 이미지로 Java 환경 명시, **멀티 스테이지 빌드**로 이미지 크기 최소화
 
@@ -1141,7 +1141,7 @@ Spring Boot 프로젝트를 Render에 Docker로 배포할 때 마주치는 오�
 
 12. Render 배포 전 로컬에서 `docker build` + `docker run`으로 검증
 
-Render는 편리하고 무료로 배포할 수 있는 도구이지만 Java 프로젝트를 위한 별도 설정이 필요하다는 점을 꼭 기억해야겠다!
+Render는 무료로 배포할 수 있는 도구이지만, Java 프로젝트는 별도 설정이 필요하다.
 
 [^1]: https://docs.gradle.org/current/userguide/toolchains.html
 [^2]: https://render.com/
