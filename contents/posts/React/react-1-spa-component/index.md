@@ -9,7 +9,7 @@ tags:
   - Component
   - Hook
   - JSX
-  - NPM
+  - npm
   - Basic
 series: "React Basic"
 ---

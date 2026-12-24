@@ -130,6 +130,29 @@ exports.createPages = async ({ graphql, actions, reporter }) => {
     return
   }
 
+  // 띄어쓰기나 기호만 다른 표기(보안자동화, 보안 자동화)는 주소가 /tags/보안자동화/ 와
+  // /tags/보안-자동화/ 로 갈려서 위 검사에 걸리지 않고 태그 페이지가 둘이 된다.
+  // 2026-12-24 에 실제로 3편과 1편으로 나뉘어 있었다. 주소에서 - 를 뺀 값이 같으면 멈춘다.
+  const byLooseKey = new Map()
+  tagGroups.forEach(g => {
+    const key = g.path.replace(/-/g, "")
+    byLooseKey.set(key, [...(byLooseKey.get(key) || []), g])
+  })
+  const split = [...byLooseKey.values()].filter(gs => gs.length > 1)
+  if (split.length > 0) {
+    reporter.panicOnBuild(
+      split
+        .map(
+          gs =>
+            `태그 ${gs.flatMap(g => g.names).join(", ")} 가 다른 주소 ${gs
+              .map(g => g.path)
+              .join(", ")} 로 갈립니다`
+        )
+        .join("\n") + "\n글의 태그 표기를 하나로 맞추십시오"
+    )
+    return
+  }
+
   let indexed = 0
   tagGroups.forEach(({ path: tagPagePath, name, names, postCount }) => {
     if (names.length > 1) {
