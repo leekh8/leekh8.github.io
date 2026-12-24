@@ -1,5 +1,5 @@
 ---
-title: "📦 빌드는 실패했는데 사이트는 멀쩡했다"
+title: "빌드는 실패했는데 사이트는 멀쩡했다"
 description: "패키지 이름을 바꾸면서 버전 범위를 그대로 뒀다. 포크는 이름만 새로 시작하고 버전은 이어받는다. npm은 ETARGET으로 죽고 빌드는 실패했지만 프로덕션 도메인은 이전 배포를 계속 가리켰다. 사이트가 200인 것과 배포가 성공한 것은 다른 일이다."
 date: 2026-08-19
 update: 2026-08-19
@@ -39,7 +39,7 @@ thumbnail: ""
 
 ---
 
-## 진범: 이름은 초기화되고 버전은 승계된다
+## 원인: 이름은 새로 시작하고 버전은 이어진다
 
 며칠 전 에디터 라이브러리를 교체했다. `react-quill`이 내부에서 `findDOMNode`를 쓰는데, 이 API는 React 18.3부터 폐기 경고가 뜨고 React 19에서 제거됐다. StrictMode에서 경고가 계속 올라오길래 유지보수가 이어지는 포크인 [`react-quill-new`](https://github.com/jsdev-robin/react-quill-new)로 옮기기로 했다.
 
@@ -66,7 +66,7 @@ thumbnail: ""
 
 포크는 **원본의 다음 메이저 번호부터 시작했다.** 원본이 2.0.0에서 멈췄으니 3.0.0으로 출발했다. 사용자 입장에서는 자연스러운 연결이다. 3.x를 보면 "2.x 다음 버전"으로 읽힌다.
 
-문제는 이 연결이 **이름 공간에는 적용되지 않는다**는 것이다. npm 레지스트리에서 `react-quill-new`는 완전히 새 패키지다. 1.x도 2.x도 존재한 적이 없다. 배포된 26개 버전이 전부 3.x다.
+그런데 이 연결은 **이름 공간에는 적용되지 않는다**. npm 레지스트리에서 `react-quill-new`는 새 패키지다. 1.x도 2.x도 존재한 적이 없다. 배포된 26개 버전이 전부 3.x다.
 
 > **이름은 0에서 다시 시작하는데 버전은 이어받는다.** 포크와 리네이밍이 만드는 비대칭이다.
 
@@ -86,13 +86,13 @@ npm error notarget In most cases you or one of your dependencies are requesting
 npm error notarget a package version that doesn't exist.
 ```
 
-`ETARGET`은 "패키지는 있는데 그 버전이 없다"는 신호다. 오타로 없는 패키지를 적었을 때 나오는 `E404`와 다르다. 이름은 맞게 썼기 때문에 404가 아니라 ETARGET이 떴고, 그래서 **이름 문제가 아니라는 것까지는 npm이 정확히 알려주고 있었다.** 그 메시지를 볼 곳을 안 보고 있었을 뿐이다.
+`ETARGET`은 "패키지는 있는데 그 버전이 없다"는 신호다. 오타로 없는 패키지를 적었을 때 나오는 `E404`와 다르다. 이름은 맞게 썼기 때문에 404가 아니라 ETARGET이 떴고, 그래서 **이름 문제가 아니라는 것까지는 npm이 알려주고 있었다.** 그 메시지를 볼 곳을 안 보고 있었을 뿐이다.
 
 ```json
-// ❌ 패키지명만 바꾸고 범위는 유지
+// 잘못된 예: 패키지명만 바꾸고 범위는 유지
 "react-quill-new": "^2.0.0"
 
-// ✅ 새 패키지의 실제 버전 계보를 확인하고 지정
+// 올바른 예: 새 패키지의 실제 버전 계보를 확인하고 지정
 "react-quill-new": "^3.8.3"
 ```
 
@@ -140,9 +140,9 @@ npm install --package-lock-only
 빌드가 실패했는데 사이트가 200인 것은 장애가 아니라 설계다. Vercel 공식 문서는 프로덕션 배포를 이렇게 설명한다.
 
 > "When a production deployment **succeeds**, Vercel updates your production domains to point to the new deployment"
-> — [Vercel Docs, Environments](https://vercel.com/docs/deployments/environments)
+> 출처: [Vercel Docs, Environments](https://vercel.com/docs/deployments/environments)
 
-핵심은 `succeeds`다. 도메인이 새 배포를 가리키는 것은 **빌드가 성공한 다음**이다. 실패하면 도메인은 움직이지 않고 마지막으로 성공한 배포를 계속 서빙한다.
+이 문장의 조건은 `succeeds`다. 도메인이 새 배포를 가리키는 것은 **빌드가 성공한 다음**이다. 실패하면 도메인은 움직이지 않고 마지막으로 성공한 배포를 계속 서빙한다.
 
 ```mermaid
 flowchart TD
@@ -152,8 +152,8 @@ flowchart TD
     C -->|ETARGET| E[빌드 실패]
     D --> F["프로덕션 도메인을 새 배포로 전환"]
     E --> G["도메인 그대로 유지"]
-    G --> H["사이트 200 — 내용은 예전 그대로"]
-    F --> I["사이트 200 — 내용 갱신됨"]
+    G --> H["사이트 200, 내용은 예전 그대로"]
+    F --> I["사이트 200, 내용 갱신됨"]
 ```
 
 사용자 입장에서는 합리적인 동작이다. 빌드 하나 깨졌다고 서비스가 내려가면 곤란하다. 배포 실패와 서비스 중단을 분리한 것이고, 대부분의 호스팅 플랫폼이 같은 방식을 쓴다.
@@ -184,7 +184,7 @@ flowchart TD
 의존성을 교체할 때:
 
 - [ ] 새 패키지의 배포 버전을 먼저 조회한다 (`npm view <pkg> versions`)
-- [ ] 이름만 바꾸고 버전 범위를 그대로 두지 않는다 — 포크는 버전 계보를 이어받는 경우가 많다
+- [ ] 이름만 바꾸고 버전 범위를 그대로 두지 않는다 (포크는 버전 계보를 이어받는 경우가 많다)
 - [ ] `package.json`을 손으로 고쳤으면 lockfile을 같이 갱신한다 (`npm install --package-lock-only`)
 - [ ] lockfile을 같은 커밋에 포함한다
 
@@ -215,5 +215,5 @@ flowchart TD
 ### 관련 글
 
 - [CRA에서 Vite로 넘어올 때 조용히 발목 잡는 것들](/cra-to-vite-migration-pitfalls/)
-- [React 버그 해부 4편 — 드래그 앤 드롭이 조용히 죽었다](/react-beautiful-dnd-strictmode/)
-- [Vite CJS API Deprecated 경고 해결 + 배포 오류 완전 가이드](/vite-deploy-error/)
+- [React 버그 해부 4편: 드래그 앤 드롭이 오류 없이 멈췄다](/react-beautiful-dnd-strictmode/)
+- [Vite CJS API Deprecated 경고 해결과 배포 오류 정리](/vite-deploy-error/)

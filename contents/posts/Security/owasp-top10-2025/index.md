@@ -1,6 +1,6 @@
 ---
 date: "2026-04-27"
-title: "🔐 OWASP Top 10:2025 완전 가이드: 웹 보안 취약점과 방어 전략"
+title: "OWASP Top 10:2025 가이드: 웹 보안 취약점과 방어 전략"
 category: "Security"
 series: "웹 보안 기초"
 tags:
@@ -18,22 +18,22 @@ description: "OWASP Top 10:2025 기준으로 웹 애플리케이션 10대 보안
 
 > **웹 보안 기초 시리즈**
 > - [입문] [웹사이트 기술 스택 탐지와 핑거프린팅 보안](/how-wappalyzer-works/)
-> - [1편] **OWASP Top 10:2025 완전 가이드** ← 현재 글
+> - [1편] **OWASP Top 10:2025 가이드** (현재 글)
 > - [2편] [OWASP API Security Top 10:2023](/owasp-api-security-2023/)
 > - [3편] [OWASP LLM Top 10:2025](/owasp-llm-top10-2025/)
-> - [4편] [JWT, OAuth, 세션 보안 완전 가이드](/jwt-oauth-session-security/)
+> - [4편] [JWT, OAuth, 세션 보안 가이드](/jwt-oauth-session-security/)
 > - [5편] [HTTP 보안 헤더 점검](/http-security-headers/)
 > - [6편] [상대가 가진 카드 목록이 WebSocket으로 전송되고 있었다](/websocket-game-hidden-hand-leak/)
 
 ---
 
-웹 애플리케이션을 개발하거나 운영할 때 "보안"은 늘 우선순위에서 밀리기 쉽다.  
+웹 애플리케이션을 개발하거나 운영할 때 "보안"은 우선순위에서 밀리기 쉽다.  
 기능 개발이 급하고, 일정이 촉박하고, "설마 우리 서비스를 공격하겠어?" 하는 안일함이 생긴다.
 
-그런데 실제 침해 사고를 보면 대부분 **이미 알려진 취약점**을 통해 발생한다.  
+그런데 실제 침해 사고를 보면 대부분 **이미 알려진 취약점**으로 일어난다.  
 OWASP Top 10은 그 "이미 알려진" 취약점 목록이다.
 
-이 글에서는 **2025년 최신 버전**을 기준으로 각 항목을 코드 수준까지 파고든다.
+이 글에서는 **2025년 버전**을 기준으로 각 항목을 코드 수준까지 다룬다.
 
 ---
 
@@ -49,7 +49,7 @@ OWASP Top 10이 중요한 이유:
 - PCI DSS, ISO 27001 등 **국제 보안 인증**의 기준으로 활용
 - 개발팀의 **보안 인식 교육 교재**로 사용
 - **취약점 점검 체크리스트** 역할
-- 면접에서 보안 역량을 묻는 단골 질문
+- 면접에서 보안 역량을 물을 때 자주 나오는 주제
 
 ---
 
@@ -60,10 +60,10 @@ OWASP Top 10이 중요한 이유:
 | 2013 | Injection, XSS, CSRF 중심 |
 | 2017 | XML External Entity (XXE), Insecure Deserialization 신설 |
 | 2021 | Insecure Design, Software/Data Integrity 신설. SSRF 처음 등장 |
-| **2025** | **Security Misconfiguration A02로 급상승, Supply Chain 신설, SSRF 제거** |
+| **2025** | **Security Misconfiguration A02로 상승, Supply Chain 신설, SSRF 제거** |
 
-버전이 바뀔수록 "기술이 발전한 방향"을 그대로 반영한다.  
-클라우드, CI/CD, 오픈소스 의존도가 높아지면서 **공급망 공격**이 메인으로 올라온 것이 2025의 핵심이다.
+각 버전에는 당시의 기술 변화가 반영된다.  
+클라우드, CI/CD, 오픈소스 의존도가 높아지면서 **공급망 공격**이 상위 항목으로 올라온 것이 2025년판의 주요 변화다.
 
 ---
 
@@ -86,15 +86,15 @@ graph LR
 
     subgraph 2025
         B1["A01 Broken Access Control"]
-        B2["A02 Security Misconfiguration ⬆️"]
-        B3["A03 Supply Chain Failures 🆕"]
-        B4["A04 Cryptographic Failures ⬇️"]
-        B5["A05 Injection ⬇️"]
-        B6["A06 Insecure Design ⬇️"]
+        B2["A02 Security Misconfiguration (상승)"]
+        B3["A03 Supply Chain Failures (신설)"]
+        B4["A04 Cryptographic Failures (하락)"]
+        B5["A05 Injection (하락)"]
+        B6["A06 Insecure Design (하락)"]
         B7["A07 Auth Failures"]
         B8["A08 Integrity Failures"]
         B9["A09 Logging Failures"]
-        B10["A10 Exceptional Conditions 🆕"]
+        B10["A10 Exceptional Conditions (신설)"]
     end
 
     A21 --> B1
@@ -109,33 +109,33 @@ graph LR
     A210 -.->|"제거"| B10
 ```
 
-**핵심 변화 요약:**
+**변화 요약:**
 
 | 구분 | 2021 | 2025 | 변화 이유 |
 |------|------|------|---------|
 | Broken Access Control | A01 | A01 | 변동 없음, 100% 앱에서 발견 |
 | Security Misconfiguration | A05 | **A02** | 클라우드/컨테이너 환경 증가 |
-| Supply Chain Failures | A06 (좁은 범위) | **A03** | Log4Shell, SolarWinds 충격 |
+| Supply Chain Failures | A06 (좁은 범위) | **A03** | Log4Shell, SolarWinds 사고 |
 | Cryptographic Failures | A02 | A04 | 상대적 하락 |
 | Injection | A03 | A05 | 상대적 하락 (ORM 보편화) |
 | SSRF | A10 | **제거** | 범주 재편 |
-| Exceptional Conditions | 없음 | **A10** | 새로 신설 |
+| Exceptional Conditions | 없음 | **A10** | 신설 |
 
 ---
 
-## A01:2025 — Broken Access Control
+## A01:2025 Broken Access Control
 
 ### 개요
 
 **접근 제어 실패**는 2021에 이어 2025에서도 1위를 유지했다.  
-테스트된 애플리케이션의 **100%에서 발견**될 만큼 사실상 모든 앱에 존재한다.
+테스트된 애플리케이션 **100%에서 발견**됐다.
 
 접근 제어는 "이 사용자가 이 리소스에 접근할 수 있는가"를 판단하는 로직이다.  
 이게 깨지면 다른 사람의 데이터를 보거나, 관리자 기능을 일반 사용자가 쓸 수 있게 된다.
 
 ### 취약한 패턴들
 
-**① IDOR (Insecure Direct Object Reference) — URL 파라미터 조작**
+**1. IDOR (Insecure Direct Object Reference): URL 파라미터 조작**
 
 ```javascript
 // 취약한 코드: 인증은 했지만 소유권 검증 없음
@@ -155,7 +155,7 @@ app.get('/api/orders/:orderId', authenticate, async (req, res) => {
 })
 ```
 
-**② 강제 탐색 (Forced Browsing) — URL 직접 접근**
+**2. 강제 탐색 (Forced Browsing): URL 직접 접근**
 
 ```
 # 공격자가 직접 URL을 추측해서 접근 시도
@@ -186,7 +186,7 @@ function requireRole(role) {
 }
 ```
 
-**③ JWT 토큰 조작**
+**3. JWT 토큰 조작**
 
 ```javascript
 // 취약한 코드: alg=none 공격에 취약
@@ -206,19 +206,19 @@ const decoded = jwt.verify(token, secret, { algorithms: ['HS256'] })
 
 ---
 
-## A02:2025 — Security Misconfiguration ⬆️
+## A02:2025 Security Misconfiguration
 
 ### 개요
 
-2021년 A05에서 **A02로 3단계 급상승**했다.  
+2021년 A05에서 **A02로 3단계 상승**했다.  
 테스트된 앱의 **100%**, 전체 발생 건수 **71만 9천 건** 이상으로 사실상 가장 흔한 취약점이다.
 
-클라우드, 컨테이너, 마이크로서비스 환경이 보편화되면서 설정 포인트 수가 폭발적으로 늘었다.  
+클라우드, 컨테이너, 마이크로서비스 환경이 보편화되면서 설정 항목 수가 크게 늘었다.  
 설정 하나 잘못되면 전체 인프라가 노출된다.
 
 ### 대표적인 잘못된 설정
 
-**① 기본 자격 증명 미변경**
+**1. 기본 자격 증명 미변경**
 
 ```yaml
 # 취약한 예시: 제품 기본값 그대로 사용
@@ -231,7 +231,7 @@ database:
 # → 포트만 열려있으면 누구나 접근 가능
 ```
 
-**② 불필요한 포트/서비스 오픈**
+**2. 불필요한 포트/서비스 오픈**
 
 ```bash
 # 개발 중에 열어둔 디버그 포트가 프로덕션에도 열림
@@ -246,7 +246,7 @@ database:
 27017 # MongoDB
 ```
 
-**③ 상세한 에러 메시지 노출**
+**3. 상세한 에러 메시지 노출**
 
 ```javascript
 // 취약한 코드: 스택 트레이스 그대로 노출
@@ -265,7 +265,7 @@ app.use((err, req, res, next) => {
 })
 ```
 
-**④ HTTP 보안 헤더 누락**
+**4. HTTP 보안 헤더 누락**
 
 ```nginx
 # 취약한 설정: 보안 헤더 없음
@@ -290,12 +290,12 @@ add_header Permissions-Policy "geolocation=(), microphone=()";
 
 ---
 
-## A03:2025 — Software Supply Chain Failures 🆕
+## A03:2025 Software Supply Chain Failures
 
 ### 개요
 
-2021년 "취약하거나 오래된 컴포넌트(A06)"에서 **범위가 크게 확대**된 신설 카테고리다.  
-단순히 "패치 안 된 라이브러리"를 넘어서, **소프트웨어를 만들고 배포하는 전체 파이프라인**이 공격 대상이 됐다.
+2021년 "취약하거나 오래된 컴포넌트(A06)"에서 **범위를 넓혀** 신설한 카테고리다.  
+"패치 안 된 라이브러리"뿐 아니라 **소프트웨어를 만들고 배포하는 전체 파이프라인**이 공격 대상이 됐다.
 
 커뮤니티 설문에서 1위 위험으로 50% 득표, **평균 발생률 5.19%** 로 가장 높다.
 
@@ -303,11 +303,11 @@ add_header Permissions-Policy "geolocation=(), microphone=()";
 
 ```mermaid
 flowchart TD
-    A["⚠️ 공격자"] -->|"악성 코드 주입"| B["오픈소스 패키지 / 빌드 서버"]
+    A["공격자"] -->|"악성 코드 주입"| B["오픈소스 패키지 / 빌드 서버"]
     B -->|"정상 배포 채널"| C["개발팀: npm install / pip install"]
     C -->|"테스트 통과"| D["CI/CD 파이프라인"]
     D -->|"자동 배포"| E["프로덕션 서버"]
-    E -->|"피해 발생"| F["💀 데이터 탈취 · 백도어 · 랜섬웨어"]
+    E -->|"피해 발생"| F["데이터 탈취, 백도어, 랜섬웨어"]
 
     style A fill:#ff4444,color:#fff
     style F fill:#ff4444,color:#fff
@@ -321,7 +321,7 @@ Orion 소프트웨어의 빌드 시스템에 악성 코드가 주입됨.
 
 **Log4Shell (CVE-2021-44228):**  
 자바 로깅 라이브러리 Log4j의 취약점.  
-전 세계 수백만 개 서버가 단 한 줄의 로그 입력으로 원격 코드 실행에 노출.
+전 세계 수백만 개 서버가 한 줄의 로그 입력으로 원격 코드 실행에 노출.
 
 **npm Shai-Hulud 웜 (2025):**  
 자기 복제 악성 npm 패키지. 500개 이상 패키지 버전 감염, 개발자 토큰을 탈취해 추가 확산.
@@ -360,16 +360,16 @@ syft my-app:latest -o spdx-json > sbom.json
 
 ---
 
-## A04:2025 — Cryptographic Failures
+## A04:2025 Cryptographic Failures
 
 ### 개요
 
-2021년 A02에서 A04로 하락했지만 여전히 심각하다.  
-"암호화 실패"는 단순히 "암호화 안 함"뿐 아니라 **잘못된 암호화 사용**도 포함한다.
+2021년 A02에서 A04로 하락했지만 여전히 위험하다.  
+"암호화 실패"는 "암호화 안 함"뿐 아니라 **잘못된 암호화 사용**도 포함한다.
 
 ### 자주 발생하는 실수
 
-**① 비밀번호 평문 저장 또는 약한 해시**
+**1. 비밀번호 평문 저장 또는 약한 해시**
 
 ```python
 import hashlib
@@ -390,7 +390,7 @@ def verify_password(password, hashed):
     return bcrypt.checkpw(password.encode(), hashed)
 ```
 
-**② HTTP로 민감 데이터 전송**
+**2. HTTP로 민감 데이터 전송**
 
 ```
 # 취약: 로그인 폼이 HTTP로 전송
@@ -403,7 +403,7 @@ username=admin&password=secret123  # 평문으로 네트워크에 노출
 POST https://example.com/login
 ```
 
-**③ 취약한 TLS 설정**
+**3. 취약한 TLS 설정**
 
 ```nginx
 # 취약한 설정: 구버전 TLS 허용
@@ -415,7 +415,7 @@ ssl_ciphers 'TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:ECDHE-RSA-AES128-GCM-
 ssl_prefer_server_ciphers off;
 ```
 
-**④ 하드코딩된 암호화 키**
+**4. 하드코딩된 암호화 키**
 
 ```java
 // 취약한 코드: 키가 소스 코드에 하드코딩
@@ -441,12 +441,12 @@ private static final String SECRET_KEY = System.getenv("JWT_SECRET");
 
 ---
 
-## A05:2025 — Injection
+## A05:2025 Injection
 
 ### 개요
 
 2021년 A03에서 A05로 하락했다. ORM 사용이 보편화되면서 전통적인 SQL Injection이 줄었기 때문이다.  
-하지만 **SQL 외에도 다양한 Injection 공격**이 존재하며 여전히 위험하다.
+하지만 **SQL 외에도 여러 Injection 공격**이 있고 여전히 위험하다.
 
 ### SQL Injection
 
@@ -510,21 +510,21 @@ def greet():
 - 사용자 입력은 **화이트리스트 방식**으로 검증
 - ORM 사용 시에도 Raw Query 사용 금지
 - 애플리케이션 계정의 **DB 권한 최소화** (SELECT만 필요하면 SELECT만)
-- WAF(Web Application Firewall) 추가 레이어로 활용
+- WAF(Web Application Firewall)를 추가 방어 수단으로 사용
 
 ---
 
-## A06:2025 — Insecure Design
+## A06:2025 Insecure Design
 
 ### 개요
 
 2021년에 신설된 항목으로 A04에서 A06으로 하락했다.  
 이 항목은 **코드가 아닌 설계 단계**의 문제를 다룬다.  
-구현을 완벽하게 해도, 설계 자체가 잘못됐으면 보안이 깨진다.
+구현에 문제가 없어도 설계 자체가 잘못됐으면 보안이 깨진다.
 
 ### 대표 사례
 
-**비밀번호 재설정 — 취약한 플로우 설계**
+**비밀번호 재설정: 취약한 플로우 설계**
 
 ```mermaid
 flowchart LR
@@ -565,7 +565,7 @@ flowchart LR
 
 ---
 
-## A07:2025 — Authentication Failures
+## A07:2025 Authentication Failures
 
 ### 개요
 
@@ -574,7 +574,7 @@ flowchart LR
 
 ### 자주 발생하는 패턴
 
-**① Credential Stuffing 방어 없음**
+**1. Credential Stuffing 방어 없음**
 
 ```javascript
 // 취약한 코드: Rate Limit 없음
@@ -600,7 +600,7 @@ app.post('/login', loginLimiter, async (req, res) => {
 })
 ```
 
-**② 세션 ID 재사용 (Session Fixation)**
+**2. 세션 ID 재사용 (Session Fixation)**
 
 ```javascript
 // 취약한 코드: 로그인 후 세션 ID 갱신 없음
@@ -617,7 +617,7 @@ app.post('/login', (req, res) => {
 })
 ```
 
-**③ 비밀번호 정책 없음**
+**3. 비밀번호 정책 없음**
 
 ```javascript
 // 취약한 코드: 비밀번호 복잡도 검증 없음
@@ -643,16 +643,16 @@ app.post('/register', (req, res) => {
 
 ---
 
-## A08:2025 — Software or Data Integrity Failures
+## A08:2025 Software or Data Integrity Failures
 
 ### 개요
 
-소프트웨어나 데이터의 **무결성 검증 없이 사용**할 때 발생한다.  
+소프트웨어나 데이터의 **무결성을 검증하지 않고 사용**할 때 발생한다.  
 2021과 동일하게 유지됐다.
 
 ### 대표 사례
 
-**① CI/CD 파이프라인 취약점**
+**1. CI/CD 파이프라인 취약점**
 
 ```yaml
 # 취약한 GitHub Actions: 외부 액션 버전 고정 없음
@@ -664,7 +664,7 @@ steps:
   - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
 ```
 
-**② 무결성 검증 없는 파일 다운로드**
+**2. 무결성 검증 없는 파일 다운로드**
 
 ```bash
 # 취약한 방법: 검증 없이 실행
@@ -677,7 +677,7 @@ sha256sum -c install.sh.sha256  # 해시 일치 확인 후
 bash install.sh
 ```
 
-**③ 안전하지 않은 역직렬화**
+**3. 안전하지 않은 역직렬화**
 
 ```java
 // 취약한 코드: 신뢰할 수 없는 소스에서 역직렬화
@@ -702,17 +702,17 @@ ois.setObjectInputFilter(filter);
 
 ---
 
-## A09:2025 — Security Logging and Alerting Failures
+## A09:2025 Security Logging and Alerting Failures
 
 ### 개요
 
 로깅과 모니터링의 실패. 2021과 동일하게 유지됐다.  
-이 항목은 **공격 자체를 막는 게 아니라**, 공격을 **탐지하고 대응**하는 역량에 관한 것이다.
+이 항목은 **공격 자체를 막는 일이 아니라** 공격을 **탐지하고 대응**하는 역량을 다룬다.
 
 평균 침해 사고 탐지까지 **200일 이상** 걸린다는 통계가 있다.  
-로그가 없으면 뚫렸는지조차 모른다.
+로그가 없으면 침해당했는지조차 모른다.
 
-### 로그에 반드시 기록해야 할 것들
+### 로그에 기록해야 할 것
 
 ```javascript
 // 보안 이벤트 로깅 예시
@@ -733,16 +733,16 @@ const securityLog = {
 }
 ```
 
-### 로그에 절대 기록하면 안 되는 것들
+### 로그에 기록하면 안 되는 것
 
 ```javascript
-// ❌ 절대 로그에 남기면 안 되는 데이터
+// 절대 로그에 남기면 안 되는 데이터
 logger.info(`Login attempt: username=${username}, password=${password}`)  // 비밀번호
 logger.info(`Card payment: card=${cardNumber}, cvv=${cvv}`)               // 결제 정보
 logger.info(`Token: ${authToken}`)                                         // 인증 토큰
 logger.info(`SSN: ${socialSecurityNumber}`)                                // 개인정보
 
-// ✅ 안전한 로깅
+// 안전한 로깅
 logger.info(`Login attempt: userId=${userId}, ip=${ip}`)
 logger.info(`Payment processed: orderId=${orderId}, amount=${amount}`)
 ```
@@ -757,18 +757,18 @@ logger.info(`Payment processed: orderId=${orderId}, amount=${amount}`)
 
 ---
 
-## A10:2025 — Mishandling of Exceptional Conditions 🆕
+## A10:2025 Mishandling of Exceptional Conditions
 
 ### 개요
 
-2025년 신설 카테고리. 2021의 SSRF가 제거되고 새롭게 등장했다.  
+2025년 신설 카테고리. 2021년판 A10이던 SSRF가 빠진 자리에 들어왔다.  
 애플리케이션이 **예외 상황(오류, 엣지 케이스, 리소스 부족)** 을 제대로 처리하지 못할 때 발생하는 문제를 다룬다.
 
-24개의 CWE가 매핑되어 있다.
+CWE 24개가 매핑되어 있다.
 
 ### 대표 사례
 
-**① 예외 발생 시 리소스 미해제**
+**1. 예외 발생 시 리소스 미해제**
 
 ```java
 // 취약한 코드: 예외 발생 시 파일 락 미해제
@@ -786,7 +786,7 @@ public void processUpload(MultipartFile file) throws IOException {
 }
 ```
 
-**② 금융 트랜잭션 부분 롤백 실패**
+**2. 금융 트랜잭션 부분 롤백 실패**
 
 ```java
 // 취약한 코드: 이체 중 오류 시 부분만 처리
@@ -805,7 +805,7 @@ public void transfer(Long fromId, Long toId, BigDecimal amount) {
 }
 ```
 
-**③ 에러 메시지로 시스템 정보 노출**
+**3. 에러 메시지로 시스템 정보 노출**
 
 ```python
 # 취약한 코드
@@ -838,26 +838,26 @@ except Exception as e:
 
 | 등급 | 항목 | 이름 | 2021 대비 | 핵심 위험 |
 |------|------|------|---------|---------|
-| 🔴 Critical | A01 | Broken Access Control | 유지 | 다른 사용자 데이터 접근 |
-| 🔴 Critical | A02 | Security Misconfiguration | ⬆️ A05→A02 | 설정 오류로 시스템 노출 |
-| 🔴 Critical | A03 | Supply Chain Failures | 🆕 범위 확대 | 빌드/배포 파이프라인 침해 |
-| 🟠 High | A04 | Cryptographic Failures | ⬇️ A02→A04 | 데이터 평문 노출 |
-| 🟠 High | A05 | Injection | ⬇️ A03→A05 | 악의적 쿼리/명령 실행 |
-| 🟠 High | A06 | Insecure Design | ⬇️ A04→A06 | 아키텍처 수준 취약점 |
-| 🟡 Medium | A07 | Auth Failures | 유지 | 계정 탈취 |
-| 🟡 Medium | A08 | Integrity Failures | 유지 | 위조 코드/데이터 실행 |
-| 🟡 Medium | A09 | Logging Failures | 유지 | 침해 탐지 불가 |
-| 🟡 Medium | A10 | Exceptional Conditions | 🆕 SSRF 대체 | 예외 처리 실패 |
+| Critical | A01 | Broken Access Control | 유지 | 다른 사용자 데이터 접근 |
+| Critical | A02 | Security Misconfiguration | 상승 A05→A02 | 설정 오류로 시스템 노출 |
+| Critical | A03 | Supply Chain Failures | 신설, 범위 확대 | 빌드/배포 파이프라인 침해 |
+| High | A04 | Cryptographic Failures | 하락 A02→A04 | 데이터 평문 노출 |
+| High | A05 | Injection | 하락 A03→A05 | 악의적 쿼리/명령 실행 |
+| High | A06 | Insecure Design | 하락 A04→A06 | 아키텍처 수준 취약점 |
+| Medium | A07 | Auth Failures | 유지 | 계정 탈취 |
+| Medium | A08 | Integrity Failures | 유지 | 위조 코드/데이터 실행 |
+| Medium | A09 | Logging Failures | 유지 | 침해 탐지 불가 |
+| Medium | A10 | Exceptional Conditions | 신설, SSRF 대체 | 예외 처리 실패 |
 
 ---
 
 ## 실무 보안 체크리스트
 
-개발 완료 전 아래 항목을 점검해보자.
+개발 완료 전 아래 항목을 점검한다.
 
 ### 접근 제어
 - [ ] 모든 API 엔드포인트에 인증/인가 적용 확인
-- [ ] IDOR 가능성 — URL의 ID 파라미터 소유권 검증
+- [ ] IDOR 가능성: URL의 ID 파라미터 소유권 검증
 - [ ] 관리자 기능 일반 사용자 접근 불가 확인
 - [ ] JWT 알고리즘 명시적 고정, 만료 처리
 
@@ -891,17 +891,17 @@ except Exception as e:
 ## 마치며
 
 OWASP Top 10은 **최소한의 기준**이다.  
-이 10가지를 모두 잡아도 보안이 완벽하다는 의미는 아니다.  
-하지만 이것조차 놓치고 있다면, 공격자 입장에선 그냥 공개된 문을 여는 것과 같다.
+이 10가지를 모두 막아도 모든 보안 위험이 사라지지는 않는다.  
+하지만 이것조차 놓치면 공격자가 쉽게 침입할 수 있다.
 
-보안은 한 번 적용하고 끝나는 게 아니다.  
+보안은 한 번 적용하고 끝나지 않는다.  
 위협 환경은 계속 변하고, OWASP도 4년마다 바뀐다.  
-코드 리뷰 때 체크리스트 한 줄씩 추가하는 것부터 시작해보자.
+코드 리뷰 때 체크리스트 한 줄씩 추가하는 것부터 시작한다.
 
 ---
 
 ## 이어서 읽기
 
-- [OSI 7계층과 보안 위협](/osi-7-layers/) — 네트워크 계층별 공격 이해
-- [Spring Boot 인증 구현 가이드](/java-spring-authentication/) — JWT, OAuth2, Spring Security
-- [Docker 시작하기](/docker-getting-started/) — 컨테이너 환경과 보안 설정
+- [OSI 7계층과 보안 위협](/osi-7-layers/): 네트워크 계층별 공격 이해
+- [Spring Boot 인증 구현 가이드](/java-spring-authentication/): JWT, OAuth2, Spring Security
+- [Docker 시작하기](/docker-getting-started/): 컨테이너 환경과 보안 설정

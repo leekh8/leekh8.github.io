@@ -1,5 +1,5 @@
 ---
-title: "🗺️ Search Console sitemap '가져올 수 없음'이 두 달 동안 안 풀렸다"
+title: "Search Console sitemap '가져올 수 없음'이 두 달 동안 안 풀렸다"
 description: "sitemap에 lastmod를 넣고 canonical을 고친 지 두 달이 지났는데 새 글이 하나도 검색에 안 잡혔다. Search Console을 다시 보니 sitemap은 제출한 날부터 '가져올 수 없음'이었고 마지막으로 읽은 날짜는 2024년이었다. 화면에서 읽어야 할 칸과 다시 넣는 순서를 정리한다."
 date: 2026-11-24
 update: 2026-11-24
@@ -21,13 +21,13 @@ thumbnail: ""
 
 판정 날짜가 지나서 다시 열었다. 그사이 글이 네 편 늘었는데 **네 편 모두 Google이 존재를 모르는 URL**이었다.
 
-원인은 고친 내용이 아니라 고친 내용을 전하는 통로에 있었다. **Search Console은 sitemap을 제출한 날부터 한 번도 읽지 못하고 있었다.**
+원인은 고친 내용이 아니라, Google이 sitemap을 읽지 못한 데 있었다. **Search Console은 sitemap을 제출한 날부터 한 번도 읽지 못하고 있었다.**
 
 ---
 
 ## 1. 증상: 파일은 멀쩡한데 Google이 아는 URL이 18개
 
-먼저 사이트 쪽을 쟀다. Googlebot 이름표를 달고 sitemap을 받아 XML로 파싱하고, 안에 든 URL을 전부 불렀다.
+먼저 사이트 쪽을 쟀다. User-Agent를 Googlebot으로 두고 sitemap을 받아 XML로 파싱하고, 안에 든 URL을 전부 불렀다.
 
 ```python
 import xml.etree.ElementTree as ET
@@ -90,7 +90,7 @@ Sitemaps        감지된 참조 사이트맵이 없습니다.
 
 Google 도움말은 이 상태를 한 문장으로 정의한다. "Google hasn't seen this URL before."[^url-inspection] 크롤링해 보고 거른 것이 아니라 **본 적이 없다.**
 
-여기서 눈여겨볼 줄은 `감지된 참조 사이트맵이 없습니다`다. 네 편 모두 sitemap에 들어 있는데 Google은 그 sitemap을 통해 이 글을 알게 된 적이 없다.
+여기서 확인할 줄은 `감지된 참조 사이트맵이 없습니다`다. 네 편 모두 sitemap에 들어 있는데 Google은 그 sitemap으로 이 글을 알게 된 적이 없다.
 
 ---
 
@@ -116,7 +116,7 @@ Google 도움말의 두 문장을 같이 놓으면 상황이 정리된다.
 | "Couldn't fetch": "Google couldn't retrieve the sitemap file itself" | 9월 14일부터 지금까지 |
 | 가져오기에 실패하면 "Google will retry for a few days." | 며칠 재시도하고 멈춘 것으로 보인다 |
 
-9월 14일에 넣은 `lastmod`와 9월 17일에 고친 canonical은 **sitemap을 거쳐 Google에 전해질 예정이었다.** 그 통로가 처음부터 닫혀 있었다.
+9월 14일에 넣은 `lastmod`와 9월 17일에 고친 canonical은 **sitemap을 거쳐 Google에 전해질 예정이었다.** 그런데 Google은 처음부터 sitemap을 읽지 못했다.
 
 ```mermaid
 %%{init: {'theme':'neutral'}}%%
@@ -200,7 +200,7 @@ URL을 Google에 등록할 수 있음
 1. **sitemap 두 개를 다시 제출했다.** `sitemap-0.xml`, `sitemap-index.xml`. 제출 날짜가 2026-11-24로 바뀌었고 `sitemap-0.xml`은 제출 직후에도 "가져올 수 없음"으로 남아 있다. 결과는 며칠 뒤에 본다.
 2. **새 글 네 편에 URL 검사 "색인 생성 요청"을 보냈다.** 네 편 모두 "색인 생성 요청됨"이 떴다.
 
-색인 생성 요청에 대해 Google이 적어 둔 조건은 셋이다[^recrawl].
+색인 생성 요청에 Google이 적어 둔 조건은 셋이다[^recrawl].
 
 - 개별 URL 요청에는 할당량이 있다. 숫자는 공개하지 않는다.
 - 같은 URL을 여러 번 요청해도 더 빨리 크롤링되지 않는다.
@@ -218,7 +218,7 @@ Google이 다시 읽어 가기 시작했을 때 sitemap이 신뢰를 잃지 않�
 | 프로필의 메일 링크 | `href="/mailto:..."`. 앞의 `/` 때문에 사이트 안 주소가 되어 404 | `mailto:`처럼 스킴이 붙은 주소는 그대로 둔다 |
 | 소개, 연락처, 개인정보 링크 | `/about`처럼 끝에 `/`가 없어 GitHub Pages가 `/about/`로 301 | 끝에 `/`를 붙인다 |
 
-첫 줄이 가장 중요하다. Google은 `lastmod`가 "일관되고 확인 가능하게" 정확할 때만 그 값을 쓴다[^build-sitemap]. 글이 안 바뀐 시리즈 페이지의 날짜를 매번 올리면 사이트 전체의 `lastmod`를 믿지 않게 될 수 있다. 바꾼 뒤에는 2023년 글만 든 시리즈가 2023년 날짜를 받는다. 홈, 태그, 검색 페이지는 모든 글을 보여 주므로 최신 글 날짜가 그대로 맞다.
+세 가지 중 첫 줄이 가장 중요하다. Google은 `lastmod`가 "일관되고 확인 가능하게" 정확할 때만 그 값을 쓴다[^build-sitemap]. 글이 안 바뀐 시리즈 페이지의 날짜를 매번 올리면 사이트 전체의 `lastmod`를 믿지 않게 될 수 있다. 바꾼 뒤에는 2023년 글만 든 시리즈가 2023년 날짜를 받는다. 홈, 태그, 검색 페이지는 모든 글을 보여 주므로 최신 글 날짜가 그대로 맞다.
 
 나머지 두 줄은 프로필 영역이 글 페이지마다 들어가 있어서 페이지 수만큼 곱해져 있었다. 배포된 HTML 80쪽을 받아 사이트 안 링크를 전부 따라가 보니 이렇게 나왔다.
 
@@ -247,7 +247,7 @@ Google이 다시 읽어 가기 시작했을 때 sitemap이 신뢰를 잃지 않�
 | 새 글 네 편 URL 검사 | 알려지지 않음 | "크롤링됨" 이상인가 |
 | 크롤링 목적 중 발견 | 2% | 올랐나 |
 
-첫 줄이 안 바뀌면 나머지는 볼 필요가 없다. 그때는 sitemap 파일 이름을 바꿔 새 sitemap으로 제출하는 것을 시도한다. 이 결과는 이 글의 `update`로 덧붙인다.
+첫 줄이 안 바뀌면 나머지는 볼 필요가 없다. 그때는 sitemap 파일 이름을 바꿔 새 sitemap으로 제출해 본다. 이 결과는 이 글의 `update`로 덧붙인다.
 
 ---
 
@@ -262,7 +262,7 @@ sitemap을 제출한 뒤:
 
 sitemap을 고친 뒤:
 
-- [ ] 고친 내용이 전달될 통로(sitemap 읽기)가 열려 있는지 먼저 확인한다
+- [ ] 고친 내용을 전하려면 Google이 sitemap을 읽고 있는지 먼저 확인한다
 - [ ] 판정 날짜와 함께 **무엇이 얼마가 되면 성공인지** 숫자로 적는다
 - [ ] 목록 페이지 `lastmod`는 소속 글의 최신 날짜로 둔다. 빌드 날짜로 두지 않는다
 
@@ -270,7 +270,7 @@ sitemap을 고친 뒤:
 
 - [ ] URL 검사에서 "알려지지 않은 URL"인지 "크롤링됨 - 색인 안 됨"인지부터 가른다
 - [ ] 알려지지 않은 URL이면 글 내용이 아니라 발견 경로(sitemap, 내부 링크)를 본다
-- [ ] Googlebot 이름표로 sitemap과 그 안의 URL을 직접 불러 200인지 확인한다
+- [ ] User-Agent를 Googlebot으로 두고 sitemap과 그 안의 URL을 직접 불러 200인지 확인한다
 
 ---
 

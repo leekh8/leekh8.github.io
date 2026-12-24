@@ -14,10 +14,10 @@ series: "React 버그 해부"
 ---
 
 > **React 버그 해부 시리즈**
-> - [1편] **React 타이머 앱에서 stale closure에 세 번 당한 이야기** ← 현재 글
+> - [1편] **React 타이머 앱에서 stale closure에 세 번 당한 이야기** (현재 글)
 > - [2편] [useCallback 없는 함수가 useEffect를 매 렌더마다 실행시킨 이야기](/react-useCallback-deps/)
 > - [3편] [백그라운드 탭에서 setInterval 타이머가 느려지는 이유와 벽시계 해법](/react-background-timer-drift/)
-> - [4편] [드래그 앤 드롭이 조용히 죽었다 — react-beautiful-dnd와 React 18 StrictMode](/react-beautiful-dnd-strictmode/)
+> - [4편] [드래그 앤 드롭이 오류 없이 멈췄다: react-beautiful-dnd와 React 18 StrictMode](/react-beautiful-dnd-strictmode/)
 
 ---
 
@@ -154,7 +154,7 @@ useEffect(() => {
 }, [isActive, isPaused, isBreak, soundMode]); // stopNoise 누락!
 ```
 
-ESLint의 `exhaustive-deps` 규칙이 경고를 내는 바로 그 상황이다. `stopNoise`가 deps에 없으니 "괜찮아 보이지만" 실제로는 문제가 있다.
+ESLint의 `exhaustive-deps` 규칙이 경고를 내는 상황이다. `stopNoise`가 deps에 없으니 "괜찮아 보이지만" 실제로는 문제가 있다.
 
 `stopNoise`는 일반 함수라서 **매 렌더마다 새로운 함수 참조**가 만들어진다. 만약 deps에 포함했다면 `stopNoise`가 바뀔 때마다 (= 매 렌더마다) effect가 재실행됐을 것이다. 그래서 의도적으로 뺐을 가능성이 높다. 하지만 그 결과로 클린업 함수 안의 `stopNoise`가 오래된 참조를 물고 있어서 오작동했다.
 
@@ -181,7 +181,7 @@ useEffect(() => {
 
 `stopNoise`가 `useCallback`으로 안정화되면 참조가 바뀌지 않으므로, deps에 포함해도 effect가 매 렌더마다 재실행되지 않는다.
 
-**핵심**: 함수가 state나 props를 참조하지 않고 ref만 쓴다면 `useCallback(() => {...}, [])`으로 선언해서 참조를 안정화할 수 있다.
+**정리**: 함수가 state나 props를 참조하지 않고 ref만 쓴다면 `useCallback(() => {...}, [])`으로 선언해서 참조를 안정화할 수 있다.
 
 ---
 
@@ -209,11 +209,11 @@ setTime((prev) => (prev > 0 ? prev - 1 : 0));
 setIsPaused((p) => !p);
 ```
 
-**언제**: 이전 값만 있으면 되는 단순한 업데이트. 다른 state를 함께 읽을 필요가 없을 때. `setInterval` 카운트다운에 딱 맞는다.
+**언제**: 이전 값만 있으면 되는 단순한 업데이트. 다른 state를 함께 읽을 필요가 없을 때. `setInterval` 카운트다운에 알맞다.
 
 ### `useCallback(() => {...}, [])`
 
-**언제**: 함수 내부에서 state/props가 아닌 ref만 참조할 때. `deps = []`로 함수 참조를 완전히 고정할 수 있다.
+**언제**: 함수 내부에서 state/props가 아닌 ref만 참조할 때. `deps = []`로 함수 참조를 고정할 수 있다.
 
 ---
 
@@ -224,7 +224,7 @@ stale closure 버그는 보통 이런 식으로 나타난다.
 - 기능이 가끔은 되고 가끔은 안 된다.
 - 첫 번째 동작은 정상인데 두 번째부터 이상하다.
 - 설정을 바꿨는데 이전 설정으로 동작한다.
-- `console.log`를 찍으면 값이 이상하게 옛날 것이다.
+- `console.log`를 찍으면 옛날 값이 나온다.
 
 이 증상이 보이면 클로저가 어떤 시점의 값을 캡처하고 있는지부터 의심해보는 게 빠르다.
 
@@ -232,6 +232,6 @@ stale closure 버그는 보통 이런 식으로 나타난다.
 
 ## 마무리
 
-타이머 앱이라서 오히려 stale closure를 다양하게 경험할 수 있었다. interval로 카운트다운을 구현하면서, 이벤트 핸들러에서 state를 읽으면서, cleanup 함수에서 이전 참조를 쓰면서. 간단해 보이는 앱이 React 동작 방식을 꽤 잘 보여준다.
+타이머 앱 하나에서 stale closure를 세 가지 상황에서 겪었다. interval로 카운트다운을 구현하면서, 이벤트 핸들러에서 state를 읽으면서, cleanup 함수에서 이전 참조를 쓰면서. 간단해 보이는 앱에서도 React 동작 방식이 드러난다.
 
 [TimeTrack 코드 전체](https://github.com/leekh8/TimeTrack)는 GitHub에 있다. `client/src/components/Timer.js`와 `client/src/context/AppContext.js`에서 위에서 설명한 패턴들을 그대로 볼 수 있다.

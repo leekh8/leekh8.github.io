@@ -1,5 +1,5 @@
 ---
-title: "Google Colab Transformers 오류 해결: 설치 실패, 경로 문제, 패딩 오류 완전 정리"
+title: "Google Colab Transformers 오류 해결: 설치 실패, 경로 문제, 패딩 오류"
 description: "Google Colab에서 Hugging Face Transformers 모델 학습 중 발생하는 라이브러리 설치 실패, 파일 경로 오류, 데이터 패딩 문제를 원인별로 분석하고 해결 방법을 단계별로 정리합니다."
 date: 2024-11-08
 update: 2024-11-08
@@ -14,11 +14,11 @@ tags:
 series: "Code N Solve"
 ---
 
-## Code N Solve 📘: Google Colab에서 Transformers 모델 학습 시 발생하는 오류 해결 가이드
+## Code N Solve: Google Colab에서 Transformers 모델 학습 시 발생하는 오류 해결 가이드
 
-Transformer 기반 NLP 모델을 Google Colab에서 학습하는 도중 초보자가 겪을 수 있는 다양한 오류에 대해 정리해보았다.
+Transformer 기반 NLP 모델을 Google Colab에서 학습하는 도중 초보자가 겪을 수 있는 오류를 정리했다.
 
-특히 라이브러리 설치 문제, 파일 경로 설정, 데이터 전처리 문제 등 다양한 오류를 이해하고 해결하는 방법을 알아보자.
+라이브러리 설치 문제, 파일 경로 설정, 데이터 전처리 문제 등 오류별 원인과 해결 방법을 다룬다.
 
 ---
 
@@ -29,7 +29,7 @@ Transformer 기반 NLP 모델을 Google Colab에서 학습하는 도중 초보�
 Google Colab(Colaboratory)은 구글이 제공하는 **클라우드 기반 Jupyter 노트북 환경**이다.
 로컬에 아무것도 설치하지 않아도 브라우저에서 Python 코드를 실행하고 머신러닝 모델을 학습할 수 있다.
 
-특히 GPU를 무료로 제공하여 대규모 데이터셋을 처리하고 딥러닝 모델을 학습하는 데 큰 장점을 가지고 있다.
+GPU를 무료로 제공해 대규모 데이터셋을 처리하고 딥러닝 모델을 학습하는 데 쓰기 좋다.
 
 ### 무료 플랜 vs Pro 플랜
 
@@ -60,13 +60,13 @@ Colab 메뉴: **런타임 → 런타임 유형 변경 → 하드웨어 가속기
 - **세션 타임아웃**: 브라우저를 닫거나 탭을 비활성화하면 약 90분 후 세션이 끊긴다
 - **런타임 재시작**: 세션이 끊기면 설치한 패키지, 변수, 학습 상태가 모두 초기화된다
 - **파일 휘발성**: Colab의 `/content` 디렉터리에 저장한 파일은 세션 종료 시 삭제된다
-- **Google Drive 연동**: 영구 저장이 필요한 파일은 반드시 Google Drive에 저장해야 한다
+- **Google Drive 연동**: 영구 저장이 필요한 파일은 Google Drive에 저장해야 한다
 
 ---
 
 ## Hugging Face Transformers 파이프라인 전체 흐름
 
-Hugging Face Transformers[^1]는 BERT, GPT, RoBERTa, T5 등 수천 개의 사전학습(pretrained) 모델을 쉽게 사용할 수 있도록 해주는 라이브러리다.
+Hugging Face Transformers[^1]는 BERT, GPT, RoBERTa, T5 등 수천 개의 사전학습(pretrained) 모델을 불러와 쓸 수 있게 해 주는 라이브러리다.
 
 모델 파인튜닝(fine-tuning)의 전체 흐름은 다음과 같다.
 
@@ -86,7 +86,7 @@ flowchart TD
 
 ---
 
-## 문제 1: 라이브러리 설치 오류 — `sklearn`과 `datasets`
+## 문제 1: 라이브러리 설치 오류 (`sklearn`과 `datasets`)
 
 Google Colab에서 Transformers 모델 학습을 시작하려면 `Hugging Face transformers`, `torch`, `datasets` 등의 라이브러리가 필요하다.
 하지만 `sklearn`을 설치할 때 다음과 같은 오류가 발생할 수 있다.
@@ -106,9 +106,9 @@ hint: See above for details.
 
 `sklearn`은 실제 패키지 이름이 아니다.
 Python 패키지 인덱스(PyPI)에서 실제 패키지 이름은 `scikit-learn`이다.
-`sklearn`이라는 이름의 별도 패키지가 존재하는데, 이것은 구버전 래퍼 패키지로 현재는 제대로 설치되지 않는 경우가 많다.
+`sklearn`이라는 이름의 별도 패키지가 존재하는데, 구버전 래퍼 패키지라 지금은 설치에 실패하는 경우가 많다.
 
-즉, `pip install sklearn`을 실행하면 `scikit-learn`이 아닌 다른 (불안정한) 패키지를 설치하려고 시도해서 오류가 발생한다.
+`pip install sklearn`을 실행하면 `scikit-learn`이 아닌 다른 (불안정한) 패키지를 설치하려다 오류가 발생한다.
 
 ### 해결 방법
 
@@ -151,7 +151,7 @@ FileNotFoundError: [Errno 2] No such file or directory: '/content/drive/MyDrive/
 ### 원인 분석
 
 Colab 세션의 `/content` 디렉터리는 Colab VM의 로컬 저장소다.
-Google Drive는 별도의 저장 공간이며, 명시적으로 마운트해야만 `/content/drive` 경로로 접근 가능하다.
+Google Drive는 별도의 저장 공간이며, 직접 마운트해야 `/content/drive` 경로로 접근할 수 있다.
 또한 세션이 재시작되면 마운트가 해제되므로 매번 다시 마운트해야 한다.
 
 ### 해결 방법
@@ -235,7 +235,7 @@ trainer = Trainer(
 )
 ```
 
-**Dynamic Padding의 장점**: 배치 내에서 가장 긴 시퀀스에 맞춰 패딩하므로, 불필요한 패딩을 최소화해 학습 속도를 높인다.
+**Dynamic Padding의 장점**: 배치 내에서 가장 긴 시퀀스에 맞춰 패딩하므로, 불필요한 패딩을 줄여 학습 속도를 높인다.
 
 ```python
 # 전체 토크나이징 예제
@@ -353,7 +353,7 @@ training_args = TrainingArguments(
 ```
 
 `gradient_checkpointing=True`는 Forward pass 중간 결과(activation)를 저장하지 않고, backward pass 시 필요할 때 재계산한다.
-속도는 약 20~30% 느려지지만 메모리는 크게 절약된다.
+속도는 약 20~30% 느려지지만 메모리 사용량은 줄어든다.
 
 #### 3. 혼합 정밀도(Mixed Precision) 학습
 
@@ -436,7 +436,7 @@ print(f"이어 학습할 체크포인트: {checkpoint_path}")
 trainer.train(resume_from_checkpoint=checkpoint_path)
 ```
 
-#### Colab 세션 유지 꿀팁
+#### Colab 세션 유지 방법
 
 브라우저 개발자 콘솔(F12)에서 다음 코드를 실행하면 자동 재연결을 시도한다 (비공식적인 방법):
 
@@ -449,7 +449,7 @@ function ClickConnect(){
 setInterval(ClickConnect, 60000)  // 1분마다 실행
 ```
 
-단, 이 방법은 Colab 정책에 따라 동작하지 않을 수 있다. 가장 확실한 방법은 체크포인트를 자주 저장하는 것이다.
+단, 이 방법은 Colab 정책에 따라 동작하지 않을 수 있다. 체크포인트를 자주 저장하는 쪽이 확실하다.
 
 ---
 
@@ -515,7 +515,7 @@ only the following keys: logits. For reference, the inputs it received are: inpu
 
 ### 원인 분석
 
-HuggingFace `Trainer`는 학습 데이터셋에 특정 컬럼 이름이 있을 것을 기대한다.
+HuggingFace `Trainer`는 학습 데이터셋에 정해진 컬럼 이름이 있다고 가정한다.
 - 레이블 컬럼 이름이 `label` 또는 `labels`여야 한다.
 - 입력 컬럼은 `input_ids`, `attention_mask` 등 토크나이저 출력 키와 일치해야 한다.
 
@@ -583,7 +583,7 @@ print(tokenized_dataset["train"].column_names)
 
 ---
 
-## Colab에서 효율적으로 학습하는 팁 정리
+## Colab에서 학습할 때 쓰는 팁 정리
 
 ### 1. 런타임 유지
 
@@ -853,7 +853,7 @@ for text in test_texts:
 
 ## Hugging Face Hub에 업로드하기
 
-학습한 모델을 Hugging Face Hub에 공유하면 다른 사람들도 쉽게 사용할 수 있다.
+학습한 모델을 Hugging Face Hub에 공유하면 다른 사람도 불러와 쓸 수 있다.
 
 ```python
 # ===== Hub에 업로드 =====
@@ -870,7 +870,7 @@ print("HuggingFace Hub 업로드 완료!")
 print("모델 주소: https://huggingface.co/your-username/klue-bert-sentiment")
 ```
 
-업로드 후 다른 사람이 한 줄로 사용 가능:
+업로드 후 다른 사람은 모델 이름으로 바로 불러온다:
 
 ```python
 from transformers import pipeline
@@ -886,9 +886,9 @@ result = classifier("정말 재미있는 영화였어요!")
 
 ## 결론
 
-Google Colab에서 Transformers 모델을 학습하면서 발생하는 주요 오류들과 해결 방법을 정리했다.
+Google Colab에서 Transformers 모델을 학습하면서 발생하는 오류 8가지와 해결 방법을 정리했다.
 
-### 핵심 체크리스트
+### 체크리스트
 
 1. **라이브러리 설치**: `sklearn` 대신 `scikit-learn` 사용
 2. **파일 경로**: Google Drive 마운트 후 `/content/drive/MyDrive/` 경로 사용
@@ -899,7 +899,7 @@ Google Colab에서 Transformers 모델을 학습하면서 발생하는 주요 �
 7. **토크나이저 불일치**: 모델과 토크나이저를 항상 같은 `model_name`으로 로드
 8. **데이터셋 형식**: 컬럼명을 `text`, `label`로 통일하고 불필요한 컬럼 제거
 
-각 단계에서 발생할 수 있는 문제들을 이해하고 이를 해결해 나가면, Colab 환경에서 효율적으로 모델을 학습시킬 수 있다.
+단계별로 생기는 문제의 원인을 알아 두면 Colab 환경에서 학습이 중간에 멈추는 일을 줄일 수 있다.
 
 [^1]: https://wikidocs.net/book/8056
 [^2]: https://huggingface.co/learn/nlp-course/ko/chapter8/2

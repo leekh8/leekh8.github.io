@@ -9,20 +9,20 @@ tags:
   - Container
   - 입문
 thumbnail: ""
-description: "\"내 PC에선 되는데요?\" 이 말이 사라지는 Docker의 핵심 개념부터 Dockerfile 최적화, 네트워크, 볼륨, 멀티 스테이지 빌드까지 실전 중심으로 정리합니다."
+description: "\"내 PC에선 되는데요?\" 이 말이 사라지는 Docker의 기본 개념부터 Dockerfile 최적화, 네트워크, 볼륨, 멀티 스테이지 빌드까지 실습 위주로 정리합니다."
 ---
 
 ## 왜 Docker인가?
 
-개발하다 보면 한 번쯤 겪는 상황이 있습니다.
+개발하다 보면 한 번쯤 겪는 상황입니다.
 
 > "로컬에서는 잘 되는데 서버에 올리면 안 됩니다."
 > "팀원 PC에서는 실행이 안 된다고 하는데요?"
 > "Python 버전이 달라서 패키지 충돌이 났어요."
 
-이 문제의 근본 원인은 **환경 불일치**입니다. 개발자 A는 Python 3.10, 개발자 B는 3.8, 서버는 3.9를 쓰는 식이죠. OS가 다르면 더 심해집니다.
+이 문제의 원인은 **환경 불일치**입니다. 개발자 A는 Python 3.10, 개발자 B는 3.8, 서버는 3.9를 쓰는 식이죠. OS가 다르면 더 심해집니다.
 
-Docker는 이 문제를 **컨테이너(Container)** 라는 개념으로 해결합니다. 앱 실행에 필요한 모든 것(코드, 런타임, 라이브러리, 환경변수)을 하나의 패키지로 묶어서, **어디서 실행해도 동일한 환경**을 보장합니다.
+Docker는 이 문제를 **컨테이너(Container)** 로 해결합니다. 앱 실행에 필요한 것(코드, 런타임, 라이브러리, 환경변수)을 패키지 하나로 묶어서, **어디서 실행해도 같은 환경**을 보장합니다.
 
 ---
 
@@ -60,7 +60,7 @@ Docker는 클라이언트-서버 구조입니다.
 
 ---
 
-## 핵심 개념 3가지
+## 기본 개념 3가지
 
 ### 1. 이미지 (Image)
 
@@ -127,9 +127,9 @@ docker run hello-world
 
 ---
 
-## Dockerfile 명령어 완전 정리
+## Dockerfile 명령어 정리
 
-### FROM — 베이스 이미지
+### FROM: 베이스 이미지
 
 ```dockerfile
 FROM python:3.11-slim
@@ -138,17 +138,17 @@ FROM scratch          # 완전히 빈 이미지 (Go 바이너리 등에 사용)
 ```
 
 `-slim`: 최소한의 패키지만 포함한 경량 버전. 용량이 작아 권장됩니다.
-`-alpine`: Alpine Linux 기반, 더 작지만 glibc 대신 musl libc 사용으로 호환성 이슈 있을 수 있음.
+`-alpine`: Alpine Linux 기반, 더 작지만 glibc 대신 musl libc 사용으로 호환성 문제가 있을 수 있음.
 
-### RUN — 명령 실행 (레이어 생성)
+### RUN: 명령 실행 (레이어 생성)
 
 ```dockerfile
-# 나쁜 예 — RUN 3개 = 레이어 3개
+# 나쁜 예: RUN 3개 = 레이어 3개
 RUN apt-get update
 RUN apt-get install -y curl
 RUN apt-get clean
 
-# 좋은 예 — && 로 연결하면 레이어 1개
+# 좋은 예: && 로 연결하면 레이어 1개
 RUN apt-get update && \
     apt-get install -y curl && \
     apt-get clean && \
@@ -168,11 +168,11 @@ ADD https://example.com/file /app/  # URL에서 직접 다운로드 (보안상 �
 ### ENV vs ARG
 
 ```dockerfile
-# ARG — 빌드 시에만 사용되는 변수
+# ARG: 빌드 시에만 사용되는 변수
 ARG VERSION=1.0
 RUN echo "Building version $VERSION"
 
-# ENV — 빌드 + 런타임 모두 사용 가능한 환경변수
+# ENV: 빌드 + 런타임 모두 사용 가능한 환경변수
 ENV APP_ENV=production
 ENV PORT=8000
 ```
@@ -182,11 +182,11 @@ ENV PORT=8000
 ### CMD vs ENTRYPOINT
 
 ```dockerfile
-# CMD — 기본 명령. docker run 시 오버라이드 가능
+# CMD: 기본 명령. docker run 시 오버라이드 가능
 CMD ["python", "app.py"]
 CMD ["python", "-m", "pytest"]  # 테스트용으로 오버라이드 가능
 
-# ENTRYPOINT — 반드시 실행할 명령. 오버라이드하려면 --entrypoint 필요
+# ENTRYPOINT: 반드시 실행할 명령. 오버라이드하려면 --entrypoint 필요
 ENTRYPOINT ["python", "app.py"]
 
 # 함께 쓰면: ENTRYPOINT가 명령, CMD가 기본 인자
@@ -202,7 +202,7 @@ CMD ["app.py"]
 EXPOSE 8000     # 컨테이너가 이 포트를 사용한다는 문서화 (실제 포트 오픈은 -p 옵션)
 ```
 
-### USER — 보안을 위한 비루트 실행
+### USER: 보안을 위한 비루트 실행
 
 ```dockerfile
 RUN addgroup --system appgroup && adduser --system --ingroup appgroup appuser
@@ -291,7 +291,7 @@ docker inspect my-nginx
 
 Docker는 레이어를 캐시합니다. **변경된 레이어부터 아래는 캐시를 무효화**합니다.
 
-### 나쁜 예 — 소스코드 변경 시마다 pip install 재실행
+### 나쁜 예: 소스코드 변경 시마다 pip install 재실행
 
 ```dockerfile
 FROM python:3.11-slim
@@ -301,7 +301,7 @@ RUN pip install -r requirements.txt   # 매번 재실행됨
 CMD ["python", "app.py"]
 ```
 
-### 좋은 예 — 의존성 먼저 설치, 소스코드는 나중에
+### 좋은 예: 의존성 먼저 설치, 소스코드는 나중에
 
 ```dockerfile
 FROM python:3.11-slim
@@ -312,7 +312,7 @@ COPY . .                              # 소스코드는 나중에 (자주 바뀜
 CMD ["python", "app.py"]
 ```
 
-`requirements.txt`가 바뀌지 않으면 `pip install` 레이어는 캐시를 재사용합니다. 빌드 시간이 크게 줄어듭니다.
+`requirements.txt`가 바뀌지 않으면 `pip install` 레이어는 캐시를 재사용합니다. 그만큼 빌드 시간이 줄어듭니다.
 
 ---
 
@@ -393,7 +393,7 @@ docker run -d --name db --network my-network postgres
 
 ## 멀티 스테이지 빌드
 
-빌드 도구와 런타임을 분리해서 **최종 이미지 크기를 크게 줄일 수 있습니다.**
+빌드 도구와 런타임을 분리해서 **최종 이미지 크기를 줄일 수 있습니다.**
 
 ### 예시: Go 애플리케이션
 
@@ -434,7 +434,7 @@ COPY --from=builder /app/dist /usr/share/nginx/html
 
 ## 실전 예시: Python Flask 앱 컨테이너화
 
-처음부터 끝까지 실습해 봅시다.
+처음부터 끝까지 실습합니다.
 
 ### 프로젝트 구조
 
@@ -601,7 +601,7 @@ docker push myusername/my-flask-app:1.0.0
 docker push myusername/my-flask-app:latest
 ```
 
-다른 서버나 팀원이 `docker pull myusername/my-flask-app`으로 동일한 환경을 가져올 수 있습니다.
+다른 서버나 팀원이 `docker pull myusername/my-flask-app`으로 같은 환경을 가져올 수 있습니다.
 
 ---
 
@@ -616,7 +616,7 @@ docker push myusername/my-flask-app:latest
 | 오버헤드 | 낮음 | 높음 |
 | 용도 | 앱 배포/개발 환경 | 완전한 OS 분리 필요 시 |
 
-컨테이너는 VM보다 가볍지만, OS 커널을 공유하기 때문에 격리 수준은 VM이 더 강합니다. 완전한 보안 격리가 필요하면 VM, 빠른 배포와 스케일링이 필요하면 컨테이너가 적합합니다.
+컨테이너는 VM보다 가볍지만, OS 커널을 공유하기 때문에 격리 수준은 VM이 더 높습니다. 강한 보안 격리가 필요하면 VM, 빠른 배포와 스케일링이 필요하면 컨테이너가 적합합니다.
 
 ---
 
@@ -645,7 +645,7 @@ FROM python:3.11-slim  # 버전 고정
 
 **4. 비밀 정보를 Dockerfile에 하드코딩**
 ```dockerfile
-# 절대 금지 — 이미지 히스토리에 남음
+# 절대 금지: 이미지 히스토리에 남음
 ENV DB_PASSWORD=mysecretpassword
 
 # 대신 런타임에 환경변수로 전달
@@ -665,7 +665,7 @@ docker run -e DB_PASSWORD=$DB_PASSWORD my-app
 - 레이어 캐싱을 활용한 빌드 최적화
 - 볼륨과 네트워크
 - 멀티 스테이지 빌드로 이미지 경량화
-- Flask 앱 실전 컨테이너화 (비루트 실행, gunicorn 포함)
+- Flask 앱 컨테이너화 실습 (비루트 실행, gunicorn 포함)
 - 디버깅 팁과 자주 하는 실수
 
 다음 글에서는 **Docker Compose**를 다룹니다. `docker-compose.yml` 파일 하나로 앱 + DB + Redis 등 여러 컨테이너를 한 번에 관리하는 방법입니다.
@@ -678,7 +678,7 @@ docker run -e DB_PASSWORD=$DB_PASSWORD my-app
 
 ## 이어서 읽기
 
-- [🚀 Spring Boot Render 배포 오류 완전 가이드](/spring-boot-render-error/) — Docker로 Java 백엔드를 배포할 때 만나는 오류 해결
-- [🚀 Playwright browserType.launch 오류 해결](/playwright-browsertype-launch-error/) — Docker 환경에서 Playwright 실행하는 방법
-- [🌐 OSI 7계층, 외우지 말고 이해하자](/osi-7-layers/) — 컨테이너 네트워크를 이해하기 위한 기초
-- [🔐 OWASP Top 10:2025 완전 가이드](/owasp-top10-2025/) — 공급망 보안(A03), 설정 보안(A02) 등 컨테이너 환경의 보안 위협
+- [Spring Boot Render 배포 오류 해결: gradlew, JAVA_HOME, Docker 설정](/spring-boot-render-error/): Docker로 Java 백엔드를 배포할 때 만나는 오류 해결
+- [Playwright browserType.launch 오류 해결](/playwright-browsertype-launch-error/): Docker 환경에서 Playwright 실행하는 방법
+- [OSI 7계층, 외우지 말고 이해하자](/osi-7-layers/): 컨테이너 네트워크를 이해하기 위한 기초
+- [OWASP Top 10:2025 가이드: 웹 보안 취약점과 방어 전략](/owasp-top10-2025/): 공급망 보안(A03), 설정 보안(A02) 등 컨테이너 환경의 보안 위협

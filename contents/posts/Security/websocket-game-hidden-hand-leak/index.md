@@ -1,5 +1,5 @@
 ---
-title: "🛡️ 상대가 가진 카드 목록이 WebSocket으로 전송되고 있었다: 상태는 가렸는데 같이 보낸 이벤트가 샜다"
+title: "상대가 가진 카드 목록이 WebSocket으로 전송되고 있었다: 상태는 가렸는데 같이 보낸 이벤트가 샜다"
 description: "직접 만든 온라인 카드 게임에서 한 참가자가 뽑은 카드 목록이 같은 방의 다른 참가자에게도 전송되고 있었습니다. 상태 스냅숏과 함께 보낸 이벤트에 카드 목록이 남아 있던 원인, 수정 전 20판을 돌린 통합 테스트가 허용 조건에 맞지 않는 카드 배열의 필드 경로를 2,946건 기록한 방법, 수신자별 이벤트 필터와 관전자 권한 제한을 다룹니다."
 date: 2026-12-08
 update: 2026-12-08
@@ -19,12 +19,12 @@ thumbnail: ""
 
 > **웹 보안 기초 시리즈**
 > - [입문] [웹사이트 기술 스택 탐지와 핑거프린팅 보안](/how-wappalyzer-works/)
-> - [1편] [OWASP Top 10:2025 완전 가이드](/owasp-top10-2025/)
+> - [1편] [OWASP Top 10:2025 가이드](/owasp-top10-2025/)
 > - [2편] [OWASP API Security Top 10:2023](/owasp-api-security-2023/)
 > - [3편] [OWASP LLM Top 10:2025](/owasp-llm-top10-2025/)
-> - [4편] [JWT, OAuth, 세션 보안 완전 가이드](/jwt-oauth-session-security/)
+> - [4편] [JWT, OAuth, 세션 보안 가이드](/jwt-oauth-session-security/)
 > - [5편] [HTTP 보안 헤더 점검](/http-security-headers/)
-> - [6편] **상대가 가진 카드 목록이 WebSocket으로 전송되고 있었다** ← 현재 글
+> - [6편] **상대가 가진 카드 목록이 WebSocket으로 전송되고 있었다** (현재 글)
 
 ---
 
@@ -99,7 +99,7 @@ flowchart LR
 | 상태 복원 테스트 | 복원 후 플레이어 수 | 수신자마다 다른 참가자의 카드 목록까지 받았는지 |
 | WebSocket 핸들러 테스트 | 메시지 제한, 재접속, 이름, 퇴장 | 보낸 메시지에 상대 카드가 들어 있는가 |
 
-노출은 `handler.js`가 스냅숏과 원본 이벤트를 한 메시지에 담는 과정에서 생겼다. `snapshot()`의 반환값만 검사하면 핸들러가 같은 메시지에 붙이는 `lastAction.events`는 검증하지 못한다. 그래서 통합 테스트는 소켓으로 실제로 받은 메시지를 검사한다.
+볼 권한이 없는 참가자에게 카드 목록이 전송된 문제는 `handler.js`가 스냅숏과 원본 이벤트를 한 메시지에 담는 과정에서 생겼다. `snapshot()`의 반환값만 검사하면 핸들러가 같은 메시지에 붙이는 `lastAction.events`는 검증하지 못한다. 그래서 통합 테스트는 소켓으로 실제로 받은 메시지를 검사한다.
 
 ## 받은 메시지를 검사하는 통합 테스트
 
@@ -145,10 +145,10 @@ function leakedHands(msg, viewerId) {
 Node 서버와 Cloudflare Worker는 모두 이벤트를 보내기 전에 같은 `eventsFor()` 함수로 수신자에게 보낼 내용을 고른다.
 
 ```js
-// ❌ 이전: 엔진이 만든 이벤트를 그대로 방 참가자 모두에게
+// 이전: 엔진이 만든 이벤트를 그대로 방 참가자 모두에게
 lastAction: { actorId, topCard: room.game.topCard, events }
 
-// ✅ 이후: 수신자마다 거른다
+// 이후: 수신자마다 거른다
 lastAction: { actorId, topCard: room.game.topCard, events: eventsFor(events, ctx.playerId, actorId) }
 ```
 
@@ -177,7 +177,7 @@ export function eventsFor(events = [], viewerId = null, actorId = null) {
 
 고친 뒤 통합 테스트를 300판으로 늘려 돌렸다. 300판이 모두 끝났고, 허용 조건에 맞지 않아 기록된 필드 경로와 불변식 위반은 각각 0건이었다.
 
-> ⚠️ **주의**: `eventsFor()`는 이벤트 종류를 이름으로 나열한다. 카드 목록이 담긴 새 이벤트 종류를 여기에 추가하지 않으면 그대로 전송된다. 통합 테스트에서 그 이벤트를 받았을 때, `data`에 비어 있지 않은 `hand`나 `cards` 배열이 있고 어느 허용 조건에도 해당하지 않으면 실패로 기록한다. 필터는 이름을 아는 이벤트만 거르고, 테스트는 이름을 몰라도 이 조건에 맞으면 잡는다.
+> **주의**: `eventsFor()`는 이벤트 종류를 이름으로 나열한다. 카드 목록이 담긴 새 이벤트 종류를 여기에 추가하지 않으면 그대로 전송된다. 통합 테스트에서 그 이벤트를 받았을 때, `data`에 비어 있지 않은 `hand`나 `cards` 배열이 있고 어느 허용 조건에도 해당하지 않으면 실패로 기록한다. 필터는 이름을 아는 이벤트만 거르고, 테스트는 이름을 몰라도 이 조건에 맞으면 잡는다.
 
 ## 관전 모드에서 막은 문제
 
@@ -250,6 +250,6 @@ flowchart TD
 
 ## 이어서 읽기
 
-- [OWASP Top 10:2025 완전 가이드](/owasp-top10-2025/)
+- [OWASP Top 10:2025 가이드](/owasp-top10-2025/)
 - [OWASP API Security Top 10:2023](/owasp-api-security-2023/)
 - [HTTP 보안 헤더 점검](/http-security-headers/)

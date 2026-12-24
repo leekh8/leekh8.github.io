@@ -1,5 +1,5 @@
 ---
-title: "🐍 Python으로 IP·도메인 평판 조회 자동화하기 — VirusTotal API 실전 활용"
+title: "Python으로 IP, 도메인 평판 조회 자동화하기: VirusTotal API 활용"
 description: "Python과 VirusTotal API를 활용해 IP, 도메인, 파일 해시의 악성 여부를 자동으로 조회하고 Slack으로 알림을 보내는 보안 자동화 스크립트를 처음부터 만들어봅니다."
 date: 2026-03-30
 update: 2026-03-30
@@ -14,21 +14,21 @@ series: "Python 보안 자동화"
 보안 업무를 하다 보면 의심스러운 IP나 도메인을 마주치는 경우가 많다.
 "이 IP가 악성인지 아닌지" 확인하기 위해 매번 VirusTotal 사이트에 직접 들어가서 복붙하는 작업이 반복된다.
 
-하루에 수십 개를 확인해야 하는 상황이라면? 그냥 손으로 하는 건 한계가 있다.
+하루에 수십 개를 확인해야 하는 상황이라면? 손으로 하는 건 한계가 있다.
 
-이 글에서는 **Python으로 VirusTotal API를 호출해서 IP·도메인·파일 해시의 악성 여부를 자동으로 조회하고, 결과를 Slack으로 발송하는 스크립트**를 처음부터 만들어본다. 보안 자동화에 입문하려는 사람이라면 이 글 하나로 실전에서 바로 쓸 수 있는 코드를 가져갈 수 있다.
+이 글에서는 **Python으로 VirusTotal API를 호출해서 IP, 도메인, 파일 해시의 악성 여부를 자동으로 조회하고, 결과를 Slack으로 발송하는 스크립트**를 처음부터 만들어본다. 보안 자동화를 처음 하는 사람도 이 글의 코드를 실무에 쓸 수 있다.
 
 ---
 
 ## 왜 Python인가?
 
-보안 자동화 도구를 만들 때 Python이 사실상 표준처럼 쓰이는 데는 이유가 있다.
+보안 자동화 도구를 만들 때 Python이 사실상 표준으로 쓰이는 데는 이유가 있다.
 
-**requests, json, re** 같은 기본 라이브러리만으로도 HTTP API 호출, 데이터 파싱, 정규식 처리가 전부 가능하다. 별도의 복잡한 빌드 환경 없이 스크립트 하나로 끝난다.
+**requests, json, re** 같은 기본 라이브러리만으로도 HTTP API 호출, 데이터 파싱, 정규식 처리를 전부 할 수 있다. 복잡한 빌드 환경 없이 스크립트 하나로 끝난다.
 
-보안 분야에서 Python이 강세인 또 다른 이유는 생태계다. MISP, Cortex, TheHive, 그리고 각종 SOAR 플랫폼의 커넥터가 Python으로 작성되어 있다. VirusTotal, Shodan, AbuseIPDB, AlienVault OTX 같은 위협 인텔리전스 플랫폼도 Python SDK를 공식 지원한다.[^1]
+보안 분야에서 Python을 많이 쓰는 또 다른 이유는 생태계다. MISP, Cortex, TheHive, 그리고 각종 SOAR 플랫폼의 커넥터가 Python으로 작성되어 있다. VirusTotal, Shodan, AbuseIPDB, AlienVault OTX 같은 위협 인텔리전스 플랫폼도 Python SDK를 공식 지원한다.[^1]
 
-즉, Python을 배우면 보안 자동화의 진입 장벽이 훨씬 낮아진다.
+그래서 Python을 익히면 보안 자동화를 시작하기 쉽다.
 
 ---
 
@@ -44,7 +44,7 @@ series: "Python 보안 자동화"
 | 도메인 | `malware-site.com` | 피싱 도메인 확인 |
 | 파일 해시 | MD5, SHA-256 | 악성 파일 여부 확인 |
 
-무료 계정으로 **하루 500회, 분당 4회** 조회가 가능하다. 소규모 자동화에는 충분하다.[^3]
+무료 계정으로 **하루 500회, 분당 4회** 조회할 수 있다. 소규모 자동화에는 충분하다.[^3]
 
 ---
 
@@ -103,7 +103,7 @@ headers = {
 }
 ```
 
-응답 구조는 JSON이고, 핵심은 `last_analysis_stats` 필드다:
+응답 구조는 JSON이고, 판단에 쓰는 값은 `last_analysis_stats` 필드다:
 
 ```json
 {
@@ -205,7 +205,7 @@ def _parse_response(url: str, indicator_type: str, indicator: str) -> dict:
 
 ### 3단계: 악성 판단 로직
 
-단순히 숫자만 보는 게 아니라, 판단 기준을 명확히 정의해두는 게 좋다:
+숫자만 보지 말고 판단 기준을 정해 두는 게 좋다:
 
 ```python
 def judge(result: dict) -> str:
@@ -409,9 +409,9 @@ flowchart TD
 
 Slack에는 이런 식으로 발송된다:
 
-- 🔴 `185.220.101.45` — **MALICIOUS** | Malicious: 18 | Suspicious: 3
-- 🟡 `malware-test.com` — **SUSPICIOUS** | Malicious: 2 | Suspicious: 1
-- ✅ `8.8.8.8` — **CLEAN** | Malicious: 0 | Harmless: 76
+- `185.220.101.45`: **MALICIOUS** | Malicious: 18 | Suspicious: 3
+- `malware-test.com`: **SUSPICIOUS** | Malicious: 2 | Suspicious: 1
+- `8.8.8.8`: **CLEAN** | Malicious: 0 | Harmless: 76
 
 ---
 
@@ -421,7 +421,7 @@ Slack에는 이런 식으로 발송된다:
 
 위 코드에서 `delay=15.0`으로 설정한 게 그 이유다. 15초 간격이면 분당 4회 이내다.
 
-더 견고하게 만들려면 재시도 로직을 추가할 수 있다:
+429 응답에 대비하려면 재시도 로직을 추가할 수 있다:
 
 ```python
 def safe_request(url: str, headers: dict, retries: int = 3) -> requests.Response:
@@ -479,13 +479,13 @@ def save_to_csv(results: list, filename: str = None) -> None:
 
 SOAR 플랫폼(FortiSOAR, Palo Alto XSOAR 등)에서 Python 스크립트를 플레이북 스텝으로 삽입할 수 있다. 위 코드에서 `check_and_notify()` 함수를 그대로 커넥터 액션으로 래핑하면 된다.
 
-인시던트에서 추출한 IOC를 플레이북이 자동으로 이 함수에 넘기고, 결과에 따라 차단/에스컬레이션을 결정하는 식이다. 플레이북 하나로 IOC 수집부터 평판 조회, 대응까지 자동화되는 구조다.
+인시던트에서 추출한 IOC를 플레이북이 자동으로 이 함수에 넘기고, 결과에 따라 차단/에스컬레이션을 결정하는 식이다. 플레이북 하나로 IOC 수집, 평판 조회, 대응을 자동화한다.
 
 ---
 
 ## 주의사항
 
-**API 키는 절대 코드에 직접 넣지 않는다.** `.env` 파일을 사용하고, `.gitignore`에 반드시 추가해야 한다:
+**API 키는 코드에 직접 넣지 않는다.** `.env` 파일을 쓰고, `.gitignore`에 추가한다:
 
 ```
 # .gitignore
@@ -493,7 +493,7 @@ SOAR 플랫폼(FortiSOAR, Palo Alto XSOAR 등)에서 Python 스크립트를 플�
 *.env
 ```
 
-GitHub에 API 키가 올라가면 자동으로 감지되어 키가 즉시 무효화되고 이메일 알림이 온다. 하지만 키가 노출되는 시간 동안 무단 사용 가능성이 있으니 처음부터 조심하는 게 맞다.
+GitHub에 API 키가 올라가면 자동으로 감지돼 키가 즉시 무효화되고 이메일 알림이 온다. 하지만 키가 노출되는 시간 동안 무단 사용 가능성이 있으니 처음부터 조심하는 게 맞다.
 
 ---
 
@@ -507,7 +507,7 @@ GitHub에 API 키가 올라가면 자동으로 감지되어 키가 즉시 무효
 | 결과 기록 | 직접 엑셀 작성 | CSV 자동 저장 |
 | 팀 공유 | 이메일/메시지 직접 발송 | Slack 자동 발송 |
 
-보안 자동화의 핵심은 **사람이 판단해야 하는 것과 기계가 처리해야 하는 것을 구분**하는 데 있다. IOC 평판 조회처럼 반복적이고 규칙 기반인 작업은 자동화하고, 그 결과를 바탕으로 한 실제 판단과 대응에 사람의 시간을 쓰는 것이 맞다.
+보안 자동화에서는 **사람이 판단할 일과 기계가 처리할 일을 나눈다**. IOC 평판 조회처럼 반복되고 규칙으로 정할 수 있는 작업은 자동화하고, 그 결과를 보고 내리는 판단과 대응에 사람의 시간을 쓴다.
 
 다음 글에서는 이번에 만든 스크립트를 확장해서 **AbuseIPDB, AlienVault OTX 같은 추가 위협 인텔리전스 소스와 멀티소스 조회를 통합하는 방법**을 다뤄볼 예정이다.
 

@@ -1,6 +1,6 @@
 ---
-title: "Vite CJS API Deprecated 경고 해결 + 배포 오류 완전 가이드 (xdg-open, npm 충돌)"
-description: "'The CJS build of Vite's Node API is deprecated' 경고와 xdg-open 오류, npm 버전 충돌까지 Vite 배포 시 자주 만나는 오류의 원인과 해결법을 단계별로 정리합니다."
+title: "Vite CJS API Deprecated 경고 해결과 배포 오류 정리 (xdg-open, npm 충돌)"
+description: "'The CJS build of Vite's Node API is deprecated' 경고와 xdg-open 오류, npm 버전 충돌까지 Vite 배포 때 자주 만나는 오류의 원인과 해결법을 단계별로 정리한다."
 date: 2025-03-05
 update: 2025-03-05
 tags:
@@ -12,20 +12,20 @@ tags:
 series: "Code N Solve"
 ---
 
-## Code N Solve 📘: Vite 배포 오류 해결 - xdg-open, CJS API, npm 버전 충돌 문제 분석
+## Code N Solve: Vite 배포 오류 해결 - xdg-open, CJS API, npm 버전 충돌 문제 분석
 
-Vite 프로젝트를 Render에서 배포하는 과정에서 몇 가지 오류가 발생했다.
+Vite 프로젝트를 Render에 배포하다가 오류가 몇 가지 났다.
 
 처음에는 브라우저 자동 실행 문제, 이후에는 Vite의 CJS API 경고, npm 버전 충돌 문제가 있었다.
 
-각각의 오류를 분석하고 해결한 과정에 대해 알아보자.
+오류마다 원인을 분석하고 해결한 과정을 정리한다.
 
 ---
 
-## Vite란? ⚡
+## Vite란?
 
-Vite[^1]는 프랑스어로 "빠르다"를 뜻하는 이름 그대로, 기존 번들러들의 느린 개발 서버 문제를 해결하기 위해 만들어진 **차세대 프론트엔드 빌드 도구**다.
-Evan You(Vue.js 창시자)가 개발했으며, Vue뿐만 아니라 React, Svelte, Vanilla JS 등 다양한 프레임워크를 지원한다.
+Vite[^1]는 프랑스어로 "빠르다"를 뜻하는 이름 그대로, 기존 번들러의 느린 개발 서버 문제를 해결하려고 만든 **프론트엔드 빌드 도구**다.
+Evan You(Vue.js 창시자)가 개발했고, Vue 말고도 React, Svelte, Vanilla JS 등 여러 프레임워크를 지원한다.
 
 ### Vite vs Webpack: 무엇이 다른가
 
@@ -44,7 +44,7 @@ flowchart LR
     end
 ```
 
-Vite는 전혀 다른 접근을 취한다.
+Vite는 방식이 다르다.
 
 ```mermaid
 flowchart LR
@@ -56,7 +56,7 @@ flowchart LR
 ```
 
 Vite는 개발 서버를 즉시 시작하고, 브라우저가 특정 모듈을 요청할 때만 그 파일을 변환한다.
-이것이 가능한 이유는 현대 브라우저가 **ESM(ECMAScript Module)**을 네이티브로 지원하기 때문이다.
+최신 브라우저가 **ESM(ECMAScript Module)**을 네이티브로 지원하므로 이렇게 할 수 있다.
 
 #### HMR (Hot Module Replacement) 차이
 
@@ -81,16 +81,16 @@ Tree-shaking, 코드 분할(Code Splitting), 자산 인라이닝 등이 자동�
 
 ---
 
-## Render.com이란? 🌐
+## Render.com이란?
 
-Render[^6]는 Heroku의 대안으로 많이 사용되는 **클라우드 배포 플랫폼**이다.
+Render[^6]는 Heroku 대신 많이 쓰는 **클라우드 배포 플랫폼**이다.
 GitHub 저장소와 연결하면 push할 때마다 자동으로 빌드 및 배포를 수행한다.
 
 ### Render의 주요 특징
 
 - **무료 플랜**: 정적 사이트 무료, 웹 서비스는 일정 시간 후 슬립 모드
 - **자동 배포**: GitHub/GitLab 연동으로 push 시 자동 배포
-- **Docker 지원**: Dockerfile로 완전한 환경 제어 가능
+- **Docker 지원**: Dockerfile로 실행 환경을 직접 지정 가능
 - **환경 변수 관리**: 웹 대시보드에서 환경 변수 설정
 - **무료 SSL**: 자동 HTTPS 인증서 발급
 
@@ -107,11 +107,11 @@ flowchart TD
 
 ---
 
-## 🚨 오류 1: xdg-open 오류 — "spawn xdg-open ENOENT"
+## 오류 1: xdg-open 오류, "spawn xdg-open ENOENT"
 
 ### 문제 상황
 
-Vite 개발 서버 실행 시 다음과 같은 오류가 발생했다.
+Vite 개발 서버를 실행하자 다음 오류가 났다.
 
 ```bash
 Error: spawn xdg-open ENOENT
@@ -123,16 +123,16 @@ Error: spawn xdg-open ENOENT
 ### 원인 분석
 
 `xdg-open`은 Linux 환경에서 기본 웹 브라우저를 여는 명령어다.
-Render의 컨테이너 환경에서 `vite dev`를 실행하면, Vite가 서버 시작 후 브라우저를 자동으로 열려고 시도한다.
-그런데 서버 컨테이너에는 GUI 환경이 없으므로 `xdg-open`이 설치되어 있지 않고, 실행도 불가능하다.
+Render의 컨테이너 환경에서 `vite dev`를 실행하면, Vite가 서버 시작 후 브라우저를 자동으로 열려고 한다.
+그런데 서버 컨테이너에는 GUI 환경이 없으므로 `xdg-open`이 설치되어 있지 않고, 실행할 수도 없다.
 
-즉, **Vite의 `--open` 옵션(또는 `server.open: true` 설정)이 활성화된 상태에서 headless 서버 환경에서 실행될 때** 발생하는 문제다.
+정리하면 **Vite의 `--open` 옵션(또는 `server.open: true` 설정)을 켠 채 headless 서버 환경에서 실행할 때** 나는 문제다.
 
 ### 해결 방법
 
 #### 방법 1: 환경 변수로 브라우저 자동 실행 비활성화 (권장)
 
-Render 대시보드 → Environment 탭에서 환경 변수 추가:
+Render 대시보드의 Environment 탭에서 환경 변수 추가:
 
 ```bash
 BROWSER=none
@@ -166,28 +166,28 @@ sudo apt update && sudo apt install xdg-utils
 sudo yum install xdg-utils
 ```
 
-단, Render 컨테이너에서는 방법 1이나 2가 훨씬 간단하다.[^2]
+단, Render 컨테이너에서는 방법 1이나 2가 더 간단하다.[^2]
 
-#### 어떤 방법을 선택해야 하는가?
+#### 어떤 방법을 고를까
 
-- **Render/서버 배포 환경**: 방법 1 (환경 변수) — Dockerfile 수정 없이 간단
-- **로컬 개발 환경만**: 방법 2 (`vite.config.js`) — 코드 레벨에서 제어
+- **Render/서버 배포 환경**: 방법 1 (환경 변수). Dockerfile을 고치지 않아도 된다
+- **로컬 개발 환경만**: 방법 2 (`vite.config.js`). 코드에서 제어한다
 - **개발 서버에서 실제로 xdg-open 필요**: 방법 3
 
 ---
 
-## 🚨 오류 2: Vite CJS API 사용 경고
+## 오류 2: Vite CJS API 사용 경고
 
 ### 문제 상황
 
-Vite 실행 시 다음과 같은 경고 메시지가 출력됐다.
+Vite를 실행하자 다음 경고 메시지가 출력됐다.
 
 ```bash
 The CJS build of Vite's Node API is deprecated.
 See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
 ```
 
-빌드가 실패하지는 않지만, 미래 버전에서는 오류로 처리될 수 있어 무시하면 안 된다.
+빌드가 실패하지는 않지만, 이후 버전에서는 오류로 처리될 수 있어 무시하면 안 된다.
 
 ### 원인 분석
 
@@ -200,21 +200,21 @@ const vite = require('vite')
 module.exports = { ... }
 ```
 
-**ESM (ECMAScript Module)**: 현대 JavaScript 표준
+**ESM (ECMAScript Module)**: 현재 JavaScript 표준
 ```javascript
 // ESM 방식
 import { defineConfig } from 'vite'
 export default defineConfig({ ... })
 ```
 
-Vite 5 버전부터는 CJS 방식의 Node API 지원을 deprecated 처리했다.[^3]
-기존의 `vite.config.js`가 CJS 방식을 따르고 있으면 이 경고가 출력된다.
+Vite 5부터 CJS 방식의 Node API 지원을 deprecated 처리했다.[^3]
+기존 `vite.config.js`가 CJS 방식이면 이 경고가 출력된다.
 
 Node.js가 `.js` 파일을 CJS로 처리할지 ESM으로 처리할지는:
 - `package.json`의 `"type"` 필드로 결정
-- `"type": "module"` → `.js` 파일을 ESM으로 처리
-- `"type": "commonjs"` 또는 필드 없음 → `.js` 파일을 CJS로 처리
-- `.mjs` 확장자 → 항상 ESM, `.cjs` 확장자 → 항상 CJS
+- `"type": "module"`: `.js` 파일을 ESM으로 처리
+- `"type": "commonjs"` 또는 필드 없음: `.js` 파일을 CJS로 처리
+- `.mjs` 확장자는 항상 ESM, `.cjs` 확장자는 항상 CJS
 
 ### 해결 방법
 
@@ -258,7 +258,7 @@ export default defineConfig({
 ```
 
 이렇게 하면 프로젝트 전체의 `.js` 파일이 ESM으로 처리된다.
-단, 이 경우 CJS 방식의 다른 설정 파일들(예: `jest.config.js`)도 영향을 받을 수 있으니 주의한다.
+단, CJS 방식의 다른 설정 파일(예: `jest.config.js`)도 영향을 받을 수 있으니 주의한다.
 
 #### 방법 3: `require` 구문을 `import`로 변경
 
@@ -284,7 +284,7 @@ export default defineConfig({
 })
 ```
 
-#### 어떤 방법이 적합한가?
+#### 상황별 방법
 
 | 상황 | 권장 방법 |
 |------|---------|
@@ -294,11 +294,11 @@ export default defineConfig({
 
 ---
 
-## 🚨 오류 3: npm 버전 충돌 — "EBADENGINE" 오류
+## 오류 3: npm 버전 충돌, "EBADENGINE" 오류
 
 ### 문제 상황
 
-Docker 빌드 과정에서 다음과 같은 오류가 발생했다.
+Docker 빌드 중 다음 오류가 났다.
 
 ```bash
 npm error code EBADENGINE
@@ -311,9 +311,9 @@ npm error notsup Actual:   {"npm":"10.8.2","node":"v18.20.7"}
 ### 원인 분석
 
 `npm@11.1.0`은 Node.js 20.17.0 이상 또는 22.9.0 이상이 필요하다.[^4]
-그런데 Dockerfile에서 `node:18`을 베이스 이미지로 사용하는 경우, Node.js 버전이 18.x이므로 npm 11.x를 설치할 수 없다.
+그런데 Dockerfile에서 `node:18`을 베이스 이미지로 쓰면 Node.js 버전이 18.x이므로 npm 11.x를 설치할 수 없다.
 
-이 오류는 주로 `package.json`의 `postinstall` 스크립트에 `npm install -g npm@latest`가 포함되어 있을 때 발생한다.
+이 오류는 주로 `package.json`의 `postinstall` 스크립트에 `npm install -g npm@latest`가 들어 있을 때 난다.
 
 ```json
 {
@@ -323,7 +323,7 @@ npm error notsup Actual:   {"npm":"10.8.2","node":"v18.20.7"}
 }
 ```
 
-`npm@latest`가 11.x인데 Node.js 18과 호환되지 않는 것이다.[^5]
+`npm@latest`가 11.x이고, 11.x는 Node.js 18과 호환되지 않는다.[^5]
 
 ### 해결 방법
 
@@ -343,8 +343,8 @@ EXPOSE 3000
 CMD ["npm", "start"]
 ```
 
-LTS(Long Term Support) 버전인 Node.js 20을 사용하면 npm 10.x, 11.x 모두 호환된다.
-`node:20-alpine`은 Alpine Linux 기반으로 이미지 크기가 작아 권장된다.
+LTS(Long Term Support) 버전인 Node.js 20을 쓰면 npm 10.x, 11.x 모두 호환된다.
+`node:20-alpine`은 Alpine Linux 기반이라 이미지 크기가 작아 권장한다.
 
 #### 방법 2: `postinstall` 스크립트 수정
 
@@ -381,15 +381,15 @@ npm을 최신 버전으로 강제 업데이트하지 않도록 한다.
 }
 ```
 
-이렇게 하면 호환되지 않는 환경에서 실행 시도 시 명확한 오류 메시지를 받을 수 있다.
+이렇게 하면 호환되지 않는 환경에서 실행할 때 오류 메시지를 받을 수 있다.
 
 ---
 
-## 🚨 오류 4: `process.env` not defined in browser
+## 오류 4: `process.env` not defined in browser
 
 ### 문제 상황
 
-Vite로 빌드한 앱을 브라우저에서 실행하면 다음과 같은 오류가 발생한다.
+Vite로 빌드한 앱을 브라우저에서 실행하면 다음 오류가 난다.
 
 ```bash
 Uncaught ReferenceError: process is not defined
@@ -435,7 +435,7 @@ console.log(import.meta.env.PROD)           // true (프로덕션에서)
 
 ---
 
-## 🚨 오류 5: 절대 경로 alias 설정 오류
+## 오류 5: 절대 경로 alias 설정 오류
 
 ### 문제 상황
 
@@ -447,8 +447,8 @@ import Button from '@/components/Button'
 
 ### 원인 분석
 
-Vite는 기본적으로 `@` 같은 경로 별칭을 모른다.
-Webpack에서는 `resolve.alias`로 설정했던 것처럼, Vite도 동일하게 설정해줘야 한다.
+Vite는 기본 설정으로는 `@` 같은 경로 별칭을 모른다.
+Webpack에서 `resolve.alias`로 설정했던 것처럼 Vite에도 설정해야 한다.
 
 ### 해결 방법
 
@@ -472,7 +472,7 @@ export default defineConfig({
 })
 ```
 
-TypeScript 프로젝트라면 `tsconfig.json`에도 동일하게 설정해야 IDE 자동완성이 동작한다.
+TypeScript 프로젝트라면 `tsconfig.json`에도 같은 별칭을 설정해야 IDE 자동완성이 동작한다.
 
 ```json
 {
@@ -490,11 +490,11 @@ TypeScript 프로젝트라면 `tsconfig.json`에도 동일하게 설정해야 ID
 
 ---
 
-## 🚨 오류 6: 빌드 결과물 경로 설정 — base URL 오류
+## 오류 6: 빌드 결과물 경로 설정, base URL 오류
 
 ### 문제 상황
 
-GitHub Pages나 서브 경로에 배포할 때 CSS/JS 파일을 찾지 못하는 경우.
+GitHub Pages나 서브 경로에 배포하면 CSS/JS 파일을 찾지 못하는 경우가 있다.
 
 ```bash
 # 배포 URL: https://username.github.io/my-repo/
@@ -506,7 +506,7 @@ GET https://username.github.io/my-repo/assets/index-abc123.js
 
 ### 원인 분석
 
-Vite는 기본적으로 빌드된 파일의 경로를 `/`(루트)로 설정한다.
+Vite는 빌드된 파일의 경로 기본값을 `/`(루트)로 둔다.
 서브 경로에 배포하면 정적 자산을 찾지 못한다.
 
 ### 해결 방법
@@ -531,13 +531,13 @@ export default defineConfig({
 })
 ```
 
-Render.com에 배포할 때는 루트 경로(`/`)를 사용하는 경우가 많으므로 기본값 그대로 두면 된다.
+Render.com에 배포할 때는 대개 루트 경로(`/`)를 쓰므로 기본값 그대로 두면 된다.
 
 ---
 
-## Vite 설정 파일 완전 정리
+## Vite 설정 파일 정리
 
-실무에서 자주 사용하는 `vite.config.js` 옵션들을 정리했다.
+실무에서 자주 쓰는 `vite.config.js` 옵션을 정리했다.
 
 ```javascript
 import { defineConfig, loadEnv } from 'vite'
@@ -612,7 +612,7 @@ export default defineConfig(({ command, mode }) => {
 
 ### 1. 웹 서비스 설정 (Build & Deploy)
 
-Render 대시보드에서 새 Web Service를 생성할 때:
+Render 대시보드에서 새 Web Service를 만들 때:
 
 | 항목 | 값 |
 |------|-----|
@@ -621,11 +621,11 @@ Render 대시보드에서 새 Web Service를 생성할 때:
 | Start Command | `npm run preview -- --host 0.0.0.0 --port $PORT` |
 
 `$PORT`는 Render가 자동으로 제공하는 포트 번호다.
-Render는 내부적으로 10000번 포트를 사용하므로, `vite preview`가 해당 포트에 바인딩되도록 해야 한다.
+Render는 내부에서 10000번 포트를 쓰므로, `vite preview`가 그 포트에 바인딩되도록 해야 한다.
 
 ### 2. 환경 변수 설정
 
-Render 대시보드 → Environment 탭:
+Render 대시보드의 Environment 탭:
 
 ```bash
 NODE_ENV=production
@@ -770,9 +770,9 @@ npm run build  # .env.production 사용 (기본)
 
 ## 결론
 
-Vite와 Render를 조합한 배포 환경에서 발생할 수 있는 주요 오류들과 해결 방법을 정리했다.
+Vite 프로젝트를 Render에 배포할 때 생길 수 있는 오류와 해결 방법을 정리했다.
 
-### 핵심 체크리스트
+### 체크리스트
 
 1. **xdg-open 오류**: Render 환경 변수에 `BROWSER=none` 추가
 2. **CJS API 경고**: `package.json`에 `"type": "module"` 추가 또는 `.mjs` 확장자 사용
@@ -782,7 +782,7 @@ Vite와 Render를 조합한 배포 환경에서 발생할 수 있는 주요 오�
 6. **base URL 오류**: 서브 경로 배포 시 `base` 옵션 설정
 7. **환경 변수**: `VITE_` 접두사 규칙 준수 + `.env.*` 파일 분리
 
-Vite의 빠른 개발 경험과 Render의 간편한 배포를 조합하면 프로덕션 수준의 웹 앱을 빠르게 개발하고 배포할 수 있다.
+Vite와 Render를 함께 쓰면 프로덕션 수준의 웹 앱을 개발하고 배포할 수 있다.
 
 [^1]: https://vite.dev/guide/troubleshooting.html
 [^2]: https://www.freedesktop.org/wiki/Software/xdg-utils/

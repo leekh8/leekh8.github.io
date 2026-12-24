@@ -1,6 +1,6 @@
 ---
-title: "Playwright 완전 가이드: 설치부터 CI/CD 자동화까지"
-description: "Playwright로 브라우저 자동화와 E2E 테스트를 처음 시작하는 분을 위한 완전 가이드입니다. 설치, Chromium·Firefox·WebKit 설정, locator API, 스크린샷, playwright.config.ts, GitHub Actions CI/CD 연동까지 실전 예제 중심으로 정리합니다."
+title: "Playwright 가이드: 설치부터 CI/CD 자동화까지"
+description: "Playwright로 브라우저 자동화와 E2E 테스트를 처음 시작할 때 필요한 내용을 정리합니다. 설치, Chromium, Firefox, WebKit 설정, locator API, 스크린샷, playwright.config.ts, GitHub Actions CI/CD 연동까지 예제 중심으로 다룹니다."
 date: 2026-05-06
 update: 2026-05-06
 tags:
@@ -15,7 +15,7 @@ series: "Playwright 실전 가이드"
 ---
 
 > **Playwright 실전 가이드 시리즈**
-> - [입문] **Playwright 완전 가이드: 설치부터 CI/CD까지** ← 현재 글
+> - [입문] **Playwright 가이드: 설치부터 CI/CD 자동화까지** (현재 글)
 > - [오류 해결] [browserType.launch: executable doesn't exist 해결](/playwright-browsertype-launch-error/)
 > - [오류 해결] [failed to create browser context, $HOME 환경 변수, gstack setup failed 해결](/playwright-cicd-troubleshooting/)
 > - [실전] [Cloudflare 보호 사이트 페이지네이션이 안 되는 문제](/playwright-cloudflare-pagination/)
@@ -24,7 +24,7 @@ series: "Playwright 실전 가이드"
 
 ## Playwright란?
 
-Playwright는 Microsoft가 만든 오픈소스 브라우저 자동화 라이브러리입니다. **Chromium, Firefox, WebKit(Safari)** 세 가지 엔진을 하나의 API로 제어할 수 있어서 크로스 브라우저 테스트에 강점이 있습니다.
+Playwright는 Microsoft가 만든 오픈소스 브라우저 자동화 라이브러리입니다. **Chromium, Firefox, WebKit(Safari)** 3가지 엔진을 하나의 API로 제어할 수 있어서 크로스 브라우저 테스트에 쓰기 좋습니다.
 
 **Selenium과의 차이점:**
 
@@ -193,9 +193,9 @@ await page.goForward();
 await page.reload();
 ```
 
-### 요소 찾기 — Locators
+### 요소 찾기: Locators
 
-Playwright의 핵심은 **Locator API**입니다. 요소를 찾는 가장 권장되는 방식입니다:
+Playwright에서 요소를 찾을 때 권장하는 방식은 **Locator API**입니다:
 
 ```typescript
 // 역할(Role)로 찾기 — 가장 권장
@@ -485,13 +485,13 @@ jobs:
 ```
 
 > CI/CD 환경에서 브라우저 경로나 `$HOME` 환경 변수 문제가 발생하면 아래 글을 참고하세요:
-> → [Playwright 설치 오류 완전 해결: $HOME 환경 변수, browser context, gstack setup failed](/playwright-cicd-troubleshooting/)
+> 관련 글: [Playwright 설치 오류 해결: failed to create browser context, $HOME 환경 변수, gstack setup failed](/playwright-cicd-troubleshooting/)
 
 ---
 
 ## 실전 패턴 모음
 
-### 로그인이 필요한 테스트 — 인증 상태 재사용
+### 로그인이 필요한 테스트: 인증 상태 재사용
 
 ```typescript
 // tests/auth.setup.ts — 한 번만 로그인하고 상태 저장
@@ -591,9 +591,9 @@ PWDEBUG=1 npx playwright test
 npx playwright test --debug
 ```
 
-### Codegen — 자동 코드 생성
+### Codegen: 자동 코드 생성
 
-브라우저를 직접 조작하면서 코드를 자동으로 생성해주는 도구입니다:
+브라우저를 직접 조작하면 그 동작을 코드로 만들어 주는 도구입니다:
 
 ```bash
 # 새 브라우저 열고 조작하면 코드 자동 생성
@@ -635,15 +635,15 @@ npx playwright show-report
 
 ## 정리
 
-Playwright는 배우기 쉽고 강력한 브라우저 자동화 도구입니다. 핵심만 요약하면:
+사용 방법을 요약하면 다음과 같습니다:
 
 1. **설치**: `npm init playwright@latest` → `npx playwright install`
 2. **요소 찾기**: `getByRole`, `getByText`, `getByLabel` 우선 사용
 3. **검증**: `expect(...).toBeVisible()`, `toHaveText()`, `toHaveURL()`
-4. **CI/CD**: GitHub Actions + 캐시 전략으로 속도 최적화
+4. **CI/CD**: GitHub Actions + 브라우저 캐시로 실행 시간 단축
 5. **디버깅**: `--debug` 플래그, Codegen, 트레이스 뷰어 활용
 
 설치나 CI/CD 환경에서 오류가 생긴다면 아래 글에서 구체적인 해결 방법을 확인하세요:
 
 - [browserType.launch: executable doesn't exist 오류 해결](/playwright-browsertype-launch-error/)
-- [Playwright CI/CD 설치 오류 완전 해결 ($HOME, gstack, browser context)](/playwright-cicd-troubleshooting/)
+- [Playwright 설치 오류 해결: failed to create browser context, $HOME 환경 변수, gstack setup failed](/playwright-cicd-troubleshooting/)

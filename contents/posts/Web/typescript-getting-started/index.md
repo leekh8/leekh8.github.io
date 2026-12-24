@@ -1,6 +1,6 @@
 ---
-title: "🔷 TypeScript 입문: JavaScript 개발자를 위한 타입 시스템 완전 가이드"
-description: "TypeScript가 왜 필요한지부터 시작해서, 기본 타입, 인터페이스, 제네릭, 유틸리티 타입까지 JavaScript 개발자가 TypeScript를 빠르게 익힐 수 있도록 실전 코드 중심으로 정리합니다."
+title: "TypeScript 입문: JavaScript 개발자를 위한 타입 시스템 가이드"
+description: "TypeScript가 왜 필요한지부터 시작해서, 기본 타입, 인터페이스, 제네릭, 유틸리티 타입까지 JavaScript 개발자가 TypeScript를 익힐 수 있도록 실전 코드 중심으로 정리합니다."
 date: 2026-04-20
 update: 2026-04-20
 tags:
@@ -29,7 +29,7 @@ function calculateTotal(items) {
 ### JavaScript가 놓치는 오류들
 
 ```javascript
-// ❌ 런타임에 터지는 JavaScript 코드들
+// 문제 코드: 런타임에 터지는 JavaScript 코드들
 
 // 1. 존재하지 않는 속성 접근
 const user = { name: 'Alice', age: 25 };
@@ -46,12 +46,12 @@ const CONFIG = { apiUrl: 'https://api.example.com' };
 fetch(CONFIG.apiURl); // undefined — 오타인데 조용히 실패
 ```
 
-이 모든 오류는 런타임에 사용자가 직접 마주치게 된다.
+이 오류들은 모두 런타임에 사용자가 겪는다.
 
 TypeScript를 쓰면 같은 코드가 **컴파일 타임**에 바로 오류로 표시된다:
 
 ```typescript
-// ✅ TypeScript가 미리 잡아주는 오류들
+// TypeScript가 미리 잡아주는 오류들
 
 const user: { name: string; age: number } = { name: 'Alice', age: 25 };
 console.log(user.email.toLowerCase()); // 오류: 'email' 속성이 없음
@@ -111,7 +111,7 @@ tsc --watch
 }
 ```
 
-> `"strict": true`는 반드시 켜두자. `strictNullChecks`, `noImplicitAny` 등 핵심 옵션들이 모두 활성화된다.
+> `"strict": true`는 켜 둔다. `strictNullChecks`, `noImplicitAny` 등의 옵션이 모두 활성화된다.
 
 ### Vite + React + TypeScript 시작
 
@@ -125,7 +125,7 @@ npm run dev
 
 ---
 
-## 기본 타입 완전 정리
+## 기본 타입 정리
 
 ### 원시 타입
 
@@ -169,10 +169,10 @@ const namedPoint: [x: number, y: number] = [10, 20];
 
 | 타입 | 의미 | 타입 체크 | 사용 시점 |
 |---|---|---|---|
-| `any` | 모든 타입 허용, 타입 체크 없음 | ❌ | 마이그레이션 초기, 어쩔 수 없을 때만 |
-| `unknown` | 모든 타입 허용, 사용 전 타입 체크 필요 | ✅ | API 응답 등 타입 불명확할 때 |
-| `never` | 절대 발생하지 않는 값 | ✅ | 함수가 항상 throw, 무한 루프 |
-| `void` | 반환값 없음 | ✅ | 반환값이 없는 함수 |
+| `any` | 모든 타입 허용, 타입 체크 없음 | 아니요 | 마이그레이션 초기, 어쩔 수 없을 때만 |
+| `unknown` | 모든 타입 허용, 사용 전 타입 체크 필요 | 예 | API 응답 등 타입 불명확할 때 |
+| `never` | 절대 발생하지 않는 값 | 예 | 함수가 항상 throw, 무한 루프 |
+| `void` | 반환값 없음 | 예 | 반환값이 없는 함수 |
 
 ```typescript
 // any — 피하는 게 좋다
@@ -273,16 +273,16 @@ type Handler = (event: MouseEvent) => void;
 
 | | `interface` | `type` |
 |---|---|---|
-| 객체 타입 정의 | ✅ | ✅ |
-| Union / Intersection | ❌ | ✅ |
-| 선언 병합 | ✅ | ❌ |
-| extends | ✅ | `&`로 가능 |
-| 원시 타입 별칭 | ❌ | ✅ |
+| 객체 타입 정의 | 지원 | 지원 |
+| Union / Intersection | 미지원 | 지원 |
+| 선언 병합 | 지원 | 미지원 |
+| extends | 지원 | `&`로 가능 |
+| 원시 타입 별칭 | 미지원 | 지원 |
 
 **실무 가이드라인**:
-- **interface**: 객체(클래스, API 응답 등) 타입 정의 — 확장 가능성이 있을 때
-- **type**: Union, Intersection, 함수 타입, 유틸리티 타입 조합 — 유연한 타입이 필요할 때
-- 팀이 있다면 **일관성**이 가장 중요. 하나로 통일해서 쓰는 게 낫다.
+- **interface**: 객체(클래스, API 응답 등) 타입 정의. 확장 가능성이 있을 때
+- **type**: Union, Intersection, 함수 타입, 유틸리티 타입 조합. 유연한 타입이 필요할 때
+- 팀이 있다면 **일관성**을 우선한다. 하나로 통일해서 쓰는 게 낫다.
 
 ---
 
@@ -585,15 +585,15 @@ const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
 
 ## 자주 하는 실수와 해결법
 
-### ① any 남용
+### 1. any 남용
 
 ```typescript
-// ❌ 타입스크립트 쓰는 의미가 없어짐
+// 잘못된 코드: 타입스크립트 쓰는 의미가 없어짐
 function processData(data: any) {
   return data.result.items.map((item: any) => item.value);
 }
 
-// ✅ 실제 타입을 정의하거나 unknown + 타입 가드 사용
+// 올바른 코드: 실제 타입을 정의하거나 unknown + 타입 가드 사용
 interface ApiData {
   result: {
     items: Array<{ value: string }>;
@@ -608,14 +608,14 @@ function processData(data: unknown) {
 }
 ```
 
-### ② Type Assertion(as) 남용
+### 2. Type Assertion(as) 남용
 
 ```typescript
-// ❌ 위험 — 실제로는 User가 아닐 수 있음
+// 잘못된 코드: 위험 — 실제로는 User가 아닐 수 있음
 const user = JSON.parse(jsonString) as User;
 user.name.toUpperCase(); // 런타임 오류 가능
 
-// ✅ 검증 후 사용
+// 올바른 코드: 검증 후 사용
 function parseUser(json: string): User {
   const data = JSON.parse(json);
   if (typeof data.name !== 'string') throw new Error('Invalid user');
@@ -623,13 +623,13 @@ function parseUser(json: string): User {
 }
 ```
 
-### ③ Non-null assertion(!) 남용
+### 3. Non-null assertion(!) 남용
 
 ```typescript
-// ❌ !를 습관적으로 붙이면 타입스크립트의 의미 없음
+// 잘못된 코드: !를 습관적으로 붙이면 타입스크립트의 의미 없음
 const element = document.getElementById('root')!;
 
-// ✅ 실제로 null이 아님을 확인 후 사용
+// 올바른 코드: 실제로 null이 아님을 확인 후 사용
 const element = document.getElementById('root');
 if (!element) throw new Error('root element not found');
 // 이제 element는 HTMLElement
@@ -656,11 +656,11 @@ if (!element) throw new Error('root element not found');
        완전한 TypeScript 코드베이스
 ```
 
-한 번에 전환하려 하지 말고, 파일 단위로 점진적으로 전환하는 것이 실용적이다.
+한 번에 전환하려 하지 말고, 파일 단위로 조금씩 전환하는 편이 실용적이다.
 
 ---
 
-TypeScript는 처음엔 타입 오류와 씨름하는 것 같아서 번거롭게 느껴질 수 있다. 하지만 프로젝트 규모가 커질수록 TypeScript가 제공하는 **IDE 자동완성**, **리팩토링 안전성**, **버그 사전 차단**의 가치가 훨씬 커진다.
+TypeScript는 처음엔 타입 오류를 고치느라 번거롭게 느껴질 수 있다. 하지만 프로젝트 규모가 커질수록 TypeScript가 제공하는 **IDE 자동완성**, **리팩토링 안전성**, **버그 사전 차단**의 가치가 커진다.
 
 다음 글에서는 TypeScript로 React 앱을 실전에서 어떻게 구조화하는지, 그리고 API 레이어를 어떻게 타입 안전하게 만드는지 다룰 예정이다.
 
@@ -668,6 +668,6 @@ TypeScript는 처음엔 타입 오류와 씨름하는 것 같아서 번거롭게
 
 ## 이어서 읽기
 
-- [⚡ JavaScript 비동기 처리 완전 가이드](/javascript-async/) — TypeScript와 함께 쓰는 async/await 패턴
-- [📘 React Props와 State 완전 정복](/react-2-props-state/) — TypeScript로 React 컴포넌트 타입 정의하기
-- [🎨 CSS Flexbox & Grid 완전 정복](/css-layout-guide/) — 프론트엔드 개발의 또 다른 핵심 기술
+- [JavaScript 비동기 처리 가이드](/javascript-async/): TypeScript와 함께 쓰는 async/await 패턴
+- [React Props와 State 정리](/react-2-props-state/): TypeScript로 React 컴포넌트 타입 정의하기
+- [CSS Flexbox & Grid 정리](/css-layout-guide/): 프론트엔드 개발에 쓰는 또 하나의 기술

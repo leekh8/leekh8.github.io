@@ -13,14 +13,14 @@ series: "Playwright 실전 가이드"
 ---
 
 > **Playwright 실전 가이드 시리즈**
-> - [입문] [Playwright 완전 가이드: 설치부터 CI/CD까지](/playwright-complete-guide/)
+> - [입문] [Playwright 가이드: 설치부터 CI/CD 자동화까지](/playwright-complete-guide/)
 > - [오류 해결] [browserType.launch: executable doesn't exist 해결](/playwright-browsertype-launch-error/)
-> - [오류 해결] **failed to create browser context, $HOME 환경 변수, gstack setup failed** ← 현재 글
+> - [오류 해결] **failed to create browser context, $HOME 환경 변수, gstack setup failed** (현재 글)
 > - [실전] [Cloudflare 보호 사이트 페이지네이션이 안 되는 문제](/playwright-cloudflare-pagination/)
 
 ---
 
-## Code N Solve 📘: CI/CD 환경에서 Playwright 문제 해결하기: 설치 오류 분석 및 해결 방안
+## Code N Solve: CI/CD 환경에서 Playwright 문제 해결하기: 설치 오류 분석 및 해결 방안
 
 Gatsby를 사용해 블로그를 배포할 때, Playwright 설치와 관련해 문제가 발생했다.
 
@@ -28,7 +28,7 @@ Gatsby를 사용해 블로그를 배포할 때, Playwright 설치와 관련해 �
 
 ---
 
-## Playwright란? 🎭
+## Playwright란?
 
 Playwright[^2]는 Microsoft가 개발한 오픈소스 **E2E(End-to-End) 테스트 자동화 도구**다.
 Chromium, Firefox, WebKit 세 가지 브라우저 엔진을 단일 API로 제어할 수 있어, 웹 애플리케이션의 동작을 실제 브라우저 환경과 동일하게 검증할 수 있다.
@@ -41,14 +41,14 @@ Chromium, Firefox, WebKit 세 가지 브라우저 엔진을 단일 API로 제어
 |------|-----------|---------|
 | 개발사 | Microsoft | ThoughtWorks (오픈소스) |
 | 브라우저 지원 | Chromium, Firefox, WebKit | Chrome, Firefox, Safari, Edge 등 |
-| API 스타일 | async/await 기반, 직관적 | 복잡한 WebDriver 프로토콜 |
+| API 스타일 | async/await 기반 | WebDriver 프로토콜 기반 |
 | 자동 대기 | 내장 (Auto-waiting) | 명시적 대기 필요 |
 | 네트워크 가로채기 | 기본 지원 | 별도 프록시 필요 |
 | 병렬 실행 | 기본 지원 | 설정 복잡 |
 | 설치 | npm 하나로 브라우저 포함 | 드라이버 별도 설치 필요 |
-| CI/CD 통합 | 매우 간편 | 상대적으로 복잡 |
+| CI/CD 통합 | 간편 | 상대적으로 복잡 |
 
-특히 Playwright는 **Auto-waiting** 기능 덕분에 "요소가 나타날 때까지 기다려라"와 같은 코드를 명시적으로 작성하지 않아도 된다.
+Playwright는 **Auto-waiting** 기능이 있어 "요소가 나타날 때까지 기다려라"와 같은 코드를 명시적으로 작성하지 않아도 된다.
 Selenium에서는 `WebDriverWait`이나 `time.sleep()`을 자주 써야 했던 부분이 Playwright에서는 자동으로 처리된다.
 
 ### Playwright가 지원하는 것들
@@ -75,7 +75,7 @@ Selenium에서는 `WebDriverWait`이나 `time.sleep()`을 자주 써야 했던 �
 
 Gatsby나 Next.js 기반 블로그에서 Mermaid 다이어그램을 PNG로 변환하는 경우 Playwright를 사용한다.
 Mermaid는 JavaScript로 렌더링되므로, 서버사이드에서 이미지로 변환하려면 실제 브라우저가 필요하다.
-Playwright가 headless 브라우저로 Mermaid를 렌더링하고 스크린샷을 찍어 PNG로 저장하는 방식으로 동작한다.
+Playwright가 headless 브라우저로 Mermaid를 렌더링하고 스크린샷을 찍어 PNG로 저장한다.
 
 ### 3. 시각적 회귀 테스트(Visual Regression Testing)
 
@@ -104,7 +104,7 @@ flowchart TD
 
 ### 오류 1: `browserType.launch: Executable doesn't exist` (기본 경로 문제)
 
-가장 흔하게 마주치는 오류다.[^1]
+가장 흔한 오류다.[^1]
 
 ```bash
 Error: Failed to launch chromium because executable doesn't exist
@@ -118,7 +118,7 @@ Error: browserType.launch: Executable doesn't exist at /home/runner/.cache/ms-pl
 
 - `npm ci`로 패키지를 설치할 때 Playwright 패키지 자체는 설치되지만, **브라우저 바이너리는 별도로 설치해야 한다.**
 - `npx playwright install`을 실행하지 않았거나, 실행했더라도 설치 경로가 달라 실행 시점에 찾지 못하는 경우 발생한다.
-- 권한 문제: 기본 경로에 대한 쓰기 권한이 없는 경우.
+- 권한 문제: 기본 경로에 쓰기 권한이 없는 경우.
 
 #### 해결 방법
 
@@ -226,7 +226,7 @@ GitHub Actions의 `ubuntu-latest` 이미지는 최소 설치 상태로 시작하
   run: npx playwright install --with-deps
 ```
 
-`--with-deps`가 가장 간단한 해결책이다. 필요한 모든 시스템 라이브러리를 자동으로 apt-get으로 설치해준다.
+`--with-deps`를 쓰는 방법이 가장 간단하다. 필요한 시스템 라이브러리를 모두 apt-get으로 자동 설치한다.
 
 특정 브라우저만 필요하다면:
 
@@ -237,7 +237,7 @@ GitHub Actions의 `ubuntu-latest` 이미지는 최소 설치 상태로 시작하
 
 ---
 
-### 오류 4: 캐시 문제로 인한 오류
+### 오류 4: 캐시 오류
 
 ```bash
 Error: browserType.launch: Browser closed unexpectedly!
@@ -255,7 +255,7 @@ TROUBLESHOOTING: https://playwright.dev/docs/troubleshooting
 
 #### 해결 방법
 
-캐시 키에 Playwright 버전을 포함시켜 버전이 바뀌면 자동으로 새로 받도록 한다.
+캐시 키에 Playwright 버전을 넣어 버전이 바뀌면 자동으로 새로 받도록 한다.
 
 ```yaml
 - name: Cache Playwright browsers
@@ -279,7 +279,7 @@ TROUBLESHOOTING: https://playwright.dev/docs/troubleshooting
 ## GitHub Actions 캐시 전략
 
 매번 Playwright 브라우저를 새로 다운로드하면 CI 실행 시간이 길어진다.
-`actions/cache`를 사용해 브라우저를 캐싱하면 이를 크게 줄일 수 있다.
+`actions/cache`를 사용해 브라우저를 캐싱하면 이 시간을 줄일 수 있다.
 
 ### 캐싱 원리
 
@@ -376,7 +376,7 @@ jobs:
           retention-days: 7
 ```
 
-### 주요 포인트 설명
+### 설정 설명
 
 **`npm ci` 사용 이유**[^4][^5]
 
@@ -385,7 +385,7 @@ jobs:
 - `node_modules`를 먼저 삭제 후 재설치 (클린 환경 보장)
 - `package-lock.json`을 수정하지 않음
 
-CI 환경에서는 항상 `npm ci`를 사용하는 것이 좋다.
+CI 환경에서는 항상 `npm ci`를 쓴다.
 
 **`if: steps.playwright-cache.outputs.cache-hit != 'true'`**
 
@@ -527,7 +527,7 @@ npx playwright test --headed --slow-mo=500
 
 ### 스크린샷 및 비디오 녹화
 
-`playwright.config.ts`에서 실패 시 자동으로 증거를 남길 수 있다:
+`playwright.config.ts`에서 실패 시 기록을 자동으로 남길 수 있다:
 
 ```typescript
 import { defineConfig } from '@playwright/test';
@@ -582,7 +582,7 @@ sudo npx playwright install
 npx playwright test
 ```
 
-환경 변수로 경로를 명시하거나, `sudo` 없이 설치하는 것이 맞다.
+환경 변수로 경로를 명시하거나, `sudo` 없이 설치한다.
 
 ### 3. CI와 CD 파이프라인 분리 시 캐시 미공유
 
@@ -607,8 +607,8 @@ jobs:
 
 ### 4. `playwright.config.ts` 없이 실행
 
-Playwright는 기본 설정 파일 없이도 실행되지만, 잘못된 기본값을 사용할 수 있다.
-프로젝트 루트에 `playwright.config.ts`를 항상 명시적으로 작성하는 것이 좋다.
+Playwright는 기본 설정 파일 없이도 실행되지만, 기본값이 프로젝트에 맞지 않을 수 있다.
+프로젝트 루트에 `playwright.config.ts`를 직접 작성해 두는 편이 낫다.
 
 ```typescript
 import { defineConfig, devices } from '@playwright/test';
@@ -656,8 +656,8 @@ export default defineConfig({
 
 ### 문제 발생 배경
 
-- 로컬 환경에서는 정상적으로 작동하는 Gatsby 블로그가 CI/CD 파이프라인에서 Playwright 브라우저 설치 오류로 인한 빌드 실패가 발생했다.
-- 특히, Playwright 설치 후, 브라우저 실행할 때 경로가 제대로 설정되지 않아 발생하였다.[^1]
+- 로컬 환경에서는 정상 작동하는 Gatsby 블로그가 CI/CD 파이프라인에서는 Playwright 브라우저 설치 오류로 빌드에 실패했다.
+- Playwright 설치 후 브라우저를 실행할 때 경로가 제대로 설정되지 않은 것이 원인이었다.[^1]
 
 ```bash
 Error: Failed to launch chromium because executable doesn't exist
@@ -691,9 +691,9 @@ browserType.launch: Executable doesn't exist at /home/runner/.cache/ms-playwrigh
 
 ## 결론
 
-Playwright는 강력한 E2E 테스트 도구이지만, CI/CD 환경에서 처음 설정할 때 브라우저 설치 경로 문제로 어려움을 겪는 경우가 많다.
+Playwright는 E2E 테스트 도구이고, CI/CD 환경에서 처음 설정할 때 브라우저 설치 경로 문제가 자주 생긴다.
 
-핵심 체크리스트:
+체크리스트:
 
 1. `npm ci`로 의존성 설치 후 반드시 `npx playwright install --with-deps`로 브라우저 설치
 2. `PLAYWRIGHT_BROWSERS_PATH` 환경 변수로 설치 경로 명시
@@ -702,7 +702,7 @@ Playwright는 강력한 E2E 테스트 도구이지만, CI/CD 환경에서 처음
 5. 실패 시 스크린샷/trace 저장으로 디버깅 편의성 확보
 6. Docker 환경에서는 Playwright 공식 이미지 활용
 
-이러한 설정을 갖추면 로컬 환경과 CI/CD 환경 모두에서 안정적인 테스트 실행이 가능하다.
+이 설정을 갖추면 로컬 환경과 CI/CD 환경 모두에서 테스트를 안정적으로 실행할 수 있다.
 
 [^1]: https://github.com/microsoft/playwright/issues/13188
 [^2]: https://playwright.dev/
@@ -716,6 +716,6 @@ Playwright는 강력한 E2E 테스트 도구이지만, CI/CD 환경에서 처음
 
 ## 이어서 읽기
 
-- [🚀 Playwright browserType.launch 오류 해결](/playwright-browsertype-launch-error/) — Playwright 오류 2편: Chromium 버전 충돌 심화 가이드
-- [🚀 Gatsby 블로그 SEO 설정 가이드](/gatsby-seo-setup/) — GitHub Actions로 Gatsby 배포 자동화
-- [🐳 Docker 입문: 컨테이너로 개발 환경 통일하기](/docker-getting-started/) — CI 환경을 Docker로 표준화하는 방법
+- [Playwright browserType.launch 오류 해결](/playwright-browsertype-launch-error/): Playwright 오류 2편, Chromium 버전 충돌 심화 가이드
+- [Gatsby 블로그 SEO 설정 가이드](/gatsby-seo-setup/): GitHub Actions로 Gatsby 배포 자동화
+- [Docker 입문: 컨테이너로 개발 환경 통일하기](/docker-getting-started/): CI 환경을 Docker로 표준화하는 방법

@@ -1,6 +1,6 @@
 ---
-title: "⚡ JavaScript 비동기 처리 완전 가이드: Event Loop부터 async/await까지"
-description: "JavaScript의 싱글 스레드 구조와 Event Loop 동작 원리를 이해하고, Callback Hell → Promise → async/await로 이어지는 비동기 처리의 진화 과정을 코드와 함께 완전히 정리합니다."
+title: "JavaScript 비동기 처리 가이드: Event Loop부터 async/await까지"
+description: "JavaScript의 싱글 스레드 구조와 Event Loop 동작 원리를 이해하고, Callback Hell → Promise → async/await로 이어지는 비동기 처리 방식의 변화를 코드와 함께 정리합니다."
 date: 2026-04-20
 update: 2026-04-20
 tags:
@@ -13,15 +13,15 @@ tags:
 series: "JavaScript 핵심"
 ---
 
-JavaScript를 처음 배울 때 가장 헷갈리는 개념 중 하나가 비동기 처리다.
+JavaScript를 처음 배울 때 헷갈리는 개념 중 하나가 비동기 처리다.
 
-`setTimeout`이 왜 나중에 실행되는지, `Promise`가 뭔지, `await`를 붙이면 왜 기다리는지 — 이 모든 것의 뿌리는 JavaScript의 **싱글 스레드** 구조와 **Event Loop**에 있다. 이 글을 읽고 나면 "어, 이 코드가 왜 이 순서로 찍히지?"라는 의문이 사라질 거다.
+`setTimeout`이 왜 나중에 실행되는지, `Promise`가 뭔지, `await`를 붙이면 왜 기다리는지는 모두 JavaScript의 **싱글 스레드** 구조와 **Event Loop**로 설명된다. 이 글을 읽고 나면 "어, 이 코드가 왜 이 순서로 찍히지?"라는 의문이 사라질 거다.
 
 ---
 
 ## 왜 비동기가 필요한가
 
-JavaScript는 싱글 스레드(Single Thread) 언어다. 즉, 한 번에 하나의 작업만 처리할 수 있다.
+JavaScript는 싱글 스레드(Single Thread) 언어다. 한 번에 하나의 작업만 처리할 수 있다.
 
 만약 모든 작업이 동기적으로 처리된다면 이런 문제가 생긴다:
 
@@ -32,7 +32,7 @@ console.log(data);              // 3초 동안 브라우저가 완전히 멈춤
 doOtherWork();                  // 3초 뒤에나 실행
 ```
 
-서버 응답을 기다리는 3초 동안 버튼 클릭도 안 되고, 애니메이션도 멈추고, 스크롤도 안 된다. 사용자 입장에서는 브라우저가 죽은 것처럼 보인다.
+서버 응답을 기다리는 3초 동안 버튼 클릭도 안 되고, 애니메이션도 멈추고, 스크롤도 안 된다. 사용자 입장에서는 브라우저가 멈춘 것처럼 보인다.
 
 비동기 처리는 이 문제를 해결한다. **기다려야 하는 작업은 백그라운드로 넘기고, 그동안 다른 작업을 계속 처리하는 방식**이다.
 
@@ -54,22 +54,22 @@ doOtherWork(); // 서버 응답을 기다리지 않고 즉시 실행
 %%{init: {'theme': 'base', 'themeVariables': {'fontSize': '14px'}}}%%
 graph TB
     subgraph "JavaScript 엔진 (V8)"
-        CS["📚 Call Stack\n(콜 스택)\n현재 실행 중인 함수들"]
-        HEAP["🗃️ Heap\n객체 메모리 할당"]
+        CS["Call Stack\n(콜 스택)\n현재 실행 중인 함수들"]
+        HEAP["Heap\n객체 메모리 할당"]
     end
 
     subgraph "Web APIs (브라우저 제공)"
-        TIMER["⏱️ setTimeout / setInterval"]
-        FETCH["🌐 fetch / XMLHttpRequest"]
-        DOM["🖱️ DOM Events"]
+        TIMER["setTimeout / setInterval"]
+        FETCH["fetch / XMLHttpRequest"]
+        DOM["DOM Events"]
     end
 
     subgraph "큐 (Queue)"
-        MQ["⚡ Microtask Queue\nPromise .then, queueMicrotask"]
-        TQ["📋 Task Queue (Callback Queue)\nsetTimeout, setInterval, DOM Events"]
+        MQ["Microtask Queue\nPromise .then, queueMicrotask"]
+        TQ["Task Queue (Callback Queue)\nsetTimeout, setInterval, DOM Events"]
     end
 
-    EL["🔄 Event Loop"]
+    EL["Event Loop"]
 
     CS -->|"비동기 작업 위임"| TIMER
     CS -->|"비동기 작업 위임"| FETCH
@@ -110,7 +110,7 @@ graph TB
 
 **Microtask Queue**
 - Promise의 `.then()`, `.catch()`, `queueMicrotask()`가 등록되는 곳
-- Task Queue보다 **우선순위가 높다** (이게 핵심!)
+- Task Queue보다 **우선순위가 높다**
 
 **Event Loop**
 - Call Stack이 비어있으면 Queue에서 콜백을 꺼내 실행
@@ -118,7 +118,7 @@ graph TB
 
 ---
 
-## Event Loop 동작 순서 — 코드로 직접 추적
+## Event Loop 동작 순서: 코드로 추적
 
 이 코드의 출력 순서를 예측해보자:
 
@@ -178,13 +178,13 @@ console.log('4');
 
 ### 왜 Microtask Queue가 우선인가
 
-Promise 기반의 작업(네트워크 응답 처리 등)은 일반 타이머보다 더 빠르게 처리되어야 하는 경우가 많다. Microtask는 "현재 작업이 끝나면 바로 처리할 것들"이고, Task는 "다음 이벤트 루프 사이클에서 처리할 것들"이다.
+Promise 기반의 작업(네트워크 응답 처리 등)은 일반 타이머보다 먼저 처리돼야 하는 경우가 많다. Microtask는 "현재 작업이 끝나면 바로 처리할 것들"이고, Task는 "다음 이벤트 루프 사이클에서 처리할 것들"이다.
 
 ---
 
 ## Callback 방식과 Callback Hell
 
-초기 JavaScript의 비동기 처리는 콜백 함수로 이루어졌다.
+초기 JavaScript는 비동기 처리를 콜백 함수로 했다.
 
 ```javascript
 // 간단한 콜백
@@ -227,14 +227,14 @@ getUser(1, function(err, user) {
 
 Callback Hell의 문제점:
 
-1. **가독성** — 들여쓰기가 오른쪽으로 계속 밀린다 (피라미드 패턴)
-2. **에러 처리** — 각 단계마다 에러를 개별적으로 처리해야 한다
-3. **유지보수** — 순서 변경, 로직 추가가 극도로 어렵다
-4. **재사용** — 로직을 분리하기 어렵다
+1. **가독성**: 들여쓰기가 오른쪽으로 계속 밀린다 (피라미드 패턴)
+2. **에러 처리**: 각 단계마다 에러를 개별적으로 처리해야 한다
+3. **유지보수**: 순서 변경, 로직 추가가 어렵다
+4. **재사용**: 로직을 분리하기 어렵다
 
 ---
 
-## Promise 완전 정복
+## Promise
 
 Promise는 ES2015(ES6)에서 도입된 비동기 처리 객체다. "나중에 값을 주겠다는 약속"이라고 생각하면 된다.
 
@@ -302,7 +302,7 @@ getUser(1)
   .catch(err => handleError(err));  // 에러 한 곳에서 처리
 ```
 
-훨씬 깔끔해졌다. 들여쓰기가 줄고, 에러도 한 곳에서 처리된다.
+들여쓰기가 줄고, 에러도 한 곳에서 처리된다.
 
 ### Promise 정적 메서드 비교
 
@@ -357,7 +357,7 @@ Promise.any([
 
 ## async/await
 
-async/await는 ES2017에서 도입됐다. Promise를 더 읽기 쉬운 형태로 쓸 수 있게 해주는 **문법적 설탕(Syntactic Sugar)**이다. 내부적으로는 Promise와 완전히 동일하게 동작한다.
+async/await는 ES2017에서 도입됐다. Promise를 더 읽기 쉬운 형태로 쓸 수 있게 해주는 **문법적 설탕(Syntactic Sugar)**이다. 내부에서는 Promise와 같은 방식으로 동작한다.
 
 ### 기본 문법
 
@@ -402,10 +402,10 @@ async function getOrderInfo(userId) {
 
 ### 병렬 실행 vs 순차 실행
 
-async/await를 쓸 때 가장 흔한 실수가 불필요하게 순차 실행하는 것이다.
+async/await를 쓸 때 흔한 실수는 동시에 처리해도 되는 작업을 차례로 실행하는 경우다.
 
 ```javascript
-// ❌ 나쁜 예: 순차 실행 (느림)
+// 나쁜 예: 순차 실행 (느림)
 async function bad() {
   const user = await getUser(1);     // 1초
   const posts = await getPosts(1);   // 1초
@@ -413,7 +413,7 @@ async function bad() {
   // 총 3초 소요
 }
 
-// ✅ 좋은 예: 병렬 실행 (빠름)
+// 좋은 예: 병렬 실행 (빠름)
 async function good() {
   const [user, posts, comments] = await Promise.all([
     getUser(1),
@@ -428,51 +428,51 @@ async function good() {
 
 ### 자주 하는 실수
 
-**① await 빠뜨리기**
+**1. await 빠뜨리기**
 
 ```javascript
 async function getUserName(id) {
-  const user = getUser(id); // ❌ await 빠뜨림!
+  const user = getUser(id); // 잘못된 코드: await 빠뜨림!
   return user.name; // user는 Promise 객체 → undefined
 }
 
 async function getUserName(id) {
-  const user = await getUser(id); // ✅
+  const user = await getUser(id); // 올바른 코드
   return user.name;
 }
 ```
 
-**② async 아닌 곳에서 await 쓰기**
+**2. async 아닌 곳에서 await 쓰기**
 
 ```javascript
-// ❌ 오류: await는 async 함수 안에서만
+// 잘못된 코드: await는 async 함수 안에서만
 function getData() {
   const data = await fetch('/api/data'); // SyntaxError
 }
 
-// ✅
+// 올바른 코드
 async function getData() {
   const data = await fetch('/api/data');
 }
 ```
 
-**③ 반복문 안에서의 await**
+**3. 반복문 안에서의 await**
 
 ```javascript
 const ids = [1, 2, 3, 4, 5];
 
-// ❌ forEach는 async/await와 잘 맞지 않는다
+// 잘못된 코드: forEach는 async/await와 잘 맞지 않는다
 ids.forEach(async (id) => {
   const user = await getUser(id); // 기다리지 않음
 });
 
-// ✅ for...of 사용 (순차 실행)
+// 올바른 코드: for...of 사용 (순차 실행)
 for (const id of ids) {
   const user = await getUser(id);
   console.log(user);
 }
 
-// ✅ 병렬 실행이 필요하면
+// 올바른 코드: 병렬 실행이 필요하면
 const users = await Promise.all(ids.map(id => getUser(id)));
 ```
 
@@ -638,7 +638,7 @@ async function searchUsers(query) {
 |---|---|---|---|
 | **Callback** | 간단, 추가 라이브러리 불필요 | Callback Hell, 에러 처리 불편 | 레거시 코드, 간단한 단일 비동기 |
 | **Promise** | 체이닝 가능, 에러 처리 명확 | 장황한 `.then()` 체인 | 여러 Promise 조합 (`Promise.all` 등) |
-| **async/await** | 가독성 최고, 동기 코드처럼 작성 | try/catch 필수, 오래된 브라우저 미지원 | 대부분의 경우 권장 |
+| **async/await** | 읽기 쉬움, 동기 코드처럼 작성 | try/catch 필수, 오래된 브라우저 미지원 | 대부분의 경우 권장 |
 
 **실무 권장**: 기본은 `async/await` + `try/catch`로 작성하고, 여러 Promise를 동시에 처리할 때는 `Promise.all` / `Promise.allSettled`를 `await`와 함께 사용한다.
 
@@ -666,7 +666,7 @@ async function loadDashboard(userId) {
 
 ---
 
-JavaScript 비동기 처리의 핵심은 **Event Loop의 동작 원리**를 이해하는 것이다. Call Stack이 비면 Microtask Queue → Task Queue 순서로 처리된다는 것만 기억해도 코드 실행 순서를 머릿속에서 추적할 수 있다.
+JavaScript 비동기 처리를 이해하려면 **Event Loop의 동작 원리**를 알아야 한다. Call Stack이 비면 Microtask Queue → Task Queue 순서로 처리된다는 것만 기억해도 코드 실행 순서를 머릿속에서 추적할 수 있다.
 
 다음 글에서는 이 비동기 처리를 React에서 어떻게 다루는지 (useEffect, 커스텀 훅, React Query) 알아볼 예정이다.
 
@@ -674,6 +674,6 @@ JavaScript 비동기 처리의 핵심은 **Event Loop의 동작 원리**를 이�
 
 ## 이어서 읽기
 
-- [🔷 TypeScript 입문: JavaScript 개발자를 위한 타입 시스템](/typescript-getting-started/) — JavaScript를 더 안전하게 쓰는 방법
-- [📘 React Hooks 완전 정복](/React-3-Hooks/) — useEffect에서 비동기 처리 다루는 방법
-- [🎨 CSS Flexbox & Grid 완전 정복](/css-layout-guide/) — JavaScript와 함께 배우는 프론트엔드 기초
+- [TypeScript 입문: JavaScript 개발자를 위한 타입 시스템 가이드](/typescript-getting-started/): JavaScript를 더 안전하게 쓰는 방법
+- [React Hooks 정리: useState, useEffect, useRef, useMemo, useCallback 가이드](/React-3-Hooks/): useEffect에서 비동기 처리 다루는 방법
+- [CSS Flexbox와 Grid 정리: 언제 무엇을 쓰는가](/css-layout-guide/): JavaScript와 함께 배우는 프론트엔드 기초

@@ -1,6 +1,6 @@
 ---
 title: "React vs Vue vs Angular 비교: 2025년 기준 프레임워크 선택 가이드"
-description: "React, Vue, Angular를 학습 곡선, 성능, 생태계, 채용 시장 기준으로 완전 비교합니다. 스타트업엔 React, 소규모 팀엔 Vue, 엔터프라이즈엔 Angular를 추천하는 이유를 실제 코드와 함께 설명합니다."
+description: "React, Vue, Angular를 학습 곡선, 성능, 생태계, 채용 시장 기준으로 비교합니다. 스타트업엔 React, 소규모 팀엔 Vue, 엔터프라이즈엔 Angular를 추천하는 이유를 실제 코드와 함께 설명합니다."
 date: 2024-11-24
 update: 2024-11-24
 tags:
@@ -14,7 +14,7 @@ series: "프론트엔드 프레임워크 비교"
 
 ## React vs Vue vs Angular: 어떤 것을 선택해야 할까?
 
-웹 개발을 시작하려는 모두가 한 번쯤 고민하는 질문이다. React, Vue, Angular — 셋 다 좋다는 말만 들려온다. 이 글에서는 생태계 현황, 렌더링 방식, 번들 크기, 학습 곡선, 상태 관리, TypeScript 지원, SSR까지 실제 수치와 코드 예제를 들어 철저하게 비교한다.
+웹 개발을 시작할 때 자주 나오는 질문이다. React, Vue, Angular 셋 다 좋다는 말만 들려온다. 이 글에서는 생태계 현황, 렌더링 방식, 번들 크기, 학습 곡선, 상태 관리, TypeScript 지원, SSR까지 실제 수치와 코드 예제로 비교한다.
 
 ---
 
@@ -30,7 +30,7 @@ series: "프론트엔드 프레임워크 비교"
 | vue | 약 470만 회 | 안정적 성장 |
 | @angular/core | 약 310만 회 | 안정적 유지 |
 
-React가 압도적으로 많다. 하지만 다운로드 수가 곧 "더 좋은 프레임워크"를 의미하지는 않는다.
+React가 가장 많다. 하지만 다운로드 수가 많다고 "더 좋은 프레임워크"인 것은 아니다.
 
 ### GitHub Stars (2024년 말 기준)
 
@@ -40,7 +40,7 @@ React가 압도적으로 많다. 하지만 다운로드 수가 곧 "더 좋은 �
 | vuejs/vue | ~208,000 |
 | angular/angular | ~96,000 |
 
-Vue는 Stars 수로는 React와 거의 비슷하다. Angular는 Stars가 적지만, 기업 환경에서의 채택률은 높다.
+Vue는 Stars 수로는 React와 거의 비슷하다. Angular는 Stars가 적지만, 기업 환경에서 채택률은 높다.
 
 ### Stack Overflow 개발자 설문 (2024)
 
@@ -49,13 +49,13 @@ Vue는 Stars 수로는 React와 거의 비슷하다. Angular는 Stars가 적지�
 - Vue.js: 15.4%
 - Angular: 17.1%
 
-Angular가 Vue보다 사용률이 높은 것은 기업용 대형 프로젝트에서의 강세 때문이다.
+Angular가 Vue보다 사용률이 높은 것은 기업용 대형 프로젝트에서 많이 쓰이기 때문이다.
 
 ---
 
 ## 2. 각 프레임워크 소개
 
-### React — 라이브러리인가, 프레임워크인가?
+### React: 라이브러리인가, 프레임워크인가?
 
 React는 엄밀히 말하면 **UI 라이브러리**다. Facebook(현 Meta)에서 2013년 오픈소스로 공개했다. 라우팅, 상태 관리, HTTP 클라이언트 등은 서드파티 라이브러리를 선택해서 조합해야 한다. 이 유연함이 장점이자 단점이다.
 
@@ -65,17 +65,17 @@ React는 엄밀히 말하면 **UI 라이브러리**다. Facebook(현 Meta)에서
 - 단방향 데이터 흐름
 - Hooks(16.8+)로 함수형 프로그래밍 강화
 
-### Vue.js — 직관적인 프로그레시브 프레임워크
+### Vue.js: 프로그레시브 프레임워크
 
-Evan You가 2014년 Angular에서 영감을 받아 만들었다. "프로그레시브 프레임워크"를 표방하며, 기존 프로젝트에 점진적으로 도입할 수 있다. Vue 3(2020년 출시)부터 Composition API가 추가되어 React Hooks와 유사한 방식으로 코드 작성이 가능해졌다.
+Evan You가 2014년 Angular에서 영감을 받아 만들었다. "프로그레시브 프레임워크"를 표방하며, 기존 프로젝트에 점진적으로 도입할 수 있다. Vue 3(2020년 출시)부터 Composition API가 추가되어 React Hooks와 비슷한 방식으로 코드를 작성할 수 있게 되었다.
 
 **주요 특징:**
 - Single File Component(SFC): `.vue` 파일에 template, script, style 통합
 - Reactivity System: 데이터 변경을 자동으로 추적
 - Options API(전통적) + Composition API(현대적) 선택 가능
-- 부드러운 학습 곡선
+- 완만한 학습 곡선
 
-### Angular — 완전한 엔터프라이즈 프레임워크
+### Angular: 기능을 모두 내장한 엔터프라이즈 프레임워크
 
 Google이 개발한 TypeScript 기반 풀 프레임워크다. AngularJS(2010)를 완전히 재작성한 Angular 2(2016)를 기점으로 버전이 올라가고 있다. 라우팅, HTTP, 폼, 상태 관리, 의존성 주입 등이 모두 내장되어 있다.
 
@@ -83,7 +83,7 @@ Google이 개발한 TypeScript 기반 풀 프레임워크다. AngularJS(2010)를
 - TypeScript 기본 채택 (JavaScript도 지원)
 - 의존성 주입(Dependency Injection) 내장
 - RxJS 기반 반응형 프로그래밍
-- Angular CLI로 강력한 개발 도구 제공
+- Angular CLI 개발 도구 제공
 
 ---
 
@@ -98,7 +98,7 @@ State 변경 → Virtual DOM 업데이트 → Diffing 알고리즘 → 실제 DO
 ```
 
 **Diffing 알고리즘 (Reconciliation):**
-React는 이전 Virtual DOM과 새 Virtual DOM을 비교하여 실제로 변경된 부분만 DOM에 반영한다. 이를 통해 직접 DOM 조작보다 효율적인 업데이트가 가능하다.
+React는 이전 Virtual DOM과 새 Virtual DOM을 비교하여 실제로 변경된 부분만 DOM에 반영한다. 그래서 DOM을 직접 조작할 때보다 효율적으로 업데이트할 수 있다.
 
 ```jsx
 // State가 변경되면 React가 자동으로 최적의 DOM 업데이트를 처리
@@ -118,7 +118,7 @@ function App() {
 }
 ```
 
-React 18부터는 **Concurrent Mode**가 도입되어, 렌더링 작업을 우선순위에 따라 중단/재개할 수 있어 더 유연한 성능 최적화가 가능하다.
+React 18부터는 **Concurrent Mode**가 도입되어 렌더링 작업을 우선순위에 따라 중단/재개할 수 있어 상황에 맞게 성능을 최적화할 수 있다.
 
 ### Vue.js: Reactivity System
 
@@ -150,7 +150,7 @@ Vue의 반응형 시스템은 **정확히 어떤 데이터가 어떤 뷰에 영�
 
 ### Angular: Zone.js와 Change Detection
 
-Angular는 **Zone.js**를 통해 변경 감지를 수행한다. Zone.js는 비동기 작업(setTimeout, HTTP 요청 등)을 가로채서 완료 시 Angular에게 알린다. Angular는 알림을 받으면 컴포넌트 트리를 검사하여 변경된 부분을 찾는다.
+Angular는 **Zone.js**로 변경을 감지한다. Zone.js는 비동기 작업(setTimeout, HTTP 요청 등)을 가로채서 작업이 끝나면 Angular에 알린다. Angular는 알림을 받으면 컴포넌트 트리를 검사하여 변경된 부분을 찾는다.
 
 ```typescript
 @Component({
@@ -178,7 +178,7 @@ Angular 17+부터는 **Signals**라는 새로운 반응형 시스템이 도입�
 
 ## 4. 번들 크기 비교
 
-번들 크기는 초기 로드 성능에 직접적인 영향을 미친다.
+번들 크기는 초기 로드 성능에 바로 영향을 준다.
 
 | 프레임워크 | 프레임워크 자체 크기 (gzip) | 최소 Hello World 앱 |
 |---|---|---|
@@ -188,7 +188,7 @@ Angular 17+부터는 **Signals**라는 새로운 반응형 시스템이 도입�
 
 **주의사항:**
 - 위 수치는 프로덕션 빌드 기준이며, Tree Shaking 적용 여부에 따라 달라진다.
-- Angular는 초기 번들이 크지만, Lazy Loading을 적용하면 첫 화면 로드 크기를 크게 줄일 수 있다.
+- Angular는 초기 번들이 크지만, Lazy Loading을 적용하면 첫 화면 로드 크기를 줄일 수 있다.
 - 실제 앱 크기는 사용하는 라이브러리(상태 관리, 라우팅 등)를 합산해야 한다.
 
 ### React 전체 스택 실제 크기 예시
@@ -226,7 +226,7 @@ HTML, CSS, JavaScript 기초가 있다면 Vue는 가장 빠르게 배울 수 있
 - **3주차**: Vue Router, Pinia 상태 관리
 - **4주차**: 실전 프로젝트, Nuxt.js 입문
 
-Vue의 Options API는 HTML/CSS/JS를 각각 분리하여 직관적이다. 단일 파일 컴포넌트(SFC)가 HTML 개발 경험과 가장 유사하다.
+Vue의 Options API는 HTML/CSS/JS를 각각 분리하는 구조라 이해하기 쉽다. 단일 파일 컴포넌트(SFC)가 HTML 개발 경험과 가장 유사하다.
 
 ### React: 중간 학습 곡선 (4~8주)
 
@@ -252,9 +252,9 @@ Angular는 배울 것이 많다. 하지만 한 번 익히면 일관된 방식으
 
 ---
 
-## 6. 실제 코드 비교 — 같은 컴포넌트 세 가지로 구현
+## 6. 실제 코드 비교: 같은 컴포넌트를 세 프레임워크로 구현
 
-카운터 + 할 일 추가 기능을 세 프레임워크로 구현하여 직접 비교해보자.
+카운터 + 할 일 추가 기능을 세 프레임워크로 구현해 비교한다.
 
 ### React 버전
 
@@ -401,9 +401,9 @@ export class AppComponent {
 ```
 
 **코드 비교 요약:**
-- Vue가 가장 짧고 직관적이다 (v-model로 양방향 바인딩)
+- Vue가 가장 짧다 (v-model로 양방향 바인딩)
 - React는 단방향 바인딩이라 onChange 핸들러가 필요하지만 명시적이다
-- Angular는 가장 장황하지만 타입 안전성이 높고 구조가 명확하다
+- Angular는 코드가 가장 길지만 타입 안전성이 높고 구조를 파악하기 쉽다
 
 ---
 
@@ -460,7 +460,7 @@ function Counter() {
 }
 ```
 
-Zustand는 설정이 거의 없고, 코드량이 Redux의 1/3 수준이라 소중간 규모 프로젝트에 적합하다.
+Zustand는 설정이 거의 없고, 코드량이 Redux의 1/3 수준이라 중소 규모 프로젝트에 맞는다.
 
 ### Vue: Pinia (공식 상태 관리)
 
@@ -493,11 +493,11 @@ const counter = useCounterStore()
 </template>
 ```
 
-Pinia는 DevTools 지원, TypeScript 친화적, 간단한 API가 강점이다.
+Pinia의 장점은 DevTools 지원, TypeScript와 함께 쓰기 쉬운 점, 간단한 API다.
 
 ### Angular: NgRx vs 서비스 + BehaviorSubject
 
-Angular는 내장 서비스와 RxJS만으로도 충분한 상태 관리가 가능하다.
+Angular는 내장 서비스와 RxJS만으로도 상태를 충분히 관리할 수 있다.
 
 ```typescript
 // counter.service.ts
@@ -628,13 +628,13 @@ export class ButtonComponent {
 }
 ```
 
-Angular는 TypeScript를 처음부터 전제로 설계되어 타입 시스템이 가장 촘촘하다.
+Angular는 처음부터 TypeScript를 기반으로 설계되어 타입 검사가 가장 엄격하다.
 
 ---
 
 ## 9. Server-Side Rendering (SSR) 비교
 
-SEO와 초기 로드 성능을 위해 SSR이 중요해진 요즘, 각 프레임워크의 SSR 솔루션을 비교한다.
+SEO와 초기 로드 성능 때문에 SSR이 중요해졌다. 각 프레임워크의 SSR 솔루션을 비교한다.
 
 ### React: Next.js
 
@@ -722,12 +722,12 @@ export const serverConfig: ApplicationConfig = {
 
 ## 10. 취업 시장에서의 수요 (한국 기준)
 
-2024~2025년 국내 채용 공고를 기준으로 한 대략적인 수요다.
+2024~2025년 국내 채용 공고를 기준으로 본 대략적인 수요다.
 
 ### 직군별 선호도
 
 **스타트업/소규모:**
-- React 압도적 우세 (60~70%)
+- React 우세 (60~70%)
 - Vue.js (20~30%)
 - Angular는 드물다
 
@@ -747,7 +747,7 @@ export const serverConfig: ApplicationConfig = {
 
 ### 연봉과의 상관관계
 
-특정 프레임워크가 연봉에 직접 영향을 미치지는 않는다. 하지만 React는 채용 공고 수가 많아 이직 기회가 많고, Angular 전문가는 수요 대비 공급이 적어 특정 기업에서 높게 평가받기도 한다.
+특정 프레임워크가 연봉에 직접 영향을 주지는 않는다. 하지만 React는 채용 공고 수가 많아 이직 기회가 많고, Angular 전문가는 수요 대비 공급이 적어 특정 기업에서 높게 평가받기도 한다.
 
 ---
 
@@ -768,9 +768,9 @@ export const serverConfig: ApplicationConfig = {
 **React 추천**
 
 이유:
-- 채용 공고 수가 압도적으로 많다
-- 스타트업부터 대기업까지 넓게 채택되어 있다
-- React를 잘 하면 Next.js로 풀스택까지 가능하다
+- 채용 공고 수가 가장 많다
+- 스타트업부터 대기업까지 널리 쓰인다
+- React를 능숙하게 다루면 Next.js로 풀스택 개발까지 할 수 있다
 - 커뮤니티, 강의, 문서 자료가 가장 풍부하다
 
 ### 대규모 기업용 프로젝트
@@ -780,7 +780,7 @@ export const serverConfig: ApplicationConfig = {
 이유:
 - 강한 타입 시스템으로 대규모 팀에서 코드 일관성 유지
 - 의존성 주입으로 테스트 용이성 높음
-- "다 내장되어 있다"는 장점이 대형 프로젝트에서 빛을 발함
+- 필요한 기능이 기본으로 들어 있어 대형 프로젝트에 유리함
 - Google의 지속적인 지원
 
 ### 기존 프로젝트에 점진적 도입
@@ -793,7 +793,7 @@ export const serverConfig: ApplicationConfig = {
 
 ---
 
-## 12. 자주 하는 실수와 각 프레임워크별 함정
+## 12. 자주 하는 실수와 프레임워크별 함정
 
 ### React 함정
 
@@ -956,13 +956,13 @@ export class CounterService {}
 
 ## 결론
 
-세 프레임워크 중 "가장 좋은 것"은 없다. 상황에 따라 최선의 선택이 다르다.
+세 프레임워크 중 "가장 좋은 것"은 없다. 상황에 따라 맞는 프레임워크가 다르다.
 
 - **Vue.js**: 빠르게 시작하고 싶다면, 기존 프로젝트에 점진적으로 도입한다면
 - **React**: 취업을 목표로 한다면, 스타트업 환경이라면, 유연한 기술 선택을 원한다면
 - **Angular**: 대규모 팀, 엔터프라이즈 프로젝트, 강한 타입 시스템이 필요하다면
 
-가장 중요한 것은 **하나를 제대로 배우는 것**이다. 하나를 깊이 이해하면 다른 것은 훨씬 빠르게 배울 수 있다. 세 프레임워크 모두 같은 웹 표준과 JavaScript 위에서 동작하기 때문이다.
+**하나를 제대로 배우는 일**이 가장 중요하다. 하나를 깊이 이해하면 다른 것은 더 빨리 배울 수 있다. 세 프레임워크 모두 같은 웹 표준과 JavaScript 위에서 동작하기 때문이다.
 
 ---
 

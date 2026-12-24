@@ -1,6 +1,6 @@
 ---
-title: "🎨 CSS Flexbox & Grid 완전 정복: 언제 뭘 써야 하는가"
-description: "CSS 레이아웃의 핵심인 Flexbox와 Grid를 비교하고, 각 속성의 동작 원리와 실전 패턴을 정리합니다. 카드 그리드, 네비게이션, 반응형 레이아웃 등 실제 UI 구현 예시를 통해 언제 Flexbox를 쓰고 언제 Grid를 써야 하는지 알아봅니다."
+title: "CSS Flexbox와 Grid 정리: 언제 무엇을 쓰는가"
+description: "CSS 레이아웃을 잡는 Flexbox와 Grid를 비교하고, 각 속성의 동작 원리와 실전 패턴을 정리합니다. 카드 그리드, 네비게이션, 반응형 레이아웃 등 실제 UI 구현 예시로 언제 Flexbox를 쓰고 언제 Grid를 써야 하는지 알아봅니다."
 date: 2026-04-20
 update: 2026-04-20
 tags:
@@ -13,25 +13,25 @@ tags:
 series: "CSS 핵심"
 ---
 
-CSS 레이아웃을 처음 배울 때 가장 많이 나오는 질문이 있다.
+CSS 레이아웃을 처음 배울 때 자주 나오는 질문이 있다.
 
 "Flexbox랑 Grid 중에 뭘 써야 해요?"
 
-정답은 "둘 다 알아야 한다"다. 두 기술은 서로 경쟁하는 게 아니라 **다른 문제를 해결**한다. 이 글을 읽고 나면 어떤 상황에서 어떤 걸 써야 하는지 바로 판단할 수 있을 거다.
+정답은 "둘 다 알아야 한다"다. 두 기술은 서로 경쟁하는 게 아니라 **다른 문제를 해결**한다. 이 글에서는 어떤 상황에서 어떤 걸 써야 하는지 판단하는 기준을 정리한다.
 
 ---
 
-## Flexbox vs Grid — 핵심 차이
+## Flexbox vs Grid 차이
 
 ```mermaid
 %%{init: {'theme': 'base', 'themeVariables': {'fontSize': '14px'}}}%%
 graph LR
-    subgraph "Flexbox — 1차원"
+    subgraph "Flexbox, 1차원"
         direction LR
         F1["아이템"] --- F2["아이템"] --- F3["아이템"] --- F4["아이템"]
     end
 
-    subgraph "Grid — 2차원"
+    subgraph "Grid, 2차원"
         direction TB
         G1["아이템"] --- G2["아이템"] --- G3["아이템"]
         G4["아이템"] --- G5["아이템"] --- G6["아이템"]
@@ -53,8 +53,8 @@ graph LR
     style G9 fill:#e74c3c,color:#fff
 ```
 
-- **Flexbox**: 한 방향(행 또는 열)으로 아이템을 배치 — **1차원 레이아웃**
-- **Grid**: 행과 열을 동시에 제어 — **2차원 레이아웃**
+- **Flexbox**: 한 방향(행 또는 열)으로 아이템을 배치하는 **1차원 레이아웃**
+- **Grid**: 행과 열을 동시에 제어하는 **2차원 레이아웃**
 
 ### 선택 기준
 
@@ -68,15 +68,15 @@ graph LR
 | 행과 열의 정렬이 모두 중요한 경우 | **Grid** |
 | 콘텐츠 양에 따라 크기가 달라지는 경우 | **Flexbox** |
 
-두 가지를 함께 쓰는 것도 매우 일반적이다 — Grid로 페이지 레이아웃을 잡고, 각 셀 내부는 Flexbox로 정렬하는 식이다.
+두 가지를 함께 쓰는 경우도 많다. Grid로 페이지 레이아웃을 잡고, 각 셀 내부는 Flexbox로 정렬하는 식이다.
 
 ---
 
-## Flexbox 완전 정복
+## Flexbox 속성 정리
 
 Flexbox는 부모 요소에 `display: flex`를 선언하면 시작된다. 자식 요소들이 자동으로 Flex 아이템이 된다.
 
-### 핵심 개념: 주축과 교차축
+### 기본 개념: 주축과 교차축
 
 ```
 flex-direction: row (기본값)
@@ -168,23 +168,23 @@ flex-direction: row (기본값)
 ### 자주 하는 실수
 
 ```css
-/* ❌ flex 컨테이너 안에서 width 100% 주면 의도대로 안 될 수 있음 */
+/* 잘못된 예: flex 컨테이너 안에서 width 100% 주면 의도대로 안 될 수 있음 */
 .item {
   width: 100%;  /* flex 아이템은 width보다 flex-basis가 우선 */
 }
 
-/* ✅ flex-basis 사용 */
+/* 고친 예: flex-basis 사용 */
 .item {
   flex: 0 0 100%;
 }
 
-/* ❌ flex-shrink 모르고 min-width 설정 */
+/* 잘못된 예: flex-shrink 모르고 min-width 설정 */
 .item {
   /* 기본적으로 아이템은 min-content 크기까지는 줄어들지 않음 */
   /* 텍스트가 긴 아이템이 예상보다 안 줄어들면 아래를 추가 */
 }
 
-/* ✅ 텍스트 넘침 해결 */
+/* 고친 예: 텍스트 넘침 해결 */
 .item {
   min-width: 0;  /* 이걸 추가해야 텍스트가 overflow 처리됨 */
   overflow: hidden;
@@ -301,7 +301,7 @@ footer {
 
 ---
 
-## CSS Grid 완전 정복
+## CSS Grid 속성 정리
 
 Grid는 행(row)과 열(column)을 동시에 정의해서 아이템을 배치한다.
 
@@ -338,7 +338,7 @@ Grid는 행(row)과 열(column)을 동시에 정의해서 아이템을 배치한
 
 ### fr 단위
 
-`fr`은 **fractional unit** — 남은 공간의 비율이다.
+`fr`은 **fractional unit**으로, 남은 공간의 비율을 나타낸다.
 
 ```css
 /* 3:1:1 비율로 나눔 */
@@ -360,7 +360,7 @@ grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 /* 아이템이 3개면 3개가 남은 공간을 균등 분할 */
 ```
 
-대부분의 반응형 카드 그리드에는 `auto-fill`이 더 자연스럽다.
+반응형 카드 그리드에는 보통 `auto-fill`이 더 맞다.
 
 ### Grid 아이템 속성
 
@@ -389,7 +389,7 @@ grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 
 ## Grid 실전 패턴
 
-### 반응형 카드 그리드 (핵심 패턴!)
+### 반응형 카드 그리드 (자주 쓰는 패턴)
 
 ```css
 .card-grid {
@@ -408,7 +408,7 @@ grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 </div>
 ```
 
-이 단 3줄짜리 CSS가 **미디어 쿼리 없이** 완전한 반응형 그리드를 만들어준다.
+이 CSS 3줄로 **미디어 쿼리 없이** 반응형 그리드를 만든다.
 
 - 넓을 때: 4열, 5열, ...
 - 좁을 때: 3열, 2열, 1열
@@ -662,22 +662,22 @@ z-index는 `position`이 설정되어 있거나, Flex/Grid 아이템인 경우�
 
 ---
 
-## Flexbox vs Grid 최종 선택 가이드
+## Flexbox vs Grid 선택 가이드
 
 | 사용 사례 | Flexbox | Grid | 비고 |
 |---|---|---|---|
-| 버튼 그룹, 툴바 | ✅ | - | 1차원 나열 |
-| 네비게이션 메뉴 | ✅ | - | 한 방향 배치 |
-| 카드/아이템 정렬 | △ | ✅ | 반응형이면 Grid |
-| 페이지 전체 레이아웃 | - | ✅ | 2차원 구조 |
-| 수직/수평 가운데 정렬 | ✅ | ✅ | 둘 다 OK |
-| 아이콘 + 텍스트 정렬 | ✅ | - | 컴포넌트 내부 |
-| 이미지 갤러리 | - | ✅ | 2차원 배치 |
-| 반응형 열 레이아웃 | △ | ✅ | Grid가 더 간결 |
-| 콘텐츠 크기에 따른 동적 배치 | ✅ | - | Flex가 유연 |
-| 고정된 열 구조 (테이블형) | - | ✅ | Grid가 명확 |
+| 버튼 그룹, 툴바 | 적합 | - | 1차원 나열 |
+| 네비게이션 메뉴 | 적합 | - | 한 방향 배치 |
+| 카드/아이템 정렬 | 가능 | 적합 | 반응형이면 Grid |
+| 페이지 전체 레이아웃 | - | 적합 | 2차원 구조 |
+| 수직/수평 가운데 정렬 | 적합 | 적합 | 둘 다 OK |
+| 아이콘 + 텍스트 정렬 | 적합 | - | 컴포넌트 내부 |
+| 이미지 갤러리 | - | 적합 | 2차원 배치 |
+| 반응형 열 레이아웃 | 가능 | 적합 | Grid가 더 간결 |
+| 콘텐츠 크기에 따른 동적 배치 | 적합 | - | Flex가 유연 |
+| 고정된 열 구조 (테이블형) | - | 적합 | Grid가 명확 |
 
-**결론**: 컴포넌트 내부 정렬이나 한 방향 나열은 **Flexbox**, 2차원 레이아웃과 전체 페이지 구조는 **Grid**. 그리고 대부분의 프로덕션 UI에서는 **둘을 함께** 쓴다.
+**결론**: 컴포넌트 내부 정렬이나 한 방향 나열은 **Flexbox**, 2차원 레이아웃과 전체 페이지 구조는 **Grid**. 프로덕션 UI에서는 보통 **둘을 함께** 쓴다.
 
 ```css
 /* 실무에서 자주 보이는 조합 */
@@ -718,12 +718,12 @@ z-index는 `position`이 설정되어 있거나, Flex/Grid 아이템인 경우�
 }
 ```
 
-Flexbox와 Grid를 모두 익혔다면 거의 모든 UI 레이아웃을 구현할 수 있다. 처음엔 하나씩 써보면서 익히고, 자연스럽게 상황에 맞게 선택하는 감이 생길 것이다.
+Flexbox와 Grid를 모두 익히면 웹 UI 레이아웃 대부분을 구현할 수 있다. 처음에는 하나씩 써 보며 익히고, 쓰다 보면 상황에 맞는 쪽을 고를 수 있게 된다.
 
 ---
 
 ## 이어서 읽기
 
-- [🌐 웹 접근성의 중요성과 기본 원칙](/web-accessibility-fundamentals/) — 레이아웃을 접근성 있게 만드는 방법
-- [⚡ JavaScript 비동기 처리 완전 가이드](/javascript-async/) — CSS와 함께 배우는 프론트엔드 핵심
-- [🔷 TypeScript 입문](/typescript-getting-started/) — 프론트엔드 개발을 한 단계 올려주는 타입 시스템
+- [웹 접근성의 중요성과 기본 원칙](/web-accessibility-fundamentals/): 레이아웃을 접근성 있게 만드는 방법
+- [JavaScript 비동기 처리 가이드: Event Loop부터 async/await까지](/javascript-async/): CSS와 함께 배우는 프론트엔드 비동기 처리
+- [TypeScript 입문: JavaScript 개발자를 위한 타입 시스템 가이드](/typescript-getting-started/): JavaScript 코드에 타입을 붙이는 방법

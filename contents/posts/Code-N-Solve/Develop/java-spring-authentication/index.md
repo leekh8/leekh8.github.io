@@ -1,5 +1,5 @@
 ---
-title: "Spring Security 인증 구조 완전 정리: UserDetailsService, JWT, 403 오류 해결"
+title: "Spring Security 인증 구조 정리: UserDetailsService, JWT, 403 오류 해결"
 description: "Spring Security의 인증 흐름(AuthenticationManager, UserDetailsService, SecurityFilterChain)을 이해하고, JWT 설정 오류, 403 Forbidden, 세션 관련 문제를 단계별로 해결하는 방법을 정리합니다."
 date: 2024-09-09
 update: 2026-04-20
@@ -16,25 +16,25 @@ tags:
 series: "Code N Solve"
 ---
 
-## Code N Solve 📘: Java Spring 프레임워크에서의 인증 작동 원리와 문제 해결
+## Code N Solve: Java Spring 프레임워크의 인증 작동 원리와 문제 해결
 
-Spring 프레임워크는 자바 어플리케이션에서 인증과 접근 제어를 위한 강력하고 유연한 도구이다.
+Spring 프레임워크는 자바 어플리케이션에서 인증과 접근 제어에 쓰는 도구이다.
 
-Spring Security를 이용한 인증 메커니즘의 동작 원리와 일반적으로 발생할 수 있는 일반적인 문제, 그리고 그 해결 방법에 대해 알아보자.
+Spring Security 인증 메커니즘의 동작 원리, 발생할 수 있는 문제와 해결 방법을 정리한다.
 
 ---
 
-## Spring Security ? 🤔
+## Spring Security란
 
-- Spring Security는 Java 기반 어플리케이션에서 필수적으로 고려되어야 할 요소 중 하나이다.
-- 올바른 사용자 식별과 접근 제어를 통해 어플리케이션의 신뢰성을 높이고 보안을 강화할 수 있다.
-- 특히 사용자 데이터 보호와 권한 관리 기능을 제공하는 Spring Security는 강력한 대책이 될 수 있다.
+- Spring Security는 Java 기반 어플리케이션에서 고려해야 할 요소 중 하나이다.
+- 사용자 식별과 접근 제어로 어플리케이션의 신뢰성과 보안을 높일 수 있다.
+- Spring Security는 사용자 데이터 보호와 권한 관리 기능을 제공한다.
 
 ---
 
 ## Spring Security Filter Chain 전체 동작 흐름
 
-Spring Security의 핵심은 **Filter Chain**이다. 클라이언트의 HTTP 요청이 실제 컨트롤러에 도달하기 전에, 여러 필터를 순서대로 통과하면서 인증과 인가가 처리된다. 각 필터는 단일 책임 원칙에 따라 자신의 역할만 수행하고, 다음 필터로 요청을 넘긴다.
+Spring Security는 **Filter Chain**을 중심으로 동작한다. 클라이언트의 HTTP 요청이 실제 컨트롤러에 도달하기 전에, 여러 필터를 순서대로 통과하면서 인증과 인가가 처리된다. 각 필터는 단일 책임 원칙에 따라 자신의 역할만 수행하고, 다음 필터로 요청을 넘긴다.
 
 ```mermaid
 flowchart TD
@@ -70,7 +70,7 @@ flowchart TD
 | `ExceptionTranslationFilter` | `AuthenticationException`, `AccessDeniedException`을 적절한 HTTP 응답으로 변환 |
 | `FilterSecurityInterceptor` | URL별 권한 규칙을 확인하여 인가 처리 |
 
-실제로 Spring Security는 수십 개의 필터를 제공하지만, 대부분의 애플리케이션에서는 위 5개 필터가 핵심 역할을 담당한다.
+Spring Security는 수십 개의 필터를 제공하지만, 대부분의 애플리케이션에서는 위 5개 필터가 주로 동작한다.
 
 ---
 
@@ -78,17 +78,17 @@ flowchart TD
 
 ### 인증 과정
 
-Spring 어플리케이션 내에서 사용자가 시스템에 접근하기 위해서는 인증 과정을 우선 거쳐야 한다.
+Spring 어플리케이션에서 사용자가 시스템에 접근하려면 먼저 인증을 거쳐야 한다.
 
 - **사용자 정보 입력**
 
-  - 클라이언트가 서버에 로그인 요청을 보내면, 사용자는 이메일과 비밀번호와 같은 자격 증명을 입력한다.
+  - 클라이언트가 서버에 로그인 요청을 보내면, 사용자는 이메일, 비밀번호 같은 자격 증명을 입력한다.
 
 - **인증 프로세스 시작**
 
-  - 서버에서는 입력된 자격 증명을 바탕으로 사용자를 인증하려고 시도한다.
-  - 이때 `AuthenticationManager`를 통해 사용자의 자격 증명이 유효한지 확인한다.
-  - Spring Security는 이 과정을 통해 사용자 정보를 데이터베이스나 다른 저장소에서 조회하여 유효성을 검증한다.
+  - 서버는 입력된 자격 증명으로 사용자 인증을 시도한다.
+  - 이때 `AuthenticationManager`로 사용자의 자격 증명이 유효한지 확인한다.
+  - 이 과정에서 Spring Security는 사용자 정보를 데이터베이스나 다른 저장소에서 조회해 유효성을 검증한다.
   - ```java
     Authentication authentication = authenticationManager.authenticate(
       new UsernamePasswordAuthenticationToken(user.getEmail(), user.getPassword()));
@@ -97,7 +97,7 @@ Spring 어플리케이션 내에서 사용자가 시스템에 접근하기 위�
 - **권한 부여**
 
   - 인증이 성공하면, 사용자는 데이터베이스에 저장된 역할(Role)에 따라 적절한 권한을 부여받는다.
-  - 이후 애플리케이션의 다른 부분에서 권한이 검증되어 사용자가 특정 작업을 수행할 수 있는지 결정된다.
+  - 이후 애플리케이션의 다른 부분에서 권한을 검증해 사용자가 특정 작업을 수행할 수 있는지 결정한다.
 
 - **SecurityContextHolder**
   - 인증이 성공하면, Spring Security는 `SecurityContextHolder`를 사용하여 인증 정보를 관리한다.
@@ -106,19 +106,19 @@ Spring 어플리케이션 내에서 사용자가 시스템에 접근하기 위�
       SecurityContextHolder.getContext().setAuthentication(authentication);
       ```
 
-### 인증과 인가의 차이 [^1]? 🤔
+### 인증과 인가의 차이 [^1]
 
-- **인증(Authentication):** '_누구인지_'를 아는 프로세스를 의미
+- **인증(Authentication):** '_누구인지_'를 확인하는 프로세스
 - **인가(Authorization):** '_무엇을 할 수 있는지_'를 결정
 
-- 두 용어는 종종 혼용되지만 명확히 구분할 필요가 있다.
-- 애플리케이션 설계 시 두 개념을 정확히 이해하고 구현해야 한다.
+- 두 용어는 종종 섞여 쓰이지만 구분해야 한다.
+- 애플리케이션을 설계할 때 두 개념을 나눠 이해하고 구현해야 한다.
 
 ---
 
 ## Spring Security 6.x 설정 방법 (Lambda DSL)
 
-Spring Boot 3.x부터는 Spring Security 6.x가 기본으로 사용된다. 기존에 널리 사용되던 `WebSecurityConfigurerAdapter`는 **deprecated** 처리되어 더 이상 사용을 권장하지 않는다. 대신 `SecurityFilterChain`을 Bean으로 직접 등록하는 방식과 Lambda DSL을 사용해야 한다.
+Spring Boot 3.x부터는 Spring Security 6.x가 기본으로 사용된다. 기존에 쓰던 `WebSecurityConfigurerAdapter`는 **deprecated** 처리되어 더 이상 사용을 권장하지 않는다. 대신 `SecurityFilterChain`을 Bean으로 직접 등록하는 방식과 Lambda DSL을 사용해야 한다.
 
 ### 기존 방식 (Spring Security 5.x, deprecated)
 
@@ -180,7 +180,7 @@ public class SecurityConfig {
 }
 ```
 
-Lambda DSL 방식의 핵심 변화점은 다음과 같다.
+Lambda DSL 방식에서 바뀐 점은 다음과 같다.
 
 - `antMatchers` → `requestMatchers`로 변경
 - `.and()` 체이닝 대신 각 설정을 람다 블록으로 독립적으로 작성
@@ -190,7 +190,7 @@ Lambda DSL 방식의 핵심 변화점은 다음과 같다.
 
 ## 비밀번호 인코딩: BCryptPasswordEncoder
 
-평문 비밀번호를 그대로 데이터베이스에 저장하는 것은 심각한 보안 취약점이다. Spring Security는 `PasswordEncoder` 인터페이스를 통해 다양한 해시 알고리즘을 지원하며, 실무에서는 **BCrypt**가 가장 널리 사용된다.
+평문 비밀번호를 그대로 데이터베이스에 저장하면 보안 취약점이 된다. Spring Security는 `PasswordEncoder` 인터페이스로 여러 해시 알고리즘을 지원하며, 실무에서는 **BCrypt**를 가장 널리 쓴다.
 
 BCrypt는 단방향 해시 함수로, 같은 비밀번호를 인코딩해도 매번 다른 해시값이 생성된다. 내부적으로 랜덤 솔트(Salt)를 포함하기 때문에 레인보우 테이블 공격에 강하다.
 
@@ -225,7 +225,7 @@ public class UserService {
 }
 ```
 
-`BCryptPasswordEncoder`의 생성자에는 `strength` 파라미터(기본값 10)를 전달할 수 있다. 값이 클수록 해싱에 걸리는 시간이 늘어나 브루트포스 공격에 더 강해지지만, 로그인 처리 성능은 저하된다. 실무에서는 10~12가 적절하다.
+`BCryptPasswordEncoder`의 생성자에는 `strength` 파라미터(기본값 10)를 전달할 수 있다. 값이 클수록 해싱에 걸리는 시간이 늘어나 브루트포스 공격에 더 강해지지만, 로그인 처리는 느려진다. 실무에서는 10~12가 적절하다.
 
 ```java
 @Bean
@@ -240,7 +240,7 @@ public PasswordEncoder passwordEncoder() {
 
 ### JWT란?
 
-JWT는 당사자 간에 정보를 JSON 형태로 안전하게 전달하기 위한 개방형 표준(RFC 7519)이다. 세션 기반 인증과 달리 서버가 상태를 저장하지 않아도 되므로, 마이크로서비스 아키텍처나 수평 확장이 필요한 환경에서 특히 유용하다.
+JWT는 당사자 간에 정보를 JSON 형태로 안전하게 전달하기 위한 개방형 표준(RFC 7519)이다. 세션 기반 인증과 달리 서버가 상태를 저장하지 않아도 되므로, 마이크로서비스 아키텍처나 수평 확장이 필요한 환경에 적합하다.
 
 ### JWT 구조
 
@@ -256,7 +256,7 @@ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyQGV4YW1wbGUuY29tIiwicm9sZXM
 | **Payload** | 클레임(사용자 정보, 만료 시간 등) | `{"sub": "user@example.com", "exp": 1700007200}` |
 | **Signature** | Header + Payload를 비밀키로 서명 | `HMACSHA256(base64(header) + "." + base64(payload), secret)` |
 
-Header와 Payload는 Base64URL로 인코딩되어 있어 누구나 디코딩할 수 있다. 따라서 **Payload에 비밀번호나 민감한 정보를 절대 담지 말아야 한다.** Signature는 서버만 알고 있는 비밀키로 생성되므로, 위변조 여부를 검증하는 데 사용된다.
+Header와 Payload는 Base64URL로 인코딩되어 있어 누구나 디코딩할 수 있다. 따라서 **Payload에 비밀번호나 민감한 정보를 담지 않는다.** Signature는 서버만 알고 있는 비밀키로 생성되므로, 위변조 여부를 검증하는 데 사용된다.
 
 ### 의존성 추가
 
@@ -495,7 +495,7 @@ jwt:
 
 ### OAuth2란?
 
-OAuth2는 사용자가 자신의 자격 증명을 직접 제공하지 않고, 구글·카카오·네이버 등의 외부 서비스를 통해 인증할 수 있도록 해주는 개방형 표준이다. Spring Security는 `spring-security-oauth2-client` 모듈을 통해 이를 간단하게 연동할 수 있도록 지원한다.
+OAuth2는 사용자가 자신의 자격 증명을 직접 제공하지 않고, 구글, 카카오, 네이버 같은 외부 서비스로 인증할 수 있게 하는 개방형 표준이다. Spring Security는 `spring-security-oauth2-client` 모듈로 연동을 지원한다.
 
 ### OAuth2 소셜 로그인 전체 흐름
 
@@ -696,9 +696,9 @@ public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
 ### CSRF (Cross-Site Request Forgery)
 
-CSRF는 인증된 사용자의 브라우저를 통해 악의적인 요청을 보내는 공격이다. Spring Security는 기본적으로 CSRF 방어를 활성화한다.
+CSRF는 인증된 사용자의 브라우저로 악의적인 요청을 보내게 하는 공격이다. Spring Security에서는 CSRF 방어가 기본으로 켜져 있다.
 
-**REST API (Stateless)** 의 경우, 세션 쿠키를 사용하지 않기 때문에 CSRF 공격이 의미 없으며 비활성화하는 것이 일반적이다.
+**REST API (Stateless)** 는 세션 쿠키를 쓰지 않아 CSRF 공격이 의미가 없으므로 보통 비활성화한다.
 
 ```java
 // REST API - CSRF 비활성화
@@ -753,19 +753,19 @@ SecurityFilterChain에 CORS 적용:
 http.cors(cors -> cors.configurationSource(corsConfigurationSource()));
 ```
 
-> **중요**: Spring Security의 CORS 설정과 `@CrossOrigin` 어노테이션이 충돌할 수 있다. Spring Security 필터가 먼저 실행되므로, CORS 설정은 반드시 Security 레벨에서 처리해야 한다.
+> **중요**: Spring Security의 CORS 설정과 `@CrossOrigin` 어노테이션이 충돌할 수 있다. Spring Security 필터가 먼저 실행되므로, CORS 설정은 Security 레벨에서 처리해야 한다.
 
 ---
 
-## 발생 가능한 문제 분석 및 오류 해결 방법 [^2]
+## 발생할 수 있는 문제와 해결 방법 [^2]
 
 ### 잘못된 사용자 입력 처리
 
-사용자가 제공하는 정보는 종종 부정확할 수 있다. 애플리케이션이 잘못된 입력을 감지하고, 명확한 에러 메시지를 사용자에게 제공해야 한다.
+사용자가 입력한 정보는 틀릴 수 있다. 애플리케이션은 잘못된 입력을 감지하고 사용자에게 알아볼 수 있는 에러 메시지를 보여줘야 한다.
 
 **해결 방법**
 
-유효성 검사(validation)를 도입해야 한다. Java에서는 `jakarta.validation.constraints` 패키지(Spring Boot 3.x 기준)를 사용하여 쉽게 유효성 검사를 설정할 수 있다.
+유효성 검사(validation)를 넣는다. Java에서는 `jakarta.validation.constraints` 패키지(Spring Boot 3.x 기준)로 유효성 검사를 설정할 수 있다.
 
 ```java
 import jakarta.validation.constraints.Email;
@@ -803,11 +803,11 @@ public class GlobalExceptionHandler {
 
 ### 서버 오류 진단
 
-서버에서 발생하는 오류는 사용자가 직접 해결하기 어려운 문제이다. 예를 들어, 데이터베이스 연결 오류가 발생하면 서버는 더 이상 요청을 처리할 수 없다.
+서버에서 발생하는 오류는 사용자가 직접 해결하기 어렵다. 예를 들어 데이터베이스 연결 오류가 발생하면 서버는 더 이상 요청을 처리할 수 없다.
 
 **해결 방법**
 
-예외 처리를 통해 이러한 오류를 포착하고, 오류 발생 시 해당 오류를 로그에 기록해야 한다.
+예외 처리로 오류를 잡아 로그에 기록해야 한다.
 
 ```java
 try {
@@ -843,7 +843,7 @@ try {
 
 ### SecurityContextHolder 설정 문제
 
-인증이 성공했음에도 불구하고 `SecurityContextHolder`에 인증 정보가 저장되지 않아서 이후의 보안 관련 작업이 실패하는 경우가 있다. 보통 `SecurityContextHolder`를 올바르게 구성하지 않았거나, 인증 후 응답이 반환되기 전에 컨텍스트가 초기화되었을 때 발생한다.
+인증이 성공했는데도 `SecurityContextHolder`에 인증 정보가 저장되지 않아서 이후의 보안 관련 작업이 실패하는 경우가 있다. 보통 `SecurityContextHolder`를 올바르게 구성하지 않았거나, 인증 후 응답이 반환되기 전에 컨텍스트가 초기화되었을 때 발생한다.
 
 **해결 방법**
 
@@ -866,7 +866,7 @@ public Executor taskExecutor() {
 
 ---
 
-## 실무에서 자주 발생하는 추가 오류들
+## 그 밖에 실무에서 자주 발생하는 오류
 
 ### 401 Unauthorized vs 403 Forbidden
 
@@ -877,7 +877,7 @@ public Executor taskExecutor() {
 | **401 Unauthorized** | 인증 정보 없음 또는 유효하지 않음 | 토큰 미포함, 만료, 위변조 | `AuthenticationEntryPoint` |
 | **403 Forbidden** | 인증은 됐지만 권한 부족 | ROLE_USER로 ADMIN 전용 API 접근 | `AccessDeniedHandler` |
 
-실무에서는 이 두 상태를 명확히 구분하여 클라이언트가 적절한 조치를 취할 수 있도록 해야 한다.
+두 상태를 구분해 반환해야 클라이언트가 상황에 맞게 대응할 수 있다.
 
 ```java
 @Component
@@ -936,11 +936,11 @@ http
     );
 ```
 
-또한 `@CrossOrigin` 어노테이션과 Spring Security CORS 설정이 중복으로 적용되면 예상치 못한 동작이 발생할 수 있으므로, 한 곳에서만 설정하는 것을 권장한다.
+또한 `@CrossOrigin` 어노테이션과 Spring Security CORS 설정이 중복으로 적용되면 예상치 못한 동작이 발생할 수 있으므로 한 곳에서만 설정하는 편이 낫다.
 
 ### JWT 만료 처리
 
-JWT는 만료되면 더 이상 유효하지 않지만, 클라이언트는 이를 인지하지 못할 수 있다. 실무에서는 Access Token과 Refresh Token을 분리하여 관리하는 것이 일반적이다.
+JWT는 만료되면 더 이상 유효하지 않지만, 클라이언트는 이를 모를 수 있다. 실무에서는 보통 Access Token과 Refresh Token을 나눠 관리한다.
 
 | 시나리오 | 처리 방법 |
 |---|---|
@@ -964,7 +964,7 @@ try {
 }
 ```
 
-클라이언트(예: React + Axios)에서는 Interceptor를 통해 이를 자동으로 처리할 수 있다.
+클라이언트(예: React + Axios)에서는 Interceptor로 이를 자동 처리할 수 있다.
 
 ```javascript
 // Axios Interceptor 예시 (참고용)
@@ -990,7 +990,7 @@ axios.interceptors.response.use(
 
 ## 보안 베스트 프랙티스 [^3] [^4]
 
-보안성을 높이기 위해 개발자는 모범 사례를 준수해야 한다.
+보안을 높이려면 아래 모범 사례를 따른다.
 
 ### 확인된 안전한 라이브러리 사용
 
@@ -1006,7 +1006,7 @@ axios.interceptors.response.use(
 
 ### HTTP 보안 헤더 설정
 
-Spring Security는 기본적으로 여러 보안 헤더를 자동으로 추가한다. 추가적인 설정이 필요한 경우 다음과 같이 구성할 수 있다.
+Spring Security는 여러 보안 헤더를 기본으로 추가한다. 설정을 더 바꿔야 하면 다음과 같이 구성한다.
 
 ```java
 http.headers(headers -> headers
@@ -1024,7 +1024,7 @@ http.headers(headers -> headers
 
 ### 데이터 명령어 분리 (SQL 주입 방어)
 
-데이터를 처리하는 부분과 명령어 수행 부분은 철저히 분산하여 SQL 주입 공격을 예방해야 한다. Spring Data JPA를 사용하면 대부분의 경우 자동으로 방어된다.
+데이터를 처리하는 부분과 명령어를 수행하는 부분을 분리해 SQL 주입 공격을 막아야 한다. Spring Data JPA를 사용하면 대부분의 경우 자동으로 방어된다.
 
 ```java
 // 안전: Spring Data JPA의 파라미터 바인딩
@@ -1043,7 +1043,7 @@ ResultSet resultSet = statement.executeQuery();
 
 ### 민감한 정보 관리
 
-비밀키, DB 패스워드, OAuth2 클라이언트 시크릿 등 민감한 정보는 절대 소스코드에 직접 포함하지 않는다.
+비밀키, DB 패스워드, OAuth2 클라이언트 시크릿 등 민감한 정보는 소스코드에 직접 넣지 않는다.
 
 ```yaml
 # 환경 변수 또는 AWS Secrets Manager, Vault 등을 통해 주입
@@ -1062,7 +1062,7 @@ spring:
 
 ### 계정 잠금 정책
 
-무차별 대입 공격(Brute-force)을 방어하기 위해 일정 횟수 이상 로그인 실패 시 계정을 잠금하는 정책을 구현한다.
+무차별 대입 공격(Brute-force)을 방어하기 위해 로그인이 일정 횟수 이상 실패하면 계정을 잠그는 정책을 구현한다.
 
 ```java
 @Service
@@ -1087,31 +1087,31 @@ public class LoginAttemptService {
 }
 ```
 
-실제 운영 환경에서는 `attemptsCache`를 Redis로 대체하고, 잠금 해제 시간(TTL)을 설정하는 것이 좋다.
+실제 운영 환경에서는 `attemptsCache`를 Redis로 바꾸고 잠금 해제 시간(TTL)을 두는 편이 낫다.
 
 ---
 
 ## 결론
 
-이 글에서는 Spring Security의 Filter Chain 전체 동작 흐름부터 시작하여, JWT 기반 인증 구현, OAuth2 소셜 로그인 연동, Spring Security 6.x의 Lambda DSL 설정 방식, 그리고 실무에서 자주 마주치는 오류와 그 해결 방법까지 폭넓게 살펴보았다.
+이 글은 Spring Security의 Filter Chain 동작 흐름, JWT 기반 인증 구현, OAuth2 소셜 로그인 연동, Spring Security 6.x의 Lambda DSL 설정 방식, 실무에서 자주 마주치는 오류와 해결 방법을 다뤘다.
 
 정리하면 다음과 같다.
 
-- **Filter Chain**은 Spring Security의 심장부로, 요청이 컨트롤러에 도달하기 전에 인증과 인가를 처리한다.
-- **JWT**는 Stateless 아키텍처에 적합하며, Access Token과 Refresh Token을 분리하여 보안성과 사용성을 균형 있게 유지해야 한다.
-- **OAuth2**는 소셜 로그인을 간단하게 구현할 수 있게 해주며, `CustomOAuth2UserService`를 통해 자체 DB와 연동할 수 있다.
+- **Filter Chain**은 요청이 컨트롤러에 도달하기 전에 인증과 인가를 처리한다.
+- **JWT**는 Stateless 아키텍처에 맞으며, Access Token과 Refresh Token을 나눠 보안성과 사용성을 함께 고려해야 한다.
+- **OAuth2**로 소셜 로그인을 구현할 수 있고, `CustomOAuth2UserService`로 자체 DB와 연동할 수 있다.
 - **Spring Security 6.x**에서는 `WebSecurityConfigurerAdapter` 대신 Lambda DSL 방식을 사용해야 한다.
-- **401과 403**의 차이를 명확히 구분하고, CORS와 CSRF 설정은 아키텍처에 맞게 적절히 구성해야 한다.
+- **401과 403**을 구분하고, CORS와 CSRF 설정은 아키텍처에 맞게 구성해야 한다.
 
-각 주제를 종합적으로 고려하여 안정적이고 효율적인 코드를 작성하길 바란다.
+위 항목을 함께 고려해 안정적이고 효율적인 코드를 작성한다.
 
 ---
 
 ## 이어서 읽기
 
-- [🔐 OWASP Top 10:2025 완전 가이드](/owasp-top10-2025/) — 인증 실패(A07)를 포함한 웹 보안 취약점 전체 흐름 파악
-- [🌐 OSI 7계층, 외우지 말고 이해하자](/osi-7-layers/) — 네트워크 계층에서 인증 패킷이 어떻게 흐르는지 이해
-- [🚀 Spring Boot Render 배포 오류 완전 가이드](/spring-boot-render-error/) — 구현한 인증 시스템을 실제 서버에 배포하기
+- [OWASP Top 10:2025 가이드](/owasp-top10-2025/): 인증 실패(A07)를 포함한 웹 보안 취약점 전체 흐름
+- [OSI 7계층, 외우지 말고 이해하자](/osi-7-layers/): 네트워크 계층에서 인증 패킷이 흐르는 방식
+- [Spring Boot Render 배포 오류 해결](/spring-boot-render-error/): 구현한 인증 시스템을 실제 서버에 배포하기
 
 [^1]: Marco Behler - Spring Security: Authentication and Authorization In-Depth (https://www.marcobehler.com/guides/spring-security)
 [^2]: Medium - Securing Spring Boot Applications: Best Practices and ... (https://medium.com/@shubhamvartak01/securing-spring-boot-applications-best-practices-and-strategies-3ab731f8b317)

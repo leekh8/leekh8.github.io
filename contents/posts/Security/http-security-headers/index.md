@@ -1,5 +1,5 @@
 ---
-title: "🛡️ HTTP 보안 헤더 점검: 내 블로그 응답에는 HSTS 하나만 붙어 있었다"
+title: "HTTP 보안 헤더 점검: 내 블로그 응답에는 HSTS 하나만 붙어 있었다"
 description: "curl로 응답 헤더를 찍으면 사이트의 브라우저 방어 수준이 드러납니다. HSTS, CSP, X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, 쿠키 속성을 헤더별로 막는 공격과 권장값으로 정리하고, 헤더를 직접 걸 수 없는 정적 호스팅에서 할 수 있는 것과 없는 것을 실측으로 다룹니다."
 date: 2026-10-13
 update: 2026-10-13
@@ -19,11 +19,11 @@ thumbnail: ""
 
 > **웹 보안 기초 시리즈**
 > - [입문] [웹사이트 기술 스택 탐지와 핑거프린팅 보안](/how-wappalyzer-works/)
-> - [1편] [OWASP Top 10:2025 완전 가이드](/owasp-top10-2025/)
+> - [1편] [OWASP Top 10:2025 가이드](/owasp-top10-2025/)
 > - [2편] [OWASP API Security Top 10:2023](/owasp-api-security-2023/)
 > - [3편] [OWASP LLM Top 10:2025](/owasp-llm-top10-2025/)
-> - [4편] [JWT, OAuth, 세션 보안 완전 가이드](/jwt-oauth-session-security/)
-> - [5편] **HTTP 보안 헤더 점검** ← 현재 글
+> - [4편] [JWT, OAuth, 세션 보안 가이드](/jwt-oauth-session-security/)
+> - [5편] **HTTP 보안 헤더 점검** (현재 글)
 > - [6편] [상대가 가진 카드 목록이 WebSocket으로 전송되고 있었다](/websocket-game-hidden-hand-leak/)
 
 ---
@@ -57,7 +57,7 @@ Set-Cookie: _gh_sess=...; path=/; secure; HttpOnly; SameSite=Lax
 
 ## 보안 헤더가 하는 일
 
-보안 헤더는 서버가 브라우저에게 "이 페이지는 이렇게 다뤄라"라고 지시하는 값이다. 서버 코드의 취약점을 고치지는 않는다. 취약점이 있어도 **브라우저가 공격 코드를 실행하지 않게 막는 마지막 층**이다.
+보안 헤더는 서버가 브라우저에 "이 페이지는 이렇게 다뤄라"라고 지시하는 값이다. 서버 코드의 취약점을 고치지는 않는다. 취약점이 있어도 **브라우저가 공격 코드를 실행하지 않게 막는 마지막 방어 수단**이다.
 
 ```mermaid
 flowchart LR
@@ -72,12 +72,12 @@ flowchart LR
 
 | 헤더 | 막는 공격 | 권장값 | 이 블로그 |
 |------|-----------|--------|:---------:|
-| `Strict-Transport-Security` | 다운그레이드, 쿠키 탈취 | `max-age=31536000; includeSubDomains` | ⚠️ max-age만 |
-| `Content-Security-Policy` | XSS, 데이터 유출 | 사이트별 설계 | ❌ |
-| `X-Frame-Options` | 클릭재킹 | `DENY` | ❌ |
-| `X-Content-Type-Options` | MIME 스니핑 | `nosniff` | ❌ |
-| `Referrer-Policy` | URL 속 토큰 유출 | `strict-origin-when-cross-origin` | ❌ (브라우저 기본값) |
-| `Permissions-Policy` | 삽입된 코드의 기기 API 남용 | `camera=(), microphone=(), geolocation=()` | ❌ |
+| `Strict-Transport-Security` | 다운그레이드, 쿠키 탈취 | `max-age=31536000; includeSubDomains` | max-age만 있음 |
+| `Content-Security-Policy` | XSS, 데이터 유출 | 사이트별 설계 | 없음 |
+| `X-Frame-Options` | 클릭재킹 | `DENY` | 없음 |
+| `X-Content-Type-Options` | MIME 스니핑 | `nosniff` | 없음 |
+| `Referrer-Policy` | URL 속 토큰 유출 | `strict-origin-when-cross-origin` | 없음 (브라우저 기본값) |
+| `Permissions-Policy` | 삽입된 코드의 기기 API 남용 | `camera=(), microphone=(), geolocation=()` | 없음 |
 
 권장값은 OWASP Secure Headers Project[^owasp-shp]와 MDN[^mdn-headers]을 따랐다.
 
@@ -107,11 +107,11 @@ sequenceDiagram
 - 모든 하위 도메인이 https 제공
 - 기본 도메인 응답에 `max-age` 31536000 이상, `includeSubDomains`, `preload` 세 값
 
-⚠️ **`includeSubDomains`는 하위 도메인을 전부 확인한 뒤에 붙인다.** 사내 시스템 하나가 http로만 열려 있으면 그 시스템은 `max-age` 동안 브라우저에서 열리지 않는다. preload 목록은 빼는 데도 브라우저 배포 주기만큼 걸린다. `max-age=300`처럼 짧게 걸어서 문제가 없는지 본 뒤 늘리는 순서가 안전하다.
+**주의: `includeSubDomains`는 하위 도메인을 전부 확인한 뒤에 붙인다.** 사내 시스템 하나가 http로만 열려 있으면 그 시스템은 `max-age` 동안 브라우저에서 열리지 않는다. preload 목록은 빼는 데도 브라우저 배포 주기만큼 걸린다. `max-age=300`처럼 짧게 걸어서 문제가 없는지 본 뒤 늘리는 순서가 안전하다.
 
 이 블로그의 `max-age=31556952`는 365.2425일, 그레고리력 1년이다. `includeSubDomains`와 `preload`는 없다. `*.github.io` 하위 도메인은 사용자마다 주인이 다르니 한 사용자가 결정할 값이 아니고, preload 등록도 등록 가능한 도메인 단위라 `leekh8.github.io` 혼자서는 신청할 수 없다.
 
-## CSP: 가장 강하고 가장 어렵다
+## CSP: 방어 효과가 가장 크고 설정이 가장 어렵다
 
 `Content-Security-Policy`는 스크립트, 스타일, 이미지, 접속 대상을 어디서 불러와도 되는지 목록으로 정한다[^mdn-csp]. XSS로 `<script>` 하나가 끼어들어도 목록에 없으면 실행되지 않는다.
 
@@ -143,7 +143,7 @@ $ grep -aoE ' style="' index.html | wc -l
 | `<style>` 블록 | 2 | `style-src` 허용 필요 (styled-components가 만듦) |
 | `style="..."` 속성 | 20 | `style-src`에 `'unsafe-inline'` 필요 |
 
-가장 쉬운 탈출구는 `script-src`에 `'unsafe-inline'`을 넣는 것이다. 그러면 페이지는 다 돈다. 대신 공격자가 넣은 인라인 스크립트도 돈다. **`script-src`에 `'unsafe-inline'`이 있으면 CSP의 XSS 방어는 거의 남지 않는다.**
+인라인 스크립트를 가장 쉽게 허용하는 방법은 `script-src`에 `'unsafe-inline'`을 넣는 것이다. 그러면 페이지는 다 돈다. 대신 공격자가 넣은 인라인 스크립트도 돈다. **`script-src`에 `'unsafe-inline'`이 있으면 CSP의 XSS 방어는 거의 남지 않는다.**
 
 인라인 스크립트를 살리면서 막는 방법은 두 가지다[^webdev-strict-csp].
 
@@ -154,7 +154,7 @@ $ grep -aoE ' style="' index.html | wc -l
 
 둘 다 `'strict-dynamic'`과 같이 쓰면 "허용된 스크립트가 불러온 스크립트"도 허용된다. 광고나 태그 관리자처럼 출처를 미리 다 알 수 없는 스크립트를 출처 목록 없이 다룰 수 있다.
 
-✅ CSP를 처음 거는 순서는 이렇다.
+CSP를 처음 거는 순서는 이렇다.
 
 1. `Content-Security-Policy-Report-Only`로 건다. 막지 않고 위반만 보고한다
 2. 브라우저 콘솔과 보고 수집 주소에 쌓이는 위반을 보고 목록을 고친다
@@ -224,12 +224,12 @@ GitHub Pages는 응답 헤더 설정 기능이 없다. 이 블로그 응답에 H
 
 | 항목 | `<meta http-equiv>`로 | 비고 |
 |------|:--------------------:|------|
-| CSP 출처 목록 (`script-src` 등) | ✅ | `<meta>` 태그보다 앞에 나온 요소에는 적용 안 됨. `<head>` 맨 위에 둔다 |
-| CSP `frame-ancestors` | ❌ | meta에서는 무시된다[^csp3-meta] |
-| CSP `report-uri`, `sandbox` | ❌ | meta에서는 무시된다 |
-| `X-Frame-Options` | ❌ | meta로 넣으면 무시된다 |
-| `Referrer-Policy` | ✅ | `<meta name="referrer" content="...">` |
-| HSTS, nosniff, Permissions-Policy | ❌ | 헤더로만 동작 |
+| CSP 출처 목록 (`script-src` 등) | 동작 | `<meta>` 태그보다 앞에 나온 요소에는 적용 안 됨. `<head>` 맨 위에 둔다 |
+| CSP `frame-ancestors` | 동작 안 함 | meta에서는 무시된다[^csp3-meta] |
+| CSP `report-uri`, `sandbox` | 동작 안 함 | meta에서는 무시된다 |
+| `X-Frame-Options` | 동작 안 함 | meta로 넣으면 무시된다 |
+| `Referrer-Policy` | 동작 | `<meta name="referrer" content="...">` |
+| HSTS, nosniff, Permissions-Policy | 동작 안 함 | 헤더로만 동작 |
 
 즉 GitHub Pages에서는 **클릭재킹 방어를 걸 방법이 없다.** 이 블로그는 로그인도 버튼 동작도 없는 읽기 전용 페이지라 클릭재킹으로 잃을 것이 거의 없지만, 로그인이 있는 서비스라면 GitHub Pages는 맞지 않는다.
 
@@ -255,21 +255,21 @@ server {
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 
     location /api/ {
-        # ❌ 여기서 add_header를 하나라도 쓰면 위 server 블록의 4개가 이 location에서 전부 빠진다
+        # 주의: 여기서 add_header를 하나라도 쓰면 위 server 블록의 4개가 이 location에서 전부 빠진다
         add_header Cache-Control "no-store";
         proxy_pass http://backend;
     }
 }
 ```
 
-⚠️ **nginx의 `add_header`는 하위 블록에 `add_header`가 하나도 없을 때만 상위 값을 물려받는다**[^nginx-add-header]. `location`에 캐시 헤더 하나를 추가했다가 보안 헤더가 그 경로에서만 사라지는 일이 흔하다. 공통 헤더를 파일 하나로 빼고 `include`로 각 블록에 다시 넣거나, 1.29.3 이상이면 `add_header_inherit` 지시어를 쓴다.
+**주의: nginx의 `add_header`는 하위 블록에 `add_header`가 하나도 없을 때만 상위 값을 물려받는다**[^nginx-add-header]. `location`에 캐시 헤더 하나를 추가했다가 보안 헤더가 그 경로에서만 사라지는 일이 흔하다. 공통 헤더를 파일 하나로 빼고 `include`로 각 블록에 다시 넣거나, 1.29.3 이상이면 `add_header_inherit` 지시어를 쓴다.
 
 ### Express
 
 ```javascript
 const helmet = require("helmet");
 
-// ✅ 기본값으로 CSP, HSTS, nosniff, frameguard 등이 한 번에 붙는다
+// 기본값으로 CSP, HSTS, nosniff, frameguard 등이 한 번에 붙는다
 app.use(helmet());
 ```
 
@@ -378,7 +378,7 @@ PASS  cookie logged_in           빠진 속성: 없음
 
 ## 정리
 
-1. **보안 헤더는 취약점을 고치지 않는다.** 취약점이 있을 때 브라우저가 공격 코드를 실행하지 않게 막는 마지막 층이다
+1. **보안 헤더는 취약점을 고치지 않는다.** 취약점이 있을 때 브라우저가 공격 코드를 실행하지 않게 막는 마지막 방어 수단이다
 2. **HSTS는 첫 접속을 못 막는다.** 첫 접속까지 막으려면 preload 목록에 넣어야 하고, `includeSubDomains`는 하위 도메인을 전부 확인한 뒤에 붙인다
 3. **`script-src`에 `'unsafe-inline'`을 넣은 CSP는 XSS를 거의 막지 못한다.** 정적 사이트는 hash, 서버 렌더링은 nonce를 쓰고, Report-Only로 먼저 건다
 4. **`<meta>`로 거는 CSP는 헤더와 다르다.** `frame-ancestors`가 무시되므로 클릭재킹은 막을 수 없다
@@ -419,6 +419,6 @@ PASS  cookie logged_in           빠진 속성: 없음
 
 ## 이어서 읽기
 
-- [OWASP Top 10:2025 — A02 보안 설정 오류](/owasp-top10-2025/)
-- [JWT, OAuth, 세션 보안 완전 가이드](/jwt-oauth-session-security/)
+- [OWASP Top 10:2025의 A02 보안 설정 오류](/owasp-top10-2025/)
+- [JWT, OAuth, 세션 보안 가이드](/jwt-oauth-session-security/)
 - [웹사이트 기술 스택 탐지와 핑거프린팅 보안](/how-wappalyzer-works/)
